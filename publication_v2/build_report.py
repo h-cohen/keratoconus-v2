@@ -543,6 +543,8 @@ def main():
         noH_first=f'{log.loc[FINAL["noH"]].auc_first:.3f}', H_first=f'{log.loc[FINAL["H"]].auc_first:.3f}')
     (OUT / 'report.html').write_text(body, encoding='utf-8')
     print('wrote', OUT / 'report.html')
+    import context_pack
+    context_pack.main()
 
 
 TEMPLATE = open(Path(__file__).parent / 'report_template.html', encoding='utf-8').read() if (
