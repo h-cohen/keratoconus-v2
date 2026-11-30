@@ -1,4 +1,4 @@
-<!-- Context pack generated from publication_v2/report.html by context_pack.py. Figures are referenced as [FIGURE: figures/<name>.jpg]; the JPEGs are in context_pack/figures/. -->
+<!-- Context pack generated from publication_v2/report.html by context_pack.py. Figures are referenced as [FIGURE: figures/<topic>/<name>.jpg]; the JPEGs are in context_pack/figures/<topic>/, and the executive-summary figures are also copied to figures/00_executive_summary/. -->
 
 # Predicting referral for corneal cross-linking from a single Pentacam visit
 
@@ -32,7 +32,7 @@ Methods and results note for the algorithmic part of the paper. Generated 2026-1
 Every scan passes the same inclusion filters; extra exams (no label at the visit) are used for training only, never scored.
 
 
-[FIGURE: figures/diagram_filtering.jpg]
+[FIGURE: figures/01_data_and_model/diagram_filtering.jpg]
 
 **How to read it.** Read each panel from top to bottom. Every step shows how many rows remain and how many a rule removed, with the reason. Panel a is the study cohort: these scans are scored and evaluated. Panel b is the extra exams: they have no label at the visit, so they are used for training only and never scored.
 
@@ -43,7 +43,7 @@ Every scan passes the same inclusion filters; extra exams (no label at the visit
 Both eyes of one visit → numerics (block N, 171 columns) + 96 map measurements per eye (block R, 288) [+ fellow treatment history, H] → three learners (XGBoost, LightGBM bag, elastic-net LR) tuned inside each training fold → equal-weight rank blend. Evaluation: 5-fold patient-grouped CV × 5 repeats, patient-cluster bootstrap CIs.
 
 
-[FIGURE: figures/diagram_dataflow.jpg]
+[FIGURE: figures/01_data_and_model/diagram_dataflow.jpg]
 
 **How to read it.** Read from left to right. One visit gives both eyes' numerics, the four maps and age. Encoding turns these into column blocks (the sizes are in the boxes). The design matrix is preprocessed inside the training fold only. Three learners are tuned inside that fold, and their test-fold scores are rank-blended into one referral score. No step uses the test patients while fitting.
 
@@ -59,7 +59,7 @@ Both eyes of one visit → numerics (block N, 171 columns) + 96 map measurements
 
 
 
-[FIGURE: figures/roc_final.jpg]
+[FIGURE: figures/02_performance/roc_final.jpg]
 
 **How to read it.** Each curve plots sensitivity (y) against 1 − specificity (x) as the decision threshold sweeps over the score. Up and to the left is better; the diagonal is chance. The AUC in the legend is the probability that a random referred eye scores above a random not-referred eye. The band is the 95% patient-cluster bootstrap CI (solid curves only). The panel titles give the scope: first visit is the primary population.
 
@@ -96,7 +96,7 @@ Both eyes of one visit → numerics (block N, 171 columns) + 96 map measurements
 Same model, nested column sets. Fellow eye (L1 → L2): +0.094 [+0.044, +0.147] noH, +0.073 [+0.031, +0.119] H. Own maps instead (L1 → L2b): +0.011 [-0.017, +0.041]. Maps on top of both eyes' numerics (L2 → final): +0.018 [+0.001, +0.036].
 
 
-[FIGURE: figures/ladder.jpg]
+[FIGURE: figures/02_performance/ladder.jpg]
 
 **How to read it.** Each row is one model; its column set grows from the top row to the bottom row. Dot = first-visit AUC, bar = 95% CI. Blue is noH, red is H, and the dotted line is age alone. To compare two rows, use the paired Δ printed on the right, not the overlap of the bars. The Δ is computed on the same eyes, so its CI is much narrower. If the Δ interval excludes 0, the step adds real discrimination.
 
@@ -104,14 +104,14 @@ Same model, nested column sets. Fellow eye (L1 → L2): +0.094 [+0.044, +0.147] 
 ### ES.5 Performance by disease stage and beyond age
 
 
-[FIGURE: figures/stage_auc_A.jpg]
+[FIGURE: figures/02_performance/stage_auc_A.jpg]
 
-[FIGURE: figures/stage_auc_B.jpg]
+[FIGURE: figures/02_performance/stage_auc_B.jpg]
 
 **How to read it.** One panel per model. Each bar is the AUC computed only among eyes of that stage (or age group), with a 95% CI whisker. Under each bar: the range, the stage and referred/eyes. A hatched bar has fewer than 10 referred or fewer than 10 not-referred eyes: it shows a point estimate only, so do not interpret it. n/a means the group has no referred eye. A within-stage AUC cannot use "advanced stage → referral", so it is the harder test. Compare one stage across the panels.
 
 
-[FIGURE: figures/age_adjusted.jpg]
+[FIGURE: figures/03_age/age_adjusted.jpg]
 
 **How to read it.** Open circle = crude AUC over all first-visit eyes. Filled dot = age-adjusted AUC: only referred and not-referred eyes of the same age group are compared. The numbers on the right read crude → adjusted. The drop is the part of the discrimination that comes from age. Age alone falls to 0.500 by construction. A filled dot well to the right of 0.5 means the model separates eyes beyond what age explains.
 
@@ -122,12 +122,12 @@ Same model, nested column sets. Fellow eye (L1 → L2): +0.094 [+0.044, +0.147] 
 Mean |SHAP| by information source, and the leading features with the direction of their effect (first visit; the same ranking holds over all scans, Spearman ρ ≥ 0.99, Appendix D).
 
 
-[FIGURE: figures/shap_sources.jpg]
+[FIGURE: figures/04_shap/shap_sources.jpg]
 
 **How to read it.** Bar length = mean |SHAP| of a group of columns. A group's SHAP is summed per eye, made absolute, then averaged. It is how much that group moves the referral score on average, in either direction. Blue is noH, red is H. Panel a groups the columns by information source, panel b by encoded family. A longer bar means the model uses that group more. It shows neither the direction of the effect nor a cause.
 
 
-[FIGURE: figures/shap_beeswarm_noH.jpg]
+[FIGURE: figures/04_shap/shap_beeswarm_noH.jpg]
 
 **How to read it.** One row per feature, ranked by mean |SHAP|; the top row is the most used. Each dot is one eye. Its horizontal position is how much this feature pushed that eye's score: right raises referral, left lowers it. Colour is the eye's value of the feature as a percentile (red high, blue low). Red on the right means higher values raise referral; red on the left means higher values lower it. A wide spread means a strong effect. The chip is the Belin ABCD category (A anterior curvature, B posterior surface, C thickness); grey means none. SHAP units are member-standardised: compare sizes within one figure, not as probabilities.
 
@@ -144,17 +144,17 @@ The five leading corneal sectors for the referral decision (noH, first visit):
 5. **Front elevation**, 0–1 mm superior (own − fellow): higher → referral
 
 
-[FIGURE: figures/reading_map_noH.jpg]
+[FIGURE: figures/06_reading_atlas/reading_map_noH.jpg]
 
 **How to read it.** The 10 most-used corneal sectors over all four maps, numbered by rank (1 = most used). Colour = mean |SHAP| summed over own eye, fellow eye and own − fellow. Orientation: superior up, nasal right; left eyes are mirrored so both eyes share one orientation. Rings are 0–1, 1–2, 2–3 and 3–4 mm from the map centre; with four quadrants that gives 16 sectors per map. The list gives, for each sector: the map, ring and quadrant; which side carries most of it (own, fellow or own − fellow); and the direction (higher or lower → referral, with ρ). ρ near ±1 means a consistent direction; ρ near 0 means non-monotone.
 
 
-[FIGURE: figures/cornea_mean_maps_all.jpg]
+[FIGURE: figures/05_cornea/cornea_mean_maps_all.jpg]
 
 **How to read it.** One row per map. The first two columns are the average map of referred and of not-referred eyes, on one shared colour scale. The third column is their difference (referred − not referred): red is higher in referred eyes, blue is lower, white is equal. Outlines are the top 3 own-eye sectors by SHAP importance (noH). Check whether the sectors the model uses lie where the two groups differ. The differences are small (a few µm, or tenths of a dioptre) because they are averages over many eyes.
 
 
-[FIGURE: figures/r_gallery_noH.jpg]
+[FIGURE: figures/06_reading_atlas/r_gallery_noH.jpg]
 
 **How to read it.** The 12 corneal map measurements with the highest mean |SHAP|, one panel each, in rank order. x = the measured value (µm, D or mm) for the side named under the axis: own eye, fellow eye or own − fellow. y = SHAP. Navy dots are referred eyes, grey not referred; the black line is a rolling median. The red dashed line and number mark where the trend crosses 0: there the measurement switches from lowering to raising the score. The locator shows the sector in navy, or "whole map" for a non-sector measurement. The crossing value describes the model; it is not a validated clinical cut-off.
 
@@ -178,12 +178,12 @@ At sensitivity 0.90 (thresholds set on the same out-of-fold scores, so descripti
 
 
 
-[FIGURE: figures/operating.jpg]
+[FIGURE: figures/02_performance/operating.jpg]
 
 **How to read it.** a: precision–recall. For each sensitivity (x), y is the share of flagged eyes that were truly referred. The dotted line is the prevalence, which random flagging would achieve; AP is the area under the curve. b, c: the final score of not-referred (light) and referred (dark) eyes, one panel per arm. The dashed line is the threshold that catches 90% of referred eyes. Eyes right of it are flagged, so light area right of the line is false positives. Scores are within-fold ranks, so the threshold is a rank, not a probability. It is set on the same scores, so it is descriptive, not validated.
 
 
-[FIGURE: figures/operating_allscans.jpg]
+[FIGURE: figures/07_all_scans/operating_allscans.jpg]
 
 
 
@@ -244,7 +244,7 @@ Executive summary (above)
 Rows removed at each rule and why: (a) the evaluated study cohort; (b) the extra labelled exams, which enter training folds only.
 
 
-[FIGURE: figures/diagram_filtering.jpg]
+[FIGURE: figures/01_data_and_model/diagram_filtering.jpg]
 
 **How to read it.** Read each panel from top to bottom. Every step shows how many rows remain and how many a rule removed, with the reason. Panel a is the study cohort: these scans are scored and evaluated. Panel b is the extra exams: they have no label at the visit, so they are used for training only and never scored.
 
@@ -315,7 +315,7 @@ The noH input has 461 columns (171 N + 288 R + 2 flags). The H input has 466 (+ 
 ### Data flow with tensor sizes
 
 
-[FIGURE: figures/diagram_dataflow.jpg]
+[FIGURE: figures/01_data_and_model/diagram_dataflow.jpg]
 
 **How to read it.** Read from left to right. One visit gives both eyes' numerics, the four maps and age. Encoding turns these into column blocks (the sizes are in the boxes). The design matrix is preprocessed inside the training fold only. Three learners are tuned inside that fold, and their test-fold scores are rank-blended into one referral score. No step uses the test patients while fitting.
 
@@ -468,7 +468,7 @@ All hyper-parameters are chosen by **4-fold patient-grouped stratified inner CV 
 
 
 
-[FIGURE: figures/roc_final.jpg]
+[FIGURE: figures/02_performance/roc_final.jpg]
 
 **How to read it.** Each curve plots sensitivity (y) against 1 − specificity (x) as the decision threshold sweeps over the score. Up and to the left is better; the diagonal is chance. The AUC in the legend is the probability that a random referred eye scores above a random not-referred eye. The band is the 95% patient-cluster bootstrap CI (solid curves only). The panel titles give the scope: first visit is the primary population.
 
@@ -511,7 +511,7 @@ Members of the E28 blend (all columns, including the derived indices); member ru
 First visit (E30, pre-declared). (a) Precision–recall curves; the dotted line is the prevalence (a random model). Average precision (AP) with 95% patient-cluster bootstrap CI is in the first table. (b, c) Score distributions of referred and not-referred eyes, with the threshold that keeps sensitivity at 0.90. The second table gives specificity, PPV, NPV and the number of eyes flagged at sensitivity 0.80, 0.90 and 0.95. Thresholds are chosen on the same out-of-fold scores, so these numbers are descriptive and slightly optimistic; a deployed threshold must be set on new data. Calibration is not reported: blend scores are within-fold ranks (the frozen model outputs a cohort percentile), not probabilities.
 
 
-[FIGURE: figures/operating.jpg]
+[FIGURE: figures/02_performance/operating.jpg]
 
 **How to read it.** a: precision–recall. For each sensitivity (x), y is the share of flagged eyes that were truly referred. The dotted line is the prevalence, which random flagging would achieve; AP is the area under the curve. b, c: the final score of not-referred (light) and referred (dark) eyes, one panel per arm. The dashed line is the threshold that catches 90% of referred eyes. Eyes right of it are flagged, so light area right of the line is false positives. Scores are within-fold ranks, so the threshold is a rank, not a probability. It is set on the same scores, so it is descriptive, not validated.
 
@@ -544,7 +544,7 @@ First visit (E30, pre-declared). (a) Precision–recall curves; the dotted line 
 
 The same analysis over every cohort scan; the threshold is set over all scans, and CIs are patient-cluster bootstrap.
 
-[FIGURE: figures/operating_allscans.jpg]
+[FIGURE: figures/07_all_scans/operating_allscans.jpg]
 
 
 
@@ -571,39 +571,39 @@ The same analysis over every cohort scan; the threshold is set over all scans, a
 First-visit AUC per stage, one panel per method (bars: AUC; whiskers: 95% patient-cluster bootstrap CI; hatched: fewer than 10 referred or 10 not-referred eyes, no CI). Two staging approaches are reported side by side. **A:** front mean keratometry Km F. Stage 4 (≥ 55 D) is almost empty by construction, because the cohort inclusion filter is Km F ≤ 55. **B:** back mean radius Rm B. Intervals are half-open in the parameter's own direction. Age strata in the table are the pre-declared groups of §21 (< 22, 22–26, 27–33, ≥ 34 years). Collapsed under the figures, per arm: each ladder rung (age, L1, L2, final) by stage A and B, and the matching ROC curves. A dash means the stratum has fewer than 3 positive scans or only one class.
 
 
-[FIGURE: figures/stage_auc_A.jpg]
+[FIGURE: figures/02_performance/stage_auc_A.jpg]
 
 **How to read it.** One panel per model. Each bar is the AUC computed only among eyes of that stage (or age group), with a 95% CI whisker. Under each bar: the range, the stage and referred/eyes. A hatched bar has fewer than 10 referred or fewer than 10 not-referred eyes: it shows a point estimate only, so do not interpret it. n/a means the group has no referred eye. A within-stage AUC cannot use "advanced stage → referral", so it is the harder test. Compare one stage across the panels.
 
-[FIGURE: figures/stage_auc_B.jpg]
+[FIGURE: figures/02_performance/stage_auc_B.jpg]
 
 **How to read it.** One panel per model. Each bar is the AUC computed only among eyes of that stage (or age group), with a 95% CI whisker. Under each bar: the range, the stage and referred/eyes. A hatched bar has fewer than 10 referred or fewer than 10 not-referred eyes: it shows a point estimate only, so do not interpret it. n/a means the group has no referred eye. A within-stage AUC cannot use "advanced stage → referral", so it is the harder test. Compare one stage across the panels.
 
 **noH arm: ladder rungs per stage and ROC**
 
-[FIGURE: figures/stage_auc_A_ladder_noH.jpg]
+[FIGURE: figures/02_performance/stage_auc_A_ladder_noH.jpg]
 
 **How to read it.** One panel per model. Each bar is the AUC computed only among eyes of that stage (or age group), with a 95% CI whisker. Under each bar: the range, the stage and referred/eyes. A hatched bar has fewer than 10 referred or fewer than 10 not-referred eyes: it shows a point estimate only, so do not interpret it. n/a means the group has no referred eye. A within-stage AUC cannot use "advanced stage → referral", so it is the harder test. Compare one stage across the panels.
 
-[FIGURE: figures/stage_auc_B_ladder_noH.jpg]
+[FIGURE: figures/02_performance/stage_auc_B_ladder_noH.jpg]
 
 **How to read it.** One panel per model. Each bar is the AUC computed only among eyes of that stage (or age group), with a 95% CI whisker. Under each bar: the range, the stage and referred/eyes. A hatched bar has fewer than 10 referred or fewer than 10 not-referred eyes: it shows a point estimate only, so do not interpret it. n/a means the group has no referred eye. A within-stage AUC cannot use "advanced stage → referral", so it is the harder test. Compare one stage across the panels.
 
-[FIGURE: figures/roc_ladder_noH.jpg]
+[FIGURE: figures/02_performance/roc_ladder_noH.jpg]
 
 **How to read it.** Each curve plots sensitivity (y) against 1 − specificity (x) as the decision threshold sweeps over the score. Up and to the left is better; the diagonal is chance. The AUC in the legend is the probability that a random referred eye scores above a random not-referred eye. The band is the 95% patient-cluster bootstrap CI (solid curves only). The panel titles give the scope: first visit is the primary population.
 
 **H arm: ladder rungs per stage and ROC**
 
-[FIGURE: figures/stage_auc_A_ladder_H.jpg]
+[FIGURE: figures/02_performance/stage_auc_A_ladder_H.jpg]
 
 **How to read it.** One panel per model. Each bar is the AUC computed only among eyes of that stage (or age group), with a 95% CI whisker. Under each bar: the range, the stage and referred/eyes. A hatched bar has fewer than 10 referred or fewer than 10 not-referred eyes: it shows a point estimate only, so do not interpret it. n/a means the group has no referred eye. A within-stage AUC cannot use "advanced stage → referral", so it is the harder test. Compare one stage across the panels.
 
-[FIGURE: figures/stage_auc_B_ladder_H.jpg]
+[FIGURE: figures/02_performance/stage_auc_B_ladder_H.jpg]
 
 **How to read it.** One panel per model. Each bar is the AUC computed only among eyes of that stage (or age group), with a 95% CI whisker. Under each bar: the range, the stage and referred/eyes. A hatched bar has fewer than 10 referred or fewer than 10 not-referred eyes: it shows a point estimate only, so do not interpret it. n/a means the group has no referred eye. A within-stage AUC cannot use "advanced stage → referral", so it is the harder test. Compare one stage across the panels.
 
-[FIGURE: figures/roc_ladder_H.jpg]
+[FIGURE: figures/02_performance/roc_ladder_H.jpg]
 
 **How to read it.** Each curve plots sensitivity (y) against 1 − specificity (x) as the decision threshold sweeps over the score. Up and to the left is better; the diagonal is chance. The AUC in the legend is the probability that a random referred eye scores above a random not-referred eye. The band is the 95% patient-cluster bootstrap CI (solid curves only). The panel titles give the scope: first visit is the primary population.
 
@@ -644,7 +644,7 @@ First-visit AUC per stage, one panel per method (bars: AUC; whiskers: 95% patien
 The same blend, training rows, inner tuning and folds, refitted on nested column sets (E29 design, pre-declared; re-run on the E31 set as E31_ladder_*). Only the columns change. **L1** is the own eye only (age + 54 numerics, 55 columns), the information of the previous single-eye paper. **L2** adds the fellow eye and own − fellow differences (block N, 171). **L2b** adds the own eye's maps to L1 instead (152). **Final** is N + R (+ H). The H arm adds block H to every rung. Paired Δ uses the same patient-cluster bootstrap on first-visit eyes. Causal statements about what each block adds come from this ladder, not from SHAP.
 
 
-[FIGURE: figures/ladder.jpg]
+[FIGURE: figures/02_performance/ladder.jpg]
 
 **How to read it.** Each row is one model; its column set grows from the top row to the bottom row. Dot = first-visit AUC, bar = 95% CI. Blue is noH, red is H, and the dotted line is age alone. To compare two rows, use the paired Δ printed on the right, not the overlap of the bars. The Δ is computed on the same eyes, so its CI is much narrower. If the Δ interval excludes 0, the step adds real discrimination.
 
@@ -668,25 +668,25 @@ The same blend, training rows, inner tuning and folds, refitted on nested column
 Out-of-fold SHAP from the 25 cross-validation fits per arm (XGBoost and LightGBM: exact TreeSHAP; elastic-net: exact linear SHAP). Each member's attribution is divided by the SD of its margin and the three are averaged, matching the equal-weight blend; each scan's value is averaged over the 5 repeats. The fits reproduce the logged OOF scores exactly. Summaries use first-visit eyes; map (R) attributions only count eyes whose map exists. Own, fellow and own − fellow columns are linear combinations of each other, so SHAP credit between them depends on the encoding. Panel a therefore groups by information source (own eye vs fellow-derived, numerics vs maps); panel b shows the encoded families.
 
 
-[FIGURE: figures/shap_sources.jpg]
+[FIGURE: figures/04_shap/shap_sources.jpg]
 
 **How to read it.** Bar length = mean |SHAP| of a group of columns. A group's SHAP is summed per eye, made absolute, then averaged. It is how much that group moves the referral score on average, in either direction. Blue is noH, red is H. Panel a groups the columns by information source, panel b by encoded family. A longer bar means the model uses that group more. It shows neither the direction of the effect nor a cause.
 
-[FIGURE: figures/shap_beeswarm_noH.jpg]
+[FIGURE: figures/04_shap/shap_beeswarm_noH.jpg]
 
 **How to read it.** One row per feature, ranked by mean |SHAP|; the top row is the most used. Each dot is one eye. Its horizontal position is how much this feature pushed that eye's score: right raises referral, left lowers it. Colour is the eye's value of the feature as a percentile (red high, blue low). Red on the right means higher values raise referral; red on the left means higher values lower it. A wide spread means a strong effect. The chip is the Belin ABCD category (A anterior curvature, B posterior surface, C thickness); grey means none. SHAP units are member-standardised: compare sizes within one figure, not as probabilities.
 
-[FIGURE: figures/shap_dependence_noH.jpg]
+[FIGURE: figures/04_shap/shap_dependence_noH.jpg]
 
 **How to read it.** One panel per leading feature. x = feature value, y = its SHAP (push on the score), each dot one eye coloured by stage A; black line = rolling median. Where the line crosses 0 the feature switches from lowering to raising the score. A steep step is a threshold-like effect; a flat stretch means no further effect. If all stage colours follow the same line, the effect does not depend on stage.
 
 **H arm: top features and dependence**
 
-[FIGURE: figures/shap_beeswarm_H.jpg]
+[FIGURE: figures/04_shap/shap_beeswarm_H.jpg]
 
 **How to read it.** One row per feature, ranked by mean |SHAP|; the top row is the most used. Each dot is one eye. Its horizontal position is how much this feature pushed that eye's score: right raises referral, left lowers it. Colour is the eye's value of the feature as a percentile (red high, blue low). Red on the right means higher values raise referral; red on the left means higher values lower it. A wide spread means a strong effect. The chip is the Belin ABCD category (A anterior curvature, B posterior surface, C thickness); grey means none. SHAP units are member-standardised: compare sizes within one figure, not as probabilities.
 
-[FIGURE: figures/shap_dependence_H.jpg]
+[FIGURE: figures/04_shap/shap_dependence_H.jpg]
 
 **How to read it.** One panel per leading feature. x = feature value, y = its SHAP (push on the score), each dot one eye coloured by stage A; black line = rolling median. Where the line crosses 0 the feature switches from lowering to raising the score. A steep step is a threshold-like effect; a flat stretch means no further effect. If all stage colours follow the same line, the effect does not depend on stage.
 
@@ -698,25 +698,25 @@ Out-of-fold SHAP from the 25 cross-validation fits per arm (XGBoost and LightGBM
 Block R is defined on named regions: 4 rings (0–1 … 3–4 mm) × 4 quadrants per map, plus extremum, asymmetry and spread measures (Appendix). The dartboards draw mean |SHAP| (first figure) and the Spearman correlation between a region's value and its SHAP (second figure: red means a higher value raises the referral score) on the cornea, for the own eye, the fellow eye and their difference. Left eyes are mirrored, so nasal is to the right for both eyes. The third figure shows group-mean maps of referred and not-referred first-visit eyes with the top own-eye regions outlined. These are group means only; no individual eye is shown.
 
 
-[FIGURE: figures/cornea_importance_noH.jpg]
+[FIGURE: figures/05_cornea/cornea_importance_noH.jpg]
 
 **How to read it.** Each dartboard is one map seen from the front. Orientation: superior up, nasal right; left eyes are mirrored so both eyes share one orientation. Rings are 0–1, 1–2, 2–3 and 3–4 mm from the map centre; with four quadrants that gives 16 sectors per map. Colour = mean |SHAP| of the sector's value: darker means the model uses that sector more (direction not shown). Rows: own eye, fellow eye, own − fellow difference. A black outline marks the top 3 sectors of each panel. The heat strips below hold the non-sector measurements of each map (thinnest point, location of the maximum, asymmetries); their columns are own, fellow and own − fellow.
 
-[FIGURE: figures/cornea_signed_noH.jpg]
+[FIGURE: figures/05_cornea/cornea_signed_noH.jpg]
 
 **How to read it.** Same layout as the importance dartboards, but colour shows direction: Spearman ρ between the sector's value and its SHAP. Red = a higher value raises the referral score; blue = a higher value lowers it; white = no consistent direction. The outline marks the 3 sectors with the largest |ρ| in each panel. Read it next to the importance figure: a strong colour on a sector the model hardly uses matters little.
 
-[FIGURE: figures/cornea_mean_maps.jpg]
+[FIGURE: figures/05_cornea/cornea_mean_maps.jpg]
 
 **How to read it.** One row per map. The first two columns are the average map of referred and of not-referred eyes, on one shared colour scale. The third column is their difference (referred − not referred): red is higher in referred eyes, blue is lower, white is equal. Outlines are the top 3 own-eye sectors by SHAP importance (noH). Check whether the sectors the model uses lie where the two groups differ. The differences are small (a few µm, or tenths of a dioptre) because they are averages over many eyes.
 
 **H arm: corneal importance**
 
-[FIGURE: figures/cornea_importance_H.jpg]
+[FIGURE: figures/05_cornea/cornea_importance_H.jpg]
 
 **How to read it.** Each dartboard is one map seen from the front. Orientation: superior up, nasal right; left eyes are mirrored so both eyes share one orientation. Rings are 0–1, 1–2, 2–3 and 3–4 mm from the map centre; with four quadrants that gives 16 sectors per map. Colour = mean |SHAP| of the sector's value: darker means the model uses that sector more (direction not shown). Rows: own eye, fellow eye, own − fellow difference. A black outline marks the top 3 sectors of each panel. The heat strips below hold the non-sector measurements of each map (thinnest point, location of the maximum, asymmetries); their columns are own, fellow and own − fellow.
 
-[FIGURE: figures/cornea_signed_H.jpg]
+[FIGURE: figures/05_cornea/cornea_signed_H.jpg]
 
 **How to read it.** Same layout as the importance dartboards, but colour shows direction: Spearman ρ between the sector's value and its SHAP. Red = a higher value raises the referral score; blue = a higher value lowers it; white = no consistent direction. The outline marks the 3 sectors with the largest |ρ| in each panel. Read it next to the importance figure: a strong colour on a sector the model hardly uses matters little.
 
@@ -728,11 +728,11 @@ Block R is defined on named regions: 4 rings (0–1 … 3–4 mm) × 4 quadrants
 Share of each information source in the total |grouped SHAP|, per stage, first-visit eyes. Read with §14: what the model relies on in early disease, where the referral decision is hardest.
 
 
-[FIGURE: figures/shap_by_stage_A.jpg]
+[FIGURE: figures/04_shap/shap_by_stage_A.jpg]
 
 **How to read it.** Rows are information sources and columns are stages (or age groups). Each cell is that source's share of the total |SHAP| among eyes of that column, so a column sums to 100%. Read down a column to see what the model leans on at that stage. Read along a row to see a source gain or lose weight as the disease advances. "—" marks a group with fewer than 10 eyes.
 
-[FIGURE: figures/shap_by_stage_B.jpg]
+[FIGURE: figures/04_shap/shap_by_stage_B.jpg]
 
 **How to read it.** Rows are information sources and columns are stages (or age groups). Each cell is that source's share of the total |SHAP| among eyes of that column, so a column sums to 100%. Read down a column to see what the model leans on at that stage. Read along a row to see a source gain or lose weight as the disease advances. "—" marks a group with fewer than 10 eyes.
 
@@ -743,11 +743,11 @@ Share of each information source in the total |grouped SHAP|, per stage, first-v
 (a) Rank of each top feature across the 25 cross-validation fits (median and 5–95% range). (b) Each information source's share per fit. Features are tagged with the Belin ABCD component they measure: A anterior curvature, B posterior surface, C thickness.
 
 
-[FIGURE: figures/robustness_noH.jpg]
+[FIGURE: figures/04_shap/robustness_noH.jpg]
 
 **How to read it.** a: rank of each leading feature in each of the 25 CV fits (5 folds × 5 repeats). Circle = median rank, line = 5–95% range, on a log scale with rank 1 on the right. A short line means every fit relies on the feature; a long line means its rank depends on the split. Colour = Belin category, as in the beeswarm. b: each source's share of total importance, one dot per fit, with the median as a bar. Tight clusters mean the overall picture does not depend on how the data were split.
 
-[FIGURE: figures/robustness_H.jpg]
+[FIGURE: figures/04_shap/robustness_H.jpg]
 
 **How to read it.** a: rank of each leading feature in each of the 25 CV fits (5 folds × 5 repeats). Circle = median rank, line = 5–95% range, on a log scale with rank 1 on the right. A short line means every fit relies on the feature; a long line means its rank depends on the split. Colour = Belin category, as in the beeswarm. b: each source's share of total importance, one dot per fit, with the median as a bar. Tight clusters mean the overall picture does not depend on how the data were split.
 
@@ -803,7 +803,7 @@ Share of each information source in the total |grouped SHAP|, per stage, first-v
 Pre-declared rule (PROTOCOL.md, E29): each referred first-visit eye with both maps is paired with the nearest not-referred eye on standardised Km F and age, from the same stage A and a different patient. Each eye is used once. The figure plots, for every pair, the score gap (referred minus not-referred) under the single-eye model L1 against the final model, for both arms (each arm against its own L1 rung, same pairs). The table gives the fraction ordered correctly by each, with a sign test on the discordant pairs. Scores are within-fold ranks averaged over the 5 repeats, so a pair can span two folds; one patient may appear in two pairs, so the sign test slightly overstates independence. Scores are within-fold ranks averaged over repeats, so cross-fold comparisons are approximate. Case figures with individual maps are kept locally (`publication_v2/local/`) and are not part of this report.
 
 
-[FIGURE: figures/pairs_gap.jpg]
+[FIGURE: figures/04_shap/pairs_gap.jpg]
 
 **How to read it.** Each dot is one matched pair: a referred eye and the closest not-referred eye of another patient (same stage A, similar Km F and age). x = score gap (referred − not referred) under the single-eye model L1; y = the same gap under the final model. Above the horizontal line, the final model ranks the pair correctly. Right of the vertical line, L1 does. The shaded upper-left quadrant holds pairs only the final model gets right; compare its count with "only L1 correct". Hollow dots are pairs the final model gets wrong.
 
@@ -827,7 +827,7 @@ Age is the strongest single predictor of referral in this cohort (age-only AUC 0
 (a) Age distribution of referred and not-referred eyes. (b) Referral rate per age group (Wilson 95% CI). (c) Referral rate per age group and stage A: age and severity both shape the referral decision. Group 4 (≥ 34) holds only 8 referred eyes, so its AUCs carry no CI.
 
 
-[FIGURE: figures/age_cohort.jpg]
+[FIGURE: figures/03_age/age_cohort.jpg]
 
 **How to read it.** a: age of first-visit eyes, split by referral. b: referral rate in each age group, with a 95% Wilson CI. c: how each age group splits across stage A. Together they show how strongly referral depends on age, which is why age alone already gives a useful AUC.
 
@@ -847,21 +847,21 @@ Age is the strongest single predictor of referral in this cohort (age-only AUC 0
 First-visit AUC per age group, one panel per method (bars as in §14). Age alone is near chance within a group by design; the single-eye model L1 is too. The final model keeps an AUC of 0.63–0.84 across the groups (both arms). ROC curves per group follow; the per-arm ladder (age, L1, L2, final) by age group is collapsed below.
 
 
-[FIGURE: figures/stage_auc_age_group.jpg]
+[FIGURE: figures/03_age/stage_auc_age_group.jpg]
 
 **How to read it.** One panel per model. Each bar is the AUC computed only among eyes of that stage (or age group), with a 95% CI whisker. Under each bar: the range, the stage and referred/eyes. A hatched bar has fewer than 10 referred or fewer than 10 not-referred eyes: it shows a point estimate only, so do not interpret it. n/a means the group has no referred eye. A within-stage AUC cannot use "advanced stage → referral", so it is the harder test. Compare one stage across the panels.
 
-[FIGURE: figures/roc_age.jpg]
+[FIGURE: figures/03_age/roc_age.jpg]
 
 **How to read it.** One panel per arm, one curve per age group; the legend gives referred/eyes and the AUC of each group. Each curve plots sensitivity against 1 − specificity as the threshold moves. Up and to the left is better; the diagonal is chance. Curves close together mean the model ranks about equally well in every age group. A group with few referred eyes has a jagged curve and a wide CI.
 
 **Per arm: ladder rungs (age, L1, L2, final) by age group**
 
-[FIGURE: figures/stage_auc_age_group_ladder_noH.jpg]
+[FIGURE: figures/03_age/stage_auc_age_group_ladder_noH.jpg]
 
 **How to read it.** One panel per model. Each bar is the AUC computed only among eyes of that stage (or age group), with a 95% CI whisker. Under each bar: the range, the stage and referred/eyes. A hatched bar has fewer than 10 referred or fewer than 10 not-referred eyes: it shows a point estimate only, so do not interpret it. n/a means the group has no referred eye. A within-stage AUC cannot use "advanced stage → referral", so it is the harder test. Compare one stage across the panels.
 
-[FIGURE: figures/stage_auc_age_group_ladder_H.jpg]
+[FIGURE: figures/03_age/stage_auc_age_group_ladder_H.jpg]
 
 **How to read it.** One panel per model. Each bar is the AUC computed only among eyes of that stage (or age group), with a 95% CI whisker. Under each bar: the range, the stage and referred/eyes. A hatched bar has fewer than 10 referred or fewer than 10 not-referred eyes: it shows a point estimate only, so do not interpret it. n/a means the group has no referred eye. A within-stage AUC cannot use "advanced stage → referral", so it is the harder test. Compare one stage across the panels.
 
@@ -873,7 +873,7 @@ First-visit AUC per age group, one panel per method (bars as in §14). Age alone
 The age-adjusted AUC counts only referred / not-referred pairs from the same age group (each pair weighted equally) and answers: given two eyes of similar age, how often does the model rank the referred one higher? Age alone scores 0.500 by construction. The gap between crude and adjusted AUC is the part of a model's performance that comes from age. CIs: patient-cluster bootstrap (1000 resamples).
 
 
-[FIGURE: figures/age_adjusted.jpg]
+[FIGURE: figures/03_age/age_adjusted.jpg]
 
 **How to read it.** Open circle = crude AUC over all first-visit eyes. Filled dot = age-adjusted AUC: only referred and not-referred eyes of the same age group are compared. The numbers on the right read crude → adjusted. The drop is the part of the discrimination that comes from age. Age alone falls to 0.500 by construction. A filled dot well to the right of 0.5 means the model separates eyes beyond what age explains.
 
@@ -899,11 +899,11 @@ The age-adjusted AUC counts only referred / not-referred pairs from the same age
 (a, b) SHAP of the age column against age: the contribution falls steadily with age and changes sign near 30 years, in both arms. Thinnest pachymetry per age (a block N column) also carries age and is not shown here. The heat map gives each information source's share of |grouped SHAP| per age group: the fellow eye's share is highest in groups 2–3, and age dominates more in the youngest and oldest groups, where referral is most and least common.
 
 
-[FIGURE: figures/shap_age.jpg]
+[FIGURE: figures/03_age/shap_age.jpg]
 
 **How to read it.** x = age, y = SHAP of the age column, each dot one eye coloured by referral; the line is a rolling median. Above 0, age raises the referral score; below 0 it lowers it. The age where the line crosses 0 is where age stops pushing toward referral.
 
-[FIGURE: figures/shap_by_stage_age_group.jpg]
+[FIGURE: figures/04_shap/shap_by_stage_age_group.jpg]
 
 **How to read it.** Rows are information sources and columns are stages (or age groups). Each cell is that source's share of the total |SHAP| among eyes of that column, so a column sums to 100%. Read down a column to see what the model leans on at that stage. Read along a row to see a source gain or lose weight as the disease advances. "—" marks a group with fewer than 10 eyes.
 
@@ -1127,7 +1127,7 @@ Unless stated, AUC is the pooled out-of-fold AUC with a patient-cluster bootstra
 ### C.1 Where to look: the ten leading corneal sectors
 
 
-[FIGURE: figures/reading_map_noH.jpg]
+[FIGURE: figures/06_reading_atlas/reading_map_noH.jpg]
 
 **How to read it.** The 10 most-used corneal sectors over all four maps, numbered by rank (1 = most used). Colour = mean |SHAP| summed over own eye, fellow eye and own − fellow. Orientation: superior up, nasal right; left eyes are mirrored so both eyes share one orientation. Rings are 0–1, 1–2, 2–3 and 3–4 mm from the map centre; with four quadrants that gives 16 sectors per map. The list gives, for each sector: the map, ring and quadrant; which side carries most of it (own, fellow or own − fellow); and the direction (higher or lower → referral, with ρ). ρ near ±1 means a consistent direction; ρ near 0 means non-monotone.
 
@@ -1147,7 +1147,7 @@ Unless stated, AUC is the pooled out-of-fold AUC with a patient-cluster bootstra
 
 **H arm: leading sectors**
 
-[FIGURE: figures/reading_map_H.jpg]
+[FIGURE: figures/06_reading_atlas/reading_map_H.jpg]
 
 **How to read it.** The 10 most-used corneal sectors over all four maps, numbered by rank (1 = most used). Colour = mean |SHAP| summed over own eye, fellow eye and own − fellow. Orientation: superior up, nasal right; left eyes are mirrored so both eyes share one orientation. Rings are 0–1, 1–2, 2–3 and 3–4 mm from the map centre; with four quadrants that gives 16 sectors per map. The list gives, for each sector: the map, ring and quadrant; which side carries most of it (own, fellow or own − fellow); and the direction (higher or lower → referral, with ρ). ρ near ±1 means a consistent direction; ρ near 0 means non-monotone.
 
@@ -1159,7 +1159,7 @@ Unless stated, AUC is the pooled out-of-fold AUC with a patient-cluster bootstra
 Each panel plots the measurement (x, in the map unit) against its SHAP value (y; above 0 raises the referral score), for referred (navy) and not-referred (grey) first-visit eyes. The black line is the rolling median; the dashed line marks where it crosses 0, i.e. the value at which this measurement turns from lowering to raising the score. These reading points are descriptive: they are learned on this cohort, interact with the other features and are not validated clinical thresholds.
 
 
-[FIGURE: figures/r_gallery_noH.jpg]
+[FIGURE: figures/06_reading_atlas/r_gallery_noH.jpg]
 
 **How to read it.** The 12 corneal map measurements with the highest mean |SHAP|, one panel each, in rank order. x = the measured value (µm, D or mm) for the side named under the axis: own eye, fellow eye or own − fellow. y = SHAP. Navy dots are referred eyes, grey not referred; the black line is a rolling median. The red dashed line and number mark where the trend crosses 0: there the measurement switches from lowering to raising the score. The locator shows the sector in navy, or "whole map" for a non-sector measurement. The crossing value describes the model; it is not a validated clinical cut-off.
 
@@ -1181,7 +1181,7 @@ Each panel plots the measurement (x, in the map unit) against its SHAP value (y;
 
 **H arm: twelve leading measurements**
 
-[FIGURE: figures/r_gallery_H.jpg]
+[FIGURE: figures/06_reading_atlas/r_gallery_H.jpg]
 
 **How to read it.** The 12 corneal map measurements with the highest mean |SHAP|, one panel each, in rank order. x = the measured value (µm, D or mm) for the side named under the axis: own eye, fellow eye or own − fellow. y = SHAP. Navy dots are referred eyes, grey not referred; the black line is a rolling median. The red dashed line and number mark where the trend crosses 0: there the measurement switches from lowering to raising the score. The locator shows the sector in navy, or "whole map" for a non-sector measurement. The crossing value describes the model; it is not a validated clinical cut-off.
 
@@ -1195,47 +1195,47 @@ Colour is each sector's share of its group's total sector importance, so groups 
 
 #### By referral status
 
-[FIGURE: figures/atlas_label_noH.jpg]
+[FIGURE: figures/06_reading_atlas/atlas_label_noH.jpg]
 
 **How to read it.** Rows are subgroups (referral status, stage or age group); columns are the four maps. Colour = each sector's share (%) of that group's total sector importance. Each row is therefore normalised, so groups compare on one scale even when one group's SHAP is larger overall (the total is printed at the left). Outlines mark the top 3 sectors per panel. Look for outlines that move between rows: that is where the model's attention shifts with stage or age. Groups with fewer than 10 eyes are not drawn.
 
 
 #### By stage A (Km F)
 
-[FIGURE: figures/atlas_stageA_noH.jpg]
+[FIGURE: figures/06_reading_atlas/atlas_stageA_noH.jpg]
 
 **How to read it.** Rows are subgroups (referral status, stage or age group); columns are the four maps. Colour = each sector's share (%) of that group's total sector importance. Each row is therefore normalised, so groups compare on one scale even when one group's SHAP is larger overall (the total is printed at the left). Outlines mark the top 3 sectors per panel. Look for outlines that move between rows: that is where the model's attention shifts with stage or age. Groups with fewer than 10 eyes are not drawn.
 
 
 #### By stage B (Rm B)
 
-[FIGURE: figures/atlas_stageB_noH.jpg]
+[FIGURE: figures/06_reading_atlas/atlas_stageB_noH.jpg]
 
 **How to read it.** Rows are subgroups (referral status, stage or age group); columns are the four maps. Colour = each sector's share (%) of that group's total sector importance. Each row is therefore normalised, so groups compare on one scale even when one group's SHAP is larger overall (the total is printed at the left). Outlines mark the top 3 sectors per panel. Look for outlines that move between rows: that is where the model's attention shifts with stage or age. Groups with fewer than 10 eyes are not drawn.
 
 
 #### By age group (§21)
 
-[FIGURE: figures/atlas_age_noH.jpg]
+[FIGURE: figures/06_reading_atlas/atlas_age_noH.jpg]
 
 **How to read it.** Rows are subgroups (referral status, stage or age group); columns are the four maps. Colour = each sector's share (%) of that group's total sector importance. Each row is therefore normalised, so groups compare on one scale even when one group's SHAP is larger overall (the total is printed at the left). Outlines mark the top 3 sectors per panel. Look for outlines that move between rows: that is where the model's attention shifts with stage or age. Groups with fewer than 10 eyes are not drawn.
 
 
 **H arm: atlas by referral status, stage A, stage B and age**
 
-[FIGURE: figures/atlas_label_H.jpg]
+[FIGURE: figures/06_reading_atlas/atlas_label_H.jpg]
 
 **How to read it.** Rows are subgroups (referral status, stage or age group); columns are the four maps. Colour = each sector's share (%) of that group's total sector importance. Each row is therefore normalised, so groups compare on one scale even when one group's SHAP is larger overall (the total is printed at the left). Outlines mark the top 3 sectors per panel. Look for outlines that move between rows: that is where the model's attention shifts with stage or age. Groups with fewer than 10 eyes are not drawn.
 
-[FIGURE: figures/atlas_stageA_H.jpg]
+[FIGURE: figures/06_reading_atlas/atlas_stageA_H.jpg]
 
 **How to read it.** Rows are subgroups (referral status, stage or age group); columns are the four maps. Colour = each sector's share (%) of that group's total sector importance. Each row is therefore normalised, so groups compare on one scale even when one group's SHAP is larger overall (the total is printed at the left). Outlines mark the top 3 sectors per panel. Look for outlines that move between rows: that is where the model's attention shifts with stage or age. Groups with fewer than 10 eyes are not drawn.
 
-[FIGURE: figures/atlas_stageB_H.jpg]
+[FIGURE: figures/06_reading_atlas/atlas_stageB_H.jpg]
 
 **How to read it.** Rows are subgroups (referral status, stage or age group); columns are the four maps. Colour = each sector's share (%) of that group's total sector importance. Each row is therefore normalised, so groups compare on one scale even when one group's SHAP is larger overall (the total is printed at the left). Outlines mark the top 3 sectors per panel. Look for outlines that move between rows: that is where the model's attention shifts with stage or age. Groups with fewer than 10 eyes are not drawn.
 
-[FIGURE: figures/atlas_age_H.jpg]
+[FIGURE: figures/06_reading_atlas/atlas_age_H.jpg]
 
 **How to read it.** Rows are subgroups (referral status, stage or age group); columns are the four maps. Colour = each sector's share (%) of that group's total sector importance. Each row is therefore normalised, so groups compare on one scale even when one group's SHAP is larger overall (the total is printed at the left). Outlines mark the top 3 sectors per panel. Look for outlines that move between rows: that is where the model's attention shifts with stage or age. Groups with fewer than 10 eyes are not drawn.
 
@@ -1247,7 +1247,7 @@ Colour is each sector's share of its group's total sector importance, so groups 
 Mean map of referred and not-referred first-visit eyes and their difference, with the top 3 own-eye sectors of each map outlined.
 
 
-[FIGURE: figures/cornea_mean_maps_all.jpg]
+[FIGURE: figures/05_cornea/cornea_mean_maps_all.jpg]
 
 **How to read it.** One row per map. The first two columns are the average map of referred and of not-referred eyes, on one shared colour scale. The third column is their difference (referred − not referred): red is higher in referred eyes, blue is lower, white is equal. Outlines are the top 3 own-eye sectors by SHAP importance (noH). Check whether the sectors the model uses lie where the two groups differ. The differences are small (a few µm, or tenths of a dioptre) because they are averages over many eyes.
 
@@ -1321,29 +1321,29 @@ Union of the top 15 features of each scope, ordered by the all-scans rank.
 
 ### D.3 Information sources
 
-[FIGURE: figures/shap_sources_allscans.jpg]
+[FIGURE: figures/07_all_scans/shap_sources_allscans.jpg]
 
 **How to read it.** Bar length = mean |SHAP| of a group of columns. A group's SHAP is summed per eye, made absolute, then averaged. It is how much that group moves the referral score on average, in either direction. Blue is noH, red is H. Panel a groups the columns by information source, panel b by encoded family. A longer bar means the model uses that group more. It shows neither the direction of the effect nor a cause.
 
 
 ### D.4 Top features and dependence (noH)
 
-[FIGURE: figures/shap_beeswarm_noH_allscans.jpg]
+[FIGURE: figures/07_all_scans/shap_beeswarm_noH_allscans.jpg]
 
 **How to read it.** One row per feature, ranked by mean |SHAP|; the top row is the most used. Each dot is one eye. Its horizontal position is how much this feature pushed that eye's score: right raises referral, left lowers it. Colour is the eye's value of the feature as a percentile (red high, blue low). Red on the right means higher values raise referral; red on the left means higher values lower it. A wide spread means a strong effect. The chip is the Belin ABCD category (A anterior curvature, B posterior surface, C thickness); grey means none. SHAP units are member-standardised: compare sizes within one figure, not as probabilities.
 
-[FIGURE: figures/shap_dependence_noH_allscans.jpg]
+[FIGURE: figures/07_all_scans/shap_dependence_noH_allscans.jpg]
 
 **How to read it.** One panel per leading feature. x = feature value, y = its SHAP (push on the score), each dot one eye coloured by stage A; black line = rolling median. Where the line crosses 0 the feature switches from lowering to raising the score. A steep step is a threshold-like effect; a flat stretch means no further effect. If all stage colours follow the same line, the effect does not depend on stage.
 
 
 **H arm: top features and dependence, all scans**
 
-[FIGURE: figures/shap_beeswarm_H_allscans.jpg]
+[FIGURE: figures/07_all_scans/shap_beeswarm_H_allscans.jpg]
 
 **How to read it.** One row per feature, ranked by mean |SHAP|; the top row is the most used. Each dot is one eye. Its horizontal position is how much this feature pushed that eye's score: right raises referral, left lowers it. Colour is the eye's value of the feature as a percentile (red high, blue low). Red on the right means higher values raise referral; red on the left means higher values lower it. A wide spread means a strong effect. The chip is the Belin ABCD category (A anterior curvature, B posterior surface, C thickness); grey means none. SHAP units are member-standardised: compare sizes within one figure, not as probabilities.
 
-[FIGURE: figures/shap_dependence_H_allscans.jpg]
+[FIGURE: figures/07_all_scans/shap_dependence_H_allscans.jpg]
 
 **How to read it.** One panel per leading feature. x = feature value, y = its SHAP (push on the score), each dot one eye coloured by stage A; black line = rolling median. Where the line crosses 0 the feature switches from lowering to raising the score. A steep step is a threshold-like effect; a flat stretch means no further effect. If all stage colours follow the same line, the effect does not depend on stage.
 
@@ -1351,26 +1351,26 @@ Union of the top 15 features of each scope, ordered by the all-scans rank.
 
 ### D.5 Where on the cornea
 
-[FIGURE: figures/cornea_importance_noH_allscans.jpg]
+[FIGURE: figures/07_all_scans/cornea_importance_noH_allscans.jpg]
 
 **How to read it.** Each dartboard is one map seen from the front. Orientation: superior up, nasal right; left eyes are mirrored so both eyes share one orientation. Rings are 0–1, 1–2, 2–3 and 3–4 mm from the map centre; with four quadrants that gives 16 sectors per map. Colour = mean |SHAP| of the sector's value: darker means the model uses that sector more (direction not shown). Rows: own eye, fellow eye, own − fellow difference. A black outline marks the top 3 sectors of each panel. The heat strips below hold the non-sector measurements of each map (thinnest point, location of the maximum, asymmetries); their columns are own, fellow and own − fellow.
 
-[FIGURE: figures/cornea_signed_noH_allscans.jpg]
+[FIGURE: figures/07_all_scans/cornea_signed_noH_allscans.jpg]
 
 **How to read it.** Same layout as the importance dartboards, but colour shows direction: Spearman ρ between the sector's value and its SHAP. Red = a higher value raises the referral score; blue = a higher value lowers it; white = no consistent direction. The outline marks the 3 sectors with the largest |ρ| in each panel. Read it next to the importance figure: a strong colour on a sector the model hardly uses matters little.
 
-[FIGURE: figures/cornea_mean_maps_all_allscans.jpg]
+[FIGURE: figures/07_all_scans/cornea_mean_maps_all_allscans.jpg]
 
 **How to read it.** One row per map. The first two columns are the average map of referred and of not-referred eyes, on one shared colour scale. The third column is their difference (referred − not referred): red is higher in referred eyes, blue is lower, white is equal. Outlines are the top 3 own-eye sectors by SHAP importance (noH). Check whether the sectors the model uses lie where the two groups differ. The differences are small (a few µm, or tenths of a dioptre) because they are averages over many eyes.
 
 
 **H arm: corneal importance, all scans**
 
-[FIGURE: figures/cornea_importance_H_allscans.jpg]
+[FIGURE: figures/07_all_scans/cornea_importance_H_allscans.jpg]
 
 **How to read it.** Each dartboard is one map seen from the front. Orientation: superior up, nasal right; left eyes are mirrored so both eyes share one orientation. Rings are 0–1, 1–2, 2–3 and 3–4 mm from the map centre; with four quadrants that gives 16 sectors per map. Colour = mean |SHAP| of the sector's value: darker means the model uses that sector more (direction not shown). Rows: own eye, fellow eye, own − fellow difference. A black outline marks the top 3 sectors of each panel. The heat strips below hold the non-sector measurements of each map (thinnest point, location of the maximum, asymmetries); their columns are own, fellow and own − fellow.
 
-[FIGURE: figures/cornea_signed_H_allscans.jpg]
+[FIGURE: figures/07_all_scans/cornea_signed_H_allscans.jpg]
 
 **How to read it.** Same layout as the importance dartboards, but colour shows direction: Spearman ρ between the sector's value and its SHAP. Red = a higher value raises the referral score; blue = a higher value lowers it; white = no consistent direction. The outline marks the 3 sectors with the largest |ρ| in each panel. Read it next to the importance figure: a strong colour on a sector the model hardly uses matters little.
 
@@ -1378,19 +1378,19 @@ Union of the top 15 features of each scope, ordered by the all-scans rank.
 
 ### D.6 Explanations by stage and age
 
-[FIGURE: figures/shap_by_stage_A_allscans.jpg]
+[FIGURE: figures/07_all_scans/shap_by_stage_A_allscans.jpg]
 
 **How to read it.** Rows are information sources and columns are stages (or age groups). Each cell is that source's share of the total |SHAP| among eyes of that column, so a column sums to 100%. Read down a column to see what the model leans on at that stage. Read along a row to see a source gain or lose weight as the disease advances. "—" marks a group with fewer than 10 eyes.
 
-[FIGURE: figures/shap_by_stage_B_allscans.jpg]
+[FIGURE: figures/07_all_scans/shap_by_stage_B_allscans.jpg]
 
 **How to read it.** Rows are information sources and columns are stages (or age groups). Each cell is that source's share of the total |SHAP| among eyes of that column, so a column sums to 100%. Read down a column to see what the model leans on at that stage. Read along a row to see a source gain or lose weight as the disease advances. "—" marks a group with fewer than 10 eyes.
 
-[FIGURE: figures/shap_by_stage_age_group_allscans.jpg]
+[FIGURE: figures/07_all_scans/shap_by_stage_age_group_allscans.jpg]
 
 **How to read it.** Rows are information sources and columns are stages (or age groups). Each cell is that source's share of the total |SHAP| among eyes of that column, so a column sums to 100%. Read down a column to see what the model leans on at that stage. Read along a row to see a source gain or lose weight as the disease advances. "—" marks a group with fewer than 10 eyes.
 
-[FIGURE: figures/shap_age_allscans.jpg]
+[FIGURE: figures/07_all_scans/shap_age_allscans.jpg]
 
 **How to read it.** x = age, y = SHAP of the age column, each dot one eye coloured by referral; the line is a rolling median. Above 0, age raises the referral score; below 0 it lowers it. The age where the line crosses 0 is where age stops pushing toward referral.
 
@@ -1401,54 +1401,54 @@ Union of the top 15 features of each scope, ordered by the all-scans rank.
 Short version (noH, all scans): look first at front elevation 1–2 mm nasal (mostly fellow eye); front elevation 2–3 mm nasal (mostly fellow eye); back elevation 2–3 mm temporal (mostly own eye).
 
 
-[FIGURE: figures/reading_map_noH_allscans.jpg]
+[FIGURE: figures/07_all_scans/reading_map_noH_allscans.jpg]
 
 **How to read it.** The 10 most-used corneal sectors over all four maps, numbered by rank (1 = most used). Colour = mean |SHAP| summed over own eye, fellow eye and own − fellow. Orientation: superior up, nasal right; left eyes are mirrored so both eyes share one orientation. Rings are 0–1, 1–2, 2–3 and 3–4 mm from the map centre; with four quadrants that gives 16 sectors per map. The list gives, for each sector: the map, ring and quadrant; which side carries most of it (own, fellow or own − fellow); and the direction (higher or lower → referral, with ρ). ρ near ±1 means a consistent direction; ρ near 0 means non-monotone.
 
-[FIGURE: figures/r_gallery_noH_allscans.jpg]
+[FIGURE: figures/07_all_scans/r_gallery_noH_allscans.jpg]
 
 **How to read it.** The 12 corneal map measurements with the highest mean |SHAP|, one panel each, in rank order. x = the measured value (µm, D or mm) for the side named under the axis: own eye, fellow eye or own − fellow. y = SHAP. Navy dots are referred eyes, grey not referred; the black line is a rolling median. The red dashed line and number mark where the trend crosses 0: there the measurement switches from lowering to raising the score. The locator shows the sector in navy, or "whole map" for a non-sector measurement. The crossing value describes the model; it is not a validated clinical cut-off.
 
 
-[FIGURE: figures/atlas_label_noH_allscans.jpg]
+[FIGURE: figures/07_all_scans/atlas_label_noH_allscans.jpg]
 
 **How to read it.** Rows are subgroups (referral status, stage or age group); columns are the four maps. Colour = each sector's share (%) of that group's total sector importance. Each row is therefore normalised, so groups compare on one scale even when one group's SHAP is larger overall (the total is printed at the left). Outlines mark the top 3 sectors per panel. Look for outlines that move between rows: that is where the model's attention shifts with stage or age. Groups with fewer than 10 eyes are not drawn.
 
-[FIGURE: figures/atlas_stageA_noH_allscans.jpg]
+[FIGURE: figures/07_all_scans/atlas_stageA_noH_allscans.jpg]
 
 **How to read it.** Rows are subgroups (referral status, stage or age group); columns are the four maps. Colour = each sector's share (%) of that group's total sector importance. Each row is therefore normalised, so groups compare on one scale even when one group's SHAP is larger overall (the total is printed at the left). Outlines mark the top 3 sectors per panel. Look for outlines that move between rows: that is where the model's attention shifts with stage or age. Groups with fewer than 10 eyes are not drawn.
 
-[FIGURE: figures/atlas_stageB_noH_allscans.jpg]
+[FIGURE: figures/07_all_scans/atlas_stageB_noH_allscans.jpg]
 
 **How to read it.** Rows are subgroups (referral status, stage or age group); columns are the four maps. Colour = each sector's share (%) of that group's total sector importance. Each row is therefore normalised, so groups compare on one scale even when one group's SHAP is larger overall (the total is printed at the left). Outlines mark the top 3 sectors per panel. Look for outlines that move between rows: that is where the model's attention shifts with stage or age. Groups with fewer than 10 eyes are not drawn.
 
-[FIGURE: figures/atlas_age_noH_allscans.jpg]
+[FIGURE: figures/07_all_scans/atlas_age_noH_allscans.jpg]
 
 **How to read it.** Rows are subgroups (referral status, stage or age group); columns are the four maps. Colour = each sector's share (%) of that group's total sector importance. Each row is therefore normalised, so groups compare on one scale even when one group's SHAP is larger overall (the total is printed at the left). Outlines mark the top 3 sectors per panel. Look for outlines that move between rows: that is where the model's attention shifts with stage or age. Groups with fewer than 10 eyes are not drawn.
 
 
 **H arm: reading atlas, all scans**
 
-[FIGURE: figures/reading_map_H_allscans.jpg]
+[FIGURE: figures/07_all_scans/reading_map_H_allscans.jpg]
 
 **How to read it.** The 10 most-used corneal sectors over all four maps, numbered by rank (1 = most used). Colour = mean |SHAP| summed over own eye, fellow eye and own − fellow. Orientation: superior up, nasal right; left eyes are mirrored so both eyes share one orientation. Rings are 0–1, 1–2, 2–3 and 3–4 mm from the map centre; with four quadrants that gives 16 sectors per map. The list gives, for each sector: the map, ring and quadrant; which side carries most of it (own, fellow or own − fellow); and the direction (higher or lower → referral, with ρ). ρ near ±1 means a consistent direction; ρ near 0 means non-monotone.
 
-[FIGURE: figures/r_gallery_H_allscans.jpg]
+[FIGURE: figures/07_all_scans/r_gallery_H_allscans.jpg]
 
 **How to read it.** The 12 corneal map measurements with the highest mean |SHAP|, one panel each, in rank order. x = the measured value (µm, D or mm) for the side named under the axis: own eye, fellow eye or own − fellow. y = SHAP. Navy dots are referred eyes, grey not referred; the black line is a rolling median. The red dashed line and number mark where the trend crosses 0: there the measurement switches from lowering to raising the score. The locator shows the sector in navy, or "whole map" for a non-sector measurement. The crossing value describes the model; it is not a validated clinical cut-off.
 
-[FIGURE: figures/atlas_label_H_allscans.jpg]
+[FIGURE: figures/07_all_scans/atlas_label_H_allscans.jpg]
 
 **How to read it.** Rows are subgroups (referral status, stage or age group); columns are the four maps. Colour = each sector's share (%) of that group's total sector importance. Each row is therefore normalised, so groups compare on one scale even when one group's SHAP is larger overall (the total is printed at the left). Outlines mark the top 3 sectors per panel. Look for outlines that move between rows: that is where the model's attention shifts with stage or age. Groups with fewer than 10 eyes are not drawn.
 
-[FIGURE: figures/atlas_stageA_H_allscans.jpg]
+[FIGURE: figures/07_all_scans/atlas_stageA_H_allscans.jpg]
 
 **How to read it.** Rows are subgroups (referral status, stage or age group); columns are the four maps. Colour = each sector's share (%) of that group's total sector importance. Each row is therefore normalised, so groups compare on one scale even when one group's SHAP is larger overall (the total is printed at the left). Outlines mark the top 3 sectors per panel. Look for outlines that move between rows: that is where the model's attention shifts with stage or age. Groups with fewer than 10 eyes are not drawn.
 
-[FIGURE: figures/atlas_stageB_H_allscans.jpg]
+[FIGURE: figures/07_all_scans/atlas_stageB_H_allscans.jpg]
 
 **How to read it.** Rows are subgroups (referral status, stage or age group); columns are the four maps. Colour = each sector's share (%) of that group's total sector importance. Each row is therefore normalised, so groups compare on one scale even when one group's SHAP is larger overall (the total is printed at the left). Outlines mark the top 3 sectors per panel. Look for outlines that move between rows: that is where the model's attention shifts with stage or age. Groups with fewer than 10 eyes are not drawn.
 
-[FIGURE: figures/atlas_age_H_allscans.jpg]
+[FIGURE: figures/07_all_scans/atlas_age_H_allscans.jpg]
 
 **How to read it.** Rows are subgroups (referral status, stage or age group); columns are the four maps. Colour = each sector's share (%) of that group's total sector importance. Each row is therefore normalised, so groups compare on one scale even when one group's SHAP is larger overall (the total is printed at the left). Outlines mark the top 3 sectors per panel. Look for outlines that move between rows: that is where the model's attention shifts with stage or age. Groups with fewer than 10 eyes are not drawn.
