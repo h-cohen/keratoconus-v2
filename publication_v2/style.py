@@ -15,12 +15,19 @@ W1, W2 = 89 * MM, 183 * MM  # single / double column (inches)
 
 # Palette A: Nature Publishing Group (NPG) hues, navy / vermilion for the two arms.
 C = {'noH': '#2E4C9E', 'H': '#E64B35', 'age': '#9A9A9A', 'L1': '#4D4D4D', 'L2': '#6F86D6', 'L2b': '#00A087',
+     'final': '#2E4C9E',
      'ink': '#1D1D1F', 'mute': '#6B6B6B', 'grid': '#E6E6E3', 'chance': '#C8C8C8'}
 SRC = {'own_num': '#2E4C9E', 'own_maps': '#6F86D6', 'fellow_num': '#00A087', 'fellow_maps': '#7CBF4A',
        'H': '#E64B35', 'age': '#8C8C8C', 'flags': '#BDBDBD'}
-SRC_LABEL = {'own_num': 'Own eye, numerics', 'own_maps': 'Own eye, maps', 'fellow_num': 'Fellow-derived, numerics',
-             'fellow_maps': 'Fellow-derived, maps', 'age': 'Age', 'flags': 'Map availability',
-             'H': 'Fellow treatment history'}
+SRC_LABEL = {'own_num': 'Scanned eye, numeric', 'own_maps': 'Scanned eye, map features',
+             'fellow_num': 'Fellow eye, numeric', 'fellow_maps': 'Fellow eye, map features', 'age': 'Age',
+             'flags': 'Map availability', 'H': 'Fellow-eye treatment history'}
+# Plain model names (no rung codes). Keys are the internal run names; the report and figures only show the labels.
+# numeric = Pentacam numeric parameters; map features = the 96 measurements computed from each eye's four maps.
+LAB = {'age': 'Age only', 'L1': 'One eye: numeric', 'L2b': 'One eye: numeric + map features',
+       'L2': 'Both eyes: numeric', 'final': 'Both eyes: numeric + map features (final)',
+       'noH': 'Both eyes: numeric + map features (final)', 'H': 'Final + fellow-eye treatment history'}
+SHORT = {'noH': 'Final model', 'H': 'Final + treatment history'}
 ABCD = {'A': '#2E4C9E', 'B': '#00A087', 'C': '#E64B35', 'other': '#BDBDBD'}
 SEQ = LinearSegmentedColormap.from_list('kc_seq', ['#F7F8FB', '#CBD3EC', '#8C9FD6', '#4A64B3', '#1B2C66'])
 DIV = 'RdBu_r'
@@ -54,10 +61,26 @@ W = dict(FIRST)
 class all_scans:
     """Context manager: captions and output names for the all-scans scope."""
     def __enter__(self):
-        W.update(ALL)
+        self._old = dict(W)
+        W.update(ALL, suffix=self._old['suffix'] + ALL['suffix'])
 
     def __exit__(self, *a):
-        W.update(FIRST)
+        W.clear()
+        W.update(self._old)
+
+
+HIST = dict(suffix='_withH')
+
+
+class history:
+    """Context manager for Appendix E (fellow-eye treatment history): output names get '_withH' so the main
+    single-visit figures are never overwritten."""
+    def __enter__(self):
+        self._old = W['suffix']
+        W['suffix'] = self._old + HIST['suffix']
+
+    def __exit__(self, *a):
+        W['suffix'] = self._old
 
 
 def tab(name):

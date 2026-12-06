@@ -33,27 +33,33 @@ nav ol {{ columns:2; font-size:.95rem; }} @media (max-width:640px) {{ nav ol {{ 
 Generated {date} by <code>publication_v2/build_report.py</code> from the logged results. Every number below is recomputed on each build.
 Aggregate data only.</p>
 
-<div class="box"><b>Headline.</b> The model sees one Pentacam visit, i.e. both eyes' numerics, both eyes' four maps, and age.
-It predicts whether a keratoconic eye will be referred for corneal cross-linking (CXL). First-visit AUC: <b>{noH_first}</b> (noH, primary).
-With the fellow eye's treatment history added (H, auxiliary), first-visit AUC is <b>{H_first}</b>.</div>
+<div class="box"><b>Headline.</b> The model sees one Pentacam visit: both eyes' numeric parameters, both eyes' four maps, and age.
+It predicts whether a keratoconic eye will be referred for corneal cross-linking (CXL). First-visit AUC: <b>{noH_first}</b>.</div>
+
+<div class="box"><b>Model names used throughout.</b>
+<b>Numeric</b> = the Pentacam's numeric parameters (keratometry, pachymetry, indices) plus age.
+<b>Map features</b> = 96 measurements per eye computed from the four Pentacam maps (§7).
+<b>Age only</b>; <b>One eye: numeric + map features</b> (the scanned eye alone); <b>Both eyes: numeric</b>;
+<b>Both eyes: numeric + map features (final)</b> = the model of this paper.
+A variant that also uses the fellow eye's treatment history is in Appendix E only.</div>
 
 <h2 id="exec">Executive summary</h2>
 {exec}
 
 <nav><h3>Contents</h3><p><a href="#exec">Executive summary</a> (above)</p><ol>
-<li><a href="#task">Task, label and cohort</a></li><li><a href="#arms">Two arms: noH and H</a></li>
+<li><a href="#task">Task, label and cohort</a></li><li><a href="#models">Models compared</a></li>
 <li><a href="#pipeline">Pipeline overview</a></li><li><a href="#fellow">Fellow eye at the same visit</a></li>
-<li><a href="#N">Block N: numerics</a></li><li><a href="#maps">Map decoding</a></li>
-<li><a href="#R">Block R: map measurements</a></li><li><a href="#H">Block H: fellow-eye treatment history</a></li>
+<li><a href="#N">Numeric inputs</a></li><li><a href="#maps">Map decoding</a></li>
+<li><a href="#R">Map features: what, how and why</a></li><li><a href="#hist">Treatment history (Appendix E)</a></li>
 <li><a href="#train">Training rows and weighting</a></li><li><a href="#prep">In-fold preprocessing</a></li>
-<li><a href="#learners">Learners and the blend</a></li><li><a href="#eval">Evaluation protocol</a></li>
+<li><a href="#learners">Learners and the blend</a></li><li><a href="#eval">Evaluation protocol and statistics</a></li>
 <li><a href="#results">Results</a></li><li><a href="#strata">Stage and age strata</a></li>
-<li><a href="#ladder">Feature-block ladder</a></li><li><a href="#shap">What the model uses (SHAP)</a></li>
+<li><a href="#ladder">Where the gain comes from</a></li><li><a href="#shap">What the model uses (SHAP)</a></li>
 <li><a href="#cornea">Where on the cornea</a></li><li><a href="#stageshap">Explanations by stage</a></li>
 <li><a href="#robust">Robustness and clinical anchoring</a></li><li><a href="#pairs">Matched pairs</a></li>
 <li><a href="#age">Age: more than age?</a></li><li><a href="#frozen">Frozen model and scoring new scans</a></li><li><a href="#repro">Reproducibility</a></li>
 <li><a href="#notes">Notes for writing</a></li>
-</ol><ol type="A" style="columns:1"><li><a href="#devrec">Appendix A: development record</a></li><li><a href="#rdict">Appendix B: R feature dictionary</a></li><li><a href="#atlas">Appendix C: clinical reading atlas</a></li><li><a href="#allscans">Appendix D: explanations over all scans</a></li>
+</ol><ol type="A" style="columns:1"><li><a href="#devrec">Appendix A: development record</a></li><li><a href="#rdict">Appendix B: map feature dictionary</a></li><li><a href="#atlas">Appendix C: clinical reading atlas</a></li><li><a href="#allscans">Appendix D: explanations over all scans</a></li><li><a href="#history">Appendix E: variant with the fellow eye's treatment history</a></li><li><a href="#stageall">Appendix F: AUC by stage for every model</a></li>
 </ol></nav>
 
 <h2 id="task">1. Task, label and cohort</h2>
@@ -65,9 +71,14 @@ those taken before the CXL date. Scans taken after an eye's CXL are excluded fro
 Positive scans fall 0–6 months before CXL (91), 6–12 months (41), 12–24 months (24) and more than 24 months (11).</p>
 <p><b>Cohort.</b> {n} scans, {n_eye} eyes, {n_pat} patients, {pos} positive scans. First visit: {n_first} eyes, {pos_first} positive.
 Age {age_mean} ± {age_sd} years (range {age_min}–{age_max}).
-Inclusion follows the original study: keratoconus, complete numerics, a four-map composite image, and front mean keratometry <code>Km F ≤ 55 D</code>.
+Inclusion follows the original study: keratoconus, complete numeric parameters, a four-map composite image, and front mean keratometry <code>Km F ≤ 55 D</code>.
 Scan dates are parsed from the image file, because the export's own date field has day/month swaps.
 Patients are keyed by a pseudonymous hash. No identifying fields are used.</p>
+<h3>Table 1: first-visit eyes</h3>
+<p>Mean (SD) and median (IQR); P from a logistic GEE clustered by patient (exchangeable correlation), per standardised variable. Sex is not in the analysis data and must come from the clinical record.</p>
+{table1}
+<p>Patients and eyes (first visit):</p>{clustering}
+<p>{elig}.</p>
 
 <h3>Cohort and training-row filtering</h3>
 <p>Rows removed at each rule and why: (a) the evaluated study cohort; (b) the extra labelled exams, which enter training folds only.</p>
@@ -77,39 +88,39 @@ Patients are keyed by a pseudonymous hash. No identifying fields are used.</p>
 <p><b>(b) Extra training exams</b> (unit: exams; eyes not tracked in the raw export)</p>
 {filter_extra}
 
-<h2 id="arms">2. Two arms: noH (primary) and H (auxiliary)</h2>
-<p>Every analysis is run and reported for both arms, side by side. They differ in one input block:</p>
-<ul>
-<li><b>noH: single visit (primary result).</b> Only what the Pentacam measures at the visit: both eyes' numerics and maps, plus age.</li>
-<li><b>H: visit + fellow-eye treatment history (auxiliary).</b> noH plus block H, which records whether the
-<i>other</i> eye was already treated before the visit date (§8). H is clinical history taken from the treatment sheet, not the scanner, so the H arm is labelled "visit + fellow-eye treatment history".</li>
-</ul>
+<h2 id="models">2. Models compared</h2>
+<p>All models use the same cohort, folds, learners, tuning and training rows; only the inputs differ.</p>
+<table><tr><th>model</th><th>inputs</th><th>columns</th><th>role</th></tr>
+<tr><td>Age only</td><td>age (logistic regression)</td><td>1</td><td>reference: age is the strongest single predictor</td></tr>
+<tr><td>One eye: numeric + map features</td><td>scanned eye: age + 54 numeric parameters + 96 map features</td><td>152</td><td>what a single-eye analysis can do</td></tr>
+<tr><td>Both eyes: numeric</td><td>both eyes' numeric parameters, their differences, worse-eye flags</td><td>171</td><td>what numbers alone give</td></tr>
+<tr><td><b>Both eyes: numeric + map features (final)</b></td><td>all of the above for both eyes</td><td>461</td><td><b>the model of this paper</b></td></tr></table>
+<p>The comparisons answer two questions: what the fellow eye adds (one eye → final) and what map features add (both eyes numeric → final), §15.</p>
 
 <h2 id="pipeline">3. Pipeline overview</h2>
 <div class="flow">
-<div><b>1 · Visit</b>Scanned eye: 55 numerics (incl. age) and a four-map composite. Fellow eye: same-day exam.</div>
+<div><b>1 · Visit</b>Scanned eye: 54 numeric parameters, age and a four-map composite. Fellow eye: same-day exam.</div>
 <div><b>2 · Decode maps</b>Colour → physical units (µm, D) on a 145×145 grid. Left eyes are mirrored.</div>
-<div><b>3 · Features</b>N (171), R (96 × own / fellow / own−fellow = 288), 2 image flags; [+ H (5)].</div>
-<div><b>4 · In-fold prep</b>Fit R standardisation, clip at the 0.5/99.5% quantiles, median imputation.</div>
+<div><b>3 · Features</b>Numeric (171), map features (96 × scanned / fellow / difference = 288), 2 map flags.</div>
+<div><b>4 · In-fold prep</b>Standardise map features, clip at the 0.5/99.5% quantiles, median imputation.</div>
 <div><b>5 · Three learners</b>XGBoost, LightGBM (5-seed bag), elastic-net LR; each tuned by inner patient CV.</div>
 <div><b>6 · Blend</b>Equal-weight mean of the members' percentile ranks.</div>
 </div>
-<p>The noH input has 461 columns (171 N + 288 R + 2 flags). The H input has 466 (+ 5 H).</p>
-
+<p>The input has 461 columns (171 numeric + 288 map features + 2 flags).</p>
 <h3>Data flow with tensor sizes</h3>
 {flow_img}
 
 <h2 id="fellow">4. Fellow eye at the same visit</h2>
 <p>For each scan, the fellow is the other eye's examination on the <b>same calendar day</b>. It is found in the full raw Pentacam export of the clinic, about 11,760 exams.
-When several exams exist, the one with status "OK" is preferred, then the one with the fewest missing numerics.
-The fellow is chosen <b>without reading any label, CXL or keratoplasty field</b>. A fellow that was already treated contributes its measured numerics like any other.</p>
+When several exams exist, the one with status "OK" is preferred, then the one with the fewest missing values.
+The fellow is chosen <b>without reading any label, CXL or keratoplasty field</b>. A fellow that was already treated contributes its measured values like any other.</p>
 <ul>
-<li>Fellow numerics: available for 941 of 944 scans.</li>
-<li>Fellow map image: a same-day four-map composite of the other eye exists for 563 of 944 scans. Where it is missing, the fellow R columns are missing (§10).</li>
+<li>Fellow numeric parameters: available for 941 of 944 scans.</li>
+<li>Fellow maps: a same-day four-map composite of the other eye exists for 563 of 944 scans. Where it is missing, the fellow map features are missing (§10).</li>
 </ul>
 
-<h2 id="N">5. Block N: bilateral numerics (171 columns)</h2>
-<p>Per eye, N uses the scanner's 54 numerics plus age. Earlier versions (up to E28) also used 11 engineered indices, each a pure function of one scan (listed below). <b>E31 removed them</b> (pre-declared ablation, §13.2): they re-express numerics already in N, split SHAP credit with their inputs, and one (Pachy Min / age) mixed age into a corneal feature. Removing them cost 0.004 first-visit AUC in noH, inside the pre-declared tolerance of 0.010, so the simpler set was adopted for both arms. Removed indices:</p>
+<h2 id="N">5. Numeric inputs (171 columns)</h2>
+<p>Per eye, the scanner's 54 numeric parameters plus age. Earlier versions (up to E28) also used 11 engineered indices, each a pure function of one scan (listed below). <b>E31 removed them</b> (pre-declared ablation, §13.3): they re-express parameters already present, split SHAP credit with their inputs, and one (Pachy Min / age) mixed age into a corneal feature. Removing them cost 0.004 first-visit AUC, inside the pre-declared tolerance of 0.010, so the simpler set was adopted.</p>
 <pre>kmax_minus_km        = KMax − Km F
 pachy_min_over_apex  = Pachy Min / Pachy Apex
 pachy_min_over_pupil = Pachy Min / Pachy Pupil
@@ -121,11 +132,11 @@ asph_ratio           = Asph. Q F / Asph. Q B
 elev_ratio           = Rf F / Rf B
 cvol_ratio           = C.Vol D 3mm / C.Vol D 10mm</pre>
 <table><tr><th>part</th><th>columns</th><th>content</th></tr>
-<tr><td>own</td><td>55</td><td>age and 54 numerics of the scanned eye</td></tr>
-<tr><td>fel</td><td>54</td><td>the same 54 non-age values for the fellow eye</td></tr>
-<tr><td>asym</td><td>54</td><td>own − fellow</td></tr>
-<tr><td>worse_*</td><td>7</td><td>1 if the scanned eye is worse than its fellow: steeper KMax, steeper K2, higher ISV, KI, IHD or IVA; thinner Pachy Min</td></tr>
-<tr><td>has_fellow</td><td>1</td><td>whether a same-day fellow exam exists</td></tr></table>
+<tr><td>scanned eye</td><td>55</td><td>age and 54 numeric parameters</td></tr>
+<tr><td>fellow eye</td><td>54</td><td>the same 54 parameters for the fellow eye</td></tr>
+<tr><td>difference</td><td>54</td><td>scanned − fellow</td></tr>
+<tr><td>worse-eye flags</td><td>7</td><td>1 if the scanned eye is worse than its fellow: steeper KMax, steeper K2, higher ISV, KI, IHD or IVA; thinner Pachy Min</td></tr>
+<tr><td>has fellow</td><td>1</td><td>whether a same-day fellow exam exists</td></tr></table>
 <p>In the LightGBM member, age is constrained to be <b>monotone decreasing</b>: younger patients are referred more often.</p>
 
 <h2 id="maps">6. Map decoding: colour maps to physical values</h2>
@@ -134,51 +145,34 @@ corneal thickness, sagittal front curvature, front elevation and back elevation 
 Each map carries its own 31-step colour bar. The decoder samples the bar of <i>every</i> image, then assigns each map pixel the value of the nearest palette colour.
 Pixels far from every palette colour (text, symbols, axis marks) become missing.</p>
 <table><tr><th>map</th><th>scale</th></tr>
-<tr><td>thickness T</td><td>300 + 20k µm, k = 0…30</td></tr>
-<tr><td>sagittal front curvature K</td><td>labelled steps 60, 50, 48 … 17.5 D, with midpoints between them</td></tr>
-<tr><td>front / back elevation EF, EB</td><td>−75 + 5k µm vs BFS</td></tr></table>
-<p>The map boxes are those of <code>preprocessing/3_improved_crop_script.py</code>. Values are 2×2-pixel block medians on a 145 × 145 grid, about 0.069 mm per cell (28.9 px per mm), centred on the corneal vertex.
+<tr><td>thickness</td><td>300 + 20k µm, k = 0…30</td></tr>
+<tr><td>sagittal front curvature</td><td>labelled steps 60, 50, 48 … 17.5 D, with midpoints between them</td></tr>
+<tr><td>front / back elevation</td><td>−75 + 5k µm vs BFS</td></tr></table>
+<p>Values are 2×2-pixel block medians on a 145 × 145 grid, about 0.069 mm per cell (28.9 px per mm), centred on the corneal vertex.
 <b>Left eyes are mirrored</b>, so +x is nasal and +y is superior for both eyes. Decoding reads no labels.</p>
 
-<h2 id="R">7. Block R: map measurements (96 per eye → 288 columns)</h2>
-<p>R is computed from the decoded maps with fixed, label-free formulas, within the central 8 mm (radius ≤ 4 mm). Rings and quadrants are on the mirrored grid.
-Quadrants: superior 45°–135°, inferior −135° to −45°, nasal |θ| ≤ 45°, temporal |θ| > 135°.</p>
-<table><tr><th>group</th><th>count</th><th>definition</th></tr>
-<tr><td>ring × quadrant means</td><td>64</td><td>4 maps × rings 0–1, 1–2, 2–3, 3–4 mm × 4 quadrants</td></tr>
-<tr><td>extremum</td><td>16</td><td>4 maps × (value, x, y, distance from centre) of the thinnest point (T) or the maximum (K, EF, EB) within 4 mm</td></tr>
-<tr><td>asymmetry</td><td>8</td><td>4 maps × (inferior − superior, nasal − temporal) mean on the 2–4 mm annulus</td></tr>
-<tr><td>dispersion</td><td>4</td><td>4 maps × standard deviation within 3 mm</td></tr>
-<tr><td>thickness progression</td><td>4</td><td>mean thickness on 1, 2 and 3 mm rings (±0.25 mm) around the thinnest point minus the thinnest value; the 3 mm / 1 mm ratio</td></tr></table>
-<p>A region is set to missing when more than 30% of its cells are undecodable. The full dictionary is in the <a href="#rdict">Appendix</a>.</p>
-<p><b>Bilateral use.</b> Inside each training fold, the 96 measurements are standardised with mean and SD fitted on the training rows' own maps. No PCA is applied.
-The fellow's maps (mirrored the same way) are transformed with the same scaler. Three copies enter the model: <code>R_own*</code>, <code>R_fel*</code> and <code>R_asym* = own − fellow</code>.
-Two flags mark availability: <code>own_image</code> and <code>has_fellow_image</code>.</p>
+<h2 id="R">7. Map features: what they are, how they are computed and why (96 per eye → 288 columns)</h2>
+{mapfeatures}
 
-<h2 id="H">8. Block H: fellow-eye treatment history (H arm only, 5 columns)</h2>
-<p>The source is the clinic's treatment sheet, which gives per-eye CXL and keratoplasty dates. Only dates <b>strictly before</b> the visit date count: a fellow CXL on the visit day is "not yet treated".</p>
-<table><tr><th>column</th><th>definition</th></tr>
-<tr><td>fellow_cxl_before_visit</td><td>1 if the other eye had CXL before the visit date</td></tr>
-<tr><td>years_since_fellow_cxl</td><td>time since that CXL, in years</td></tr>
-<tr><td>fellow_kp_before_visit</td><td>1 if the other eye had keratoplasty before the visit date</td></tr>
-<tr><td>fellow_cxl_unknown</td><td>the CXL cell is filled but has no parsable date. It is never treated as past.</td></tr>
-<tr><td>fellow_tx_missing</td><td>the patient is not in the sheet. The other columns are then missing.</td></tr></table>
-<p>In the cohort, 244 of 944 scans have a fellow eye cross-linked before the visit. <b>Direction:</b> a treated fellow <i>lowers</i> the predicted referral probability.
-This is consistent with clinical practice: a second eye is not referred by default just because the first was treated.</p>
+<h2 id="hist">8. Fellow-eye treatment history</h2>
+<p>The clinic's treatment sheet records when the fellow eye was cross-linked or grafted. This is clinical history,
+not a scanner measurement, so it is <b>not</b> an input of the final model. A variant that adds it is reported in
+<a href="#history">Appendix E</a>.</p>
 
 <h2 id="train">9. Training rows and weighting</h2>
 <ul>
 <li><b>Cohort rows</b> of the training fold.</li>
 <li><b>Extra labelled exams</b>, used for training only and never scored. These are 1,487 additional single-visit exams (299 positive, 503 patients) from the raw export.
-They follow the cohort rules: complete numerics, Km F ≤ 55, CXL eyes only before their CXL date, nothing on or after keratoplasty.
+They follow the cohort rules: complete numeric parameters, Km F ≤ 55, CXL eyes only before their CXL date, nothing on or after keratoplasty.
 Each extra exam has its own same-day fellow. Extras from cohort patients (900 rows) are used <b>only when that patient is in the training fold</b>.
-Extras have no map images, so their R columns are missing and <code>own_image = 0</code>.</li>
+Extras have no map images, so their map features are missing and the scanned-eye map flag is 0.</li>
 <li><b>First-visit weight.</b> Cohort first-visit scans get sample weight 2 in the final fit of every member. All other rows get weight 1.</li>
 </ul>
 
 <h2 id="prep">10. In-fold preprocessing</h2>
 <p>Everything below is fitted on the training rows of the fold and then applied to the test rows:</p>
 <ol>
-<li>R standardisation (§7).</li>
+<li>Map-feature standardisation (§7).</li>
 <li>Each column is clipped to the training rows' 0.5% and 99.5% quantiles.</li>
 <li>Missing values are filled with the training-row median of the clipped column. Any column with no observed value is filled with 0.</li>
 </ol>
@@ -189,75 +183,73 @@ Extras have no map images, so their R columns are missing and <code>own_image = 
 <tr><td>XGBoost</td><td>η 0.03, subsample 0.8, colsample 0.5, min_child_weight 5, λ 1, scale_pos_weight = neg/pos, hist</td><td>max_depth {{2, 3}} × trees {{200, 500}}</td></tr>
 <tr><td>LightGBM (5-seed bag)</td><td>η 0.03, max_depth 2, min_child_samples 20, subsample 0.8, colsample 0.7, scale_pos_weight, age monotone decreasing; the tuned setting is refitted with 5 seeds and averaged</td><td>trees {{100, 300}} × leaves {{2, 4}}</td></tr>
 <tr><td>Elastic-net logistic</td><td>standardised inputs, saga solver, class_weight balanced</td><td>C {{0.01, 0.03, 0.1, 0.3}} × l1_ratio {{0.2, 0.5, 0.8}}</td></tr></table>
-<p><b>Blend.</b> Within each test fold, each member's predicted probabilities are converted to ranks divided by the number of test scans. The final score is the <b>unweighted mean</b> of the three. No weights are fitted.
-The members are complementary: two tree ensembles and one sparse linear model.</p>
+<p><b>Blend.</b> Within each test fold, each member's predicted probabilities are converted to ranks divided by the number of test scans. The final score is the <b>unweighted mean</b> of the three. No weights are fitted.</p>
 
-<h2 id="eval">12. Evaluation protocol</h2>
+<h2 id="eval">12. Evaluation protocol and statistics</h2>
 <ul>
 <li><b>Outer CV:</b> 5-fold <code>StratifiedGroupKFold</code> grouped by patient, so both eyes and all visits of a patient stay in the same fold. Repeated 5 times with seeds 2026–2030.</li>
-<li><b>Pooled score:</b> each scan's out-of-fold score is averaged over the 5 repeats. The AUC is computed on these 944 averaged scores. The per-repeat AUC mean ± SD is also reported.</li>
-<li><b>First-visit AUC:</b> the same scores restricted to the earliest cohort scan of each eye ({n_first} eyes).</li>
+<li><b>Pooled score:</b> each scan's out-of-fold score is averaged over the 5 repeats.</li>
+<li><b>First-visit AUC</b> (primary): the same scores restricted to the earliest cohort scan of each eye ({n_first} eyes).</li>
 <li><b>95% CI:</b> patient-cluster bootstrap, 1,000 resamples of patients.</li>
-<li><b>Paired comparisons:</b> the same patient bootstrap applied to the AUC difference of two models scored on the same scans.</li>
-<li>No test-fold information reaches training: preprocessing, tuning, R scaling and the extra exams all respect the fold.</li>
+<li><b>Paired comparisons:</b> the same patient bootstrap applied to the AUC difference of two models scored on the same eyes.</li>
+<li><b>P values:</b> model comparisons by a two-sided patient-cluster bootstrap test (10,000 resamples; primary, since one patient can contribute two eyes) and by DeLong's test for correlated AUCs (reference, assumes independent eyes). Table 1 by logistic GEE clustered by patient. Matched pairs by a two-sided sign test.</li>
+<li>No test-fold information reaches training: preprocessing, tuning, map-feature scaling and the extra exams all respect the fold.</li>
 </ul>
 
 <h2 id="results">13. Results</h2>
 <h3>13.1 Headline</h3>
 {head}
 {roc}
-<h3>13.2 Paired comparisons (patient-cluster bootstrap)</h3>
-<p>The second row of each arm is the E31 ablation: the final model minus the E28 blend, which also used the 11 derived indices (§5). The decision rule was fixed before the result (PROTOCOL.md, E31): adopt the simpler set if the noH first-visit AUC is at most 0.010 lower. The ablation that dropped only Pachy Min / age (E31_noagepachy) scored 0.785 / 0.807 first visit (noH / H).</p>
+<h3>13.2 P values</h3>
+{pvalues}
+<p>Sensitivity analysis for two eyes per patient: {sens}.</p>
+<h3>13.3 Paired comparisons (patient-cluster bootstrap)</h3>
+<p>The last row is the E31 ablation: the final model minus the same model with the 11 derived indices (E28, §5). The decision rule was fixed before the result (PROTOCOL.md, E31): adopt the simpler set if the first-visit AUC is at most 0.010 lower.</p>
 {deltas}
-<h3>13.3 Blend members alone</h3>
+<h3>13.4 Blend members alone</h3>
 <p>Members of the E28 blend (all columns, including the derived indices); member runs were not repeated on the E31 set.</p>
 {members}
-<h3 id="ops">13.4 Operating characteristics</h3>
-<p>First visit (E30, pre-declared). (a) Precision–recall curves; the dotted line is the prevalence (a random model). Average precision (AP) with 95% patient-cluster bootstrap CI is in the first table.
-(b, c) Score distributions of referred and not-referred eyes, with the threshold that keeps sensitivity at 0.90.
+<h3>13.5 AUC by visit scope</h3>
+{scope}
+<h3 id="ops">13.6 Operating characteristics</h3>
+<p>First visit (E30, pre-declared). (a) Precision–recall curves, smoothed by interpolated precision (the best precision at this or a higher recall); the dotted line is the prevalence (a random model). Average precision (AP) is computed on the raw curve, with 95% patient-cluster bootstrap CI.
+(b) Score distributions of referred and not-referred eyes, with the threshold that keeps sensitivity at 0.90.
 The second table gives specificity, PPV, NPV and the number of eyes flagged at sensitivity 0.80, 0.90 and 0.95.
 Thresholds are chosen on the same out-of-fold scores, so these numbers are descriptive and slightly optimistic; a deployed threshold must be set on new data.
-Calibration is not reported: blend scores are within-fold ranks (the frozen model outputs a cohort percentile), not probabilities.</p>
+Calibration is not reported: blend scores are within-fold ranks, not probabilities.</p>
 {operating}
 
 <h2 id="strata">14. Stage and age strata</h2>
-<p>First-visit AUC per stage, one panel per method (bars: AUC; whiskers: 95% patient-cluster bootstrap CI; hatched: fewer than 10 referred or 10 not-referred eyes, no CI). Two staging approaches are reported side by side.
+<p>First-visit AUC of the final model within each stage. Two staging approaches are reported side by side.
 <b>A:</b> front mean keratometry Km F. Stage 4 (≥ 55 D) is almost empty by construction, because the cohort inclusion filter is Km F ≤ 55.
-<b>B:</b> back mean radius Rm B.
-Intervals are half-open in the parameter's own direction. Age strata in the table are the pre-declared groups of §21 (&lt; 22, 22–26, 27–33, ≥ 34 years). Collapsed under the figures, per arm: each ladder rung (age, L1, L2, final) by stage A and B, and the matching ROC curves.
-A dash means the stratum has fewer than 3 positive scans or only one class.</p>
+<b>B:</b> back mean radius Rm B. Whiskers are ± 1 patient-bootstrap standard error, shown for every stage with at least 2 referred and 2 not-referred eyes; hatched bars have fewer than 10 of either and should be read with caution.
+Every compared model by stage is in <a href="#stageall">Appendix F</a>.</p>
 {strata_img}
 {strata}
 
-<h2 id="ladder">15. Feature-block ladder: where the gain comes from</h2>
-<p>The same blend, training rows, inner tuning and folds, refitted on nested column sets (E29 design, pre-declared; re-run on the E31 set as E31_ladder_*). Only the columns change.
-<b>L1</b> is the own eye only (age + 54 numerics, 55 columns), the information of the previous single-eye paper.
-<b>L2</b> adds the fellow eye and own − fellow differences (block N, 171).
-<b>L2b</b> adds the own eye's maps to L1 instead (152).
-<b>Final</b> is N + R (+ H).
-The H arm adds block H to every rung.
-Paired Δ uses the same patient-cluster bootstrap on first-visit eyes.
-Causal statements about what each block adds come from this ladder, not from SHAP.</p>
+<h2 id="ladder">15. Where the gain comes from</h2>
+<p>The same blend, training rows, inner tuning and folds, refitted on nested input sets (E29 design, pre-declared; re-run on the E31 set). Only the inputs change.
+<b>One eye: numeric + map features</b> → <b>final</b> adds the fellow eye. <b>Both eyes: numeric</b> → <b>final</b> adds map features.
+Paired Δ uses the same patient-cluster bootstrap on first-visit eyes. Statements about what each input adds come from these comparisons, not from SHAP.</p>
 {ladder}
 
 <h2 id="shap">16. What the model uses (SHAP)</h2>
-<p>Out-of-fold SHAP from the 25 cross-validation fits per arm (XGBoost and LightGBM: exact TreeSHAP; elastic-net: exact linear SHAP).
+<p>Out-of-fold SHAP from the 25 cross-validation fits (XGBoost and LightGBM: exact TreeSHAP; elastic-net: exact linear SHAP).
 Each member's attribution is divided by the SD of its margin and the three are averaged, matching the equal-weight blend; each scan's value is averaged over the 5 repeats.
-The fits reproduce the logged OOF scores exactly.
-Summaries use first-visit eyes; map (R) attributions only count eyes whose map exists.
-Own, fellow and own − fellow columns are linear combinations of each other, so SHAP credit between them depends on the encoding.
-Panel a therefore groups by information source (own eye vs fellow-derived, numerics vs maps); panel b shows the encoded families.</p>
+Summaries use first-visit eyes; map-feature attributions only count eyes whose map exists.
+Scanned, fellow and scanned − fellow columns are linear combinations of each other, so SHAP credit between them depends on the encoding.
+The first figure therefore groups by information source (scanned vs fellow eye, numeric vs map features).</p>
 {shap}
 
 <h2 id="cornea">17. Where on the cornea</h2>
-<p>Block R is defined on named regions: 4 rings (0–1 … 3–4 mm) × 4 quadrants per map, plus extremum, asymmetry and spread measures (Appendix).
-The dartboards draw mean |SHAP| (first figure) and the Spearman correlation between a region's value and its SHAP (second figure: red means a higher value raises the referral score) on the cornea, for the own eye, the fellow eye and their difference.
+<p>Map features are defined on named regions: 4 rings (0–1 … 3–4 mm) × 4 quadrants per map, plus extremum, asymmetry and spread measures (§7).
+The dartboards draw mean |SHAP| (first figure) and the Spearman correlation between a region's value and its SHAP (second figure: red means a higher value raises the referral score), for the scanned eye, the fellow eye and their difference.
 Left eyes are mirrored, so nasal is to the right for both eyes.
-The third figure shows group-mean maps of referred and not-referred first-visit eyes with the top own-eye regions outlined. These are group means only; no individual eye is shown.</p>
+The third figure shows group-mean maps of referred and not-referred first-visit eyes. The fourth shows one real matched pair, with the regions the model uses outlined.</p>
 {cornea}
 
 <h2 id="stageshap">18. Explanations by stage</h2>
-<p>Share of each information source in the total |grouped SHAP|, per stage, first-visit eyes. Read with §14: what the model relies on in early disease, where the referral decision is hardest.</p>
+<p>Share of each information source in the total |grouped SHAP|, per stage and age group, first-visit eyes. Read with §14: what the model relies on in early disease, where the referral decision is hardest.</p>
 {stage_shap}
 
 <h2 id="robust">19. Robustness and clinical anchoring</h2>
@@ -265,75 +257,63 @@ The third figure shows group-mean maps of referred and not-referred first-visit 
 Features are tagged with the Belin ABCD component they measure: A anterior curvature, B posterior surface, C thickness.</p>
 {robust}
 
-<h2 id="pairs">20. Matched pairs: eyes the single-eye model cannot separate</h2>
+<h2 id="pairs">20. Matched pairs: eyes a one-eye model cannot separate</h2>
 <p>Pre-declared rule (PROTOCOL.md, E29): each referred first-visit eye with both maps is paired with the nearest not-referred eye on standardised Km F and age, from the same stage A and a different patient.
 Each eye is used once.
-The figure plots, for every pair, the score gap (referred minus not-referred) under the single-eye model L1 against the final model, for both arms (each arm against its own L1 rung, same pairs). The table gives the fraction ordered correctly by each, with a sign test on the discordant pairs. Scores are within-fold ranks averaged over the 5 repeats, so a pair can span two folds; one patient may appear in two pairs, so the sign test slightly overstates independence.
-Scores are within-fold ranks averaged over repeats, so cross-fold comparisons are approximate.
-Case figures with individual maps are kept locally (<code>publication_v2/local/</code>) and are not part of this report.</p>
+The figure plots, for every pair, the score gap (referred minus not referred) under the one-eye model (numeric + map features) against the final model. The table gives the fraction ordered correctly by each, with a sign test on the pairs where exactly one model is right. Scores are within-fold ranks averaged over the 5 repeats, so a pair can span two folds; one patient may appear in two pairs, so the sign test slightly overstates independence.</p>
 {pairs}
 
 <h2 id="age">21. Age: does the model see more than age?</h2>
 <p>Age is the strongest single predictor of referral in this cohort (age-only AUC {age_first} at the first visit): young eyes are referred far more often.
 A model can therefore look good by ranking young eyes above old ones. This section asks what the model adds among eyes of similar age (E30, pre-declared in PROTOCOL.md).
-Age groups are the first-visit age quartiles, rounded and fixed in advance: <b>1: &lt; 22, 2: 22–26, 3: 27–33, 4: ≥ 34 years</b>. All results use first-visit eyes; every analysis is shown for both arms.</p>
+Age groups are the first-visit age quartiles, rounded and fixed in advance: <b>1: &lt; 22, 2: 22–26, 3: 27–33, 4: ≥ 34 years</b>.</p>
 <h3>21.1 Cohort by age</h3>
-<p>(a) Age distribution of referred and not-referred eyes. (b) Referral rate per age group (Wilson 95% CI). (c) Referral rate per age group and stage A: age and severity both shape the referral decision. Group 4 (≥ 34) holds only 8 referred eyes, so its AUCs carry no CI.</p>
 {age_cohort}
 <h3>21.2 Discrimination within age groups</h3>
-<p>First-visit AUC per age group, one panel per method (bars as in §14). Age alone is near chance within a group by design; the single-eye model L1 is too.
-The final model keeps an AUC of {age_range} across the groups (both arms). ROC curves per group follow; the per-arm ladder (age, L1, L2, final) by age group is collapsed below.</p>
 {age_auc}
 <h3>21.3 Age-adjusted AUC</h3>
 <p>The age-adjusted AUC counts only referred / not-referred pairs from the same age group (each pair weighted equally) and answers: given two eyes of similar age, how often does the model rank the referred one higher?
-Age alone scores 0.500 by construction. The gap between crude and adjusted AUC is the part of a model's performance that comes from age.
-CIs: patient-cluster bootstrap (1000 resamples).</p>
+Age alone scores 0.500 by construction. The gap between crude and adjusted AUC is the part of a model's performance that comes from age.</p>
 {age_adj}
 <h3>21.4 How the model uses age</h3>
-<p>(a, b) SHAP of the age column against age: the contribution falls steadily with age and changes sign near 30 years, in both arms. Thinnest pachymetry per age (a block N column) also carries age and is not shown here.
-The heat map gives each information source's share of |grouped SHAP| per age group: the fellow eye's share is highest in groups 2–3, and age dominates more in the youngest and oldest groups, where referral is most and least common.</p>
 {age_shap}
 
 <h2 id="frozen">22. Frozen model and scoring new scans</h2>
-<p><code>python -I kcref/model.py freeze</code> refits both arms on all {n} cohort scans plus all extra exams, using the same recipe and inner CV (seed 2026).
-The output is <code>kcref/frozen/final.pkl</code>, which is not shared because it is fitted on patient data. <code>model.predict(fz, D, idx)</code> scores new rows.
-Ranks cannot be formed within a test fold for a single new scan. Instead, each member's score is mapped to its percentile among the frozen member's scores on the {n} cohort scans, and the three percentiles are averaged.
-The ordering matches the evaluated blend.</p>
+<p><code>python -I kcref/model.py freeze</code> refits the model on all {n} cohort scans plus all extra exams, using the same recipe and inner CV (seed 2026).
+The output is <code>kcref/frozen/final.pkl</code>, which is not shared because it is fitted on patient data.
+Ranks cannot be formed within a test fold for a single new scan. Instead, each member's score is mapped to its percentile among the frozen member's scores on the {n} cohort scans, and the three percentiles are averaged.</p>
 
 <h2 id="repro">23. Reproducibility</h2>
 <table><tr><th>step</th><th>kcref/</th><th>output (kcref/data/, not shared)</th></tr>
 <tr><td>cohort and label</td><td>prepare_data.py</td><td>cohort.parquet</td></tr>
 <tr><td>same-day exams (fellow lookup)</td><td>prepare_raw_all.py</td><td>raw_all_exams.parquet</td></tr>
 <tr><td>extra training exams</td><td>prepare_extra.py</td><td>extra_exams.parquet</td></tr>
-<tr><td>treatment dates (H)</td><td>prepare_treatment.py</td><td>eye_tx.parquet</td></tr>
+<tr><td>treatment dates (Appendix E)</td><td>prepare_treatment.py</td><td>eye_tx.parquet</td></tr>
 <tr><td>map decoding</td><td>decode_all.py, decode_hr.py (decoder: decode_maps.py)</td><td>decoded_hr.npy (N × 4 × 145 × 145)</td></tr>
-<tr><td>block R</td><td>radiomics.py</td><td>emb_R.npy (N × 96)</td></tr>
-<tr><td>blocks N, H, R; training rows</td><td>features.py</td><td>—</td></tr>
+<tr><td>map features</td><td>radiomics.py</td><td>emb_R.npy (N × 96)</td></tr>
+<tr><td>input blocks; training rows</td><td>features.py</td><td>—</td></tr>
 <tr><td>model, CV, freeze</td><td>model.py; evaluate.py</td><td>results/experiments.csv, results/oof/, frozen/final.pkl</td></tr>
-<tr><td>ladder, OOF SHAP (E29)</td><td>model.py cv --blocks; explain.py shap</td><td>results/oof/E29_*, results/shap/ (not shared)</td></tr>
-<tr><td>age groups, operating characteristics (E30)</td><td>publication_v2/age_ops.py</td><td>publication_v2/figures, tables</td></tr>
-<tr><td>staging; this report; figures</td><td>staging.py; publication_v2/build_report.py, plots.py, style.py, diagrams.py</td><td>publication_v2/</td></tr></table>
-<pre>python -I kcref/model.py cv noH
-python -I kcref/model.py cv H
-python -I kcref/model.py freeze
-python -I publication_v2/build_report.py</pre>
-<p>The reported numbers are the logged runs <code>E31_noeng_noH</code> and <code>E31_noeng_H</code> (<code>model.py cv {{arm}} --drop noeng</code>, identical to the default). The comparison <code>E28_{{arm}}_blend</code> is <code>--drop none</code>. All runs were repeated on 2026-11-16 from rebuilt data after a loss of the working copy and reproduced the earlier E31 AUCs to 3 decimals. OOF scores and logs are in the repository (<code>kcref/results/oof/</code>).</p>
+<tr><td>nested input sets, OOF SHAP</td><td>model.py cv --blocks; explain.py shap</td><td>results/oof/E31_ladder_*, results/shap/ (not shared)</td></tr>
+<tr><td>P values, Table 1</td><td>publication_v2/pvalues.py</td><td>publication_v2/tables</td></tr>
+<tr><td>this report; figures</td><td>publication_v2/build_report.py, plots.py, age_ops.py, atlas.py, cases.py, diagrams.py, style.py</td><td>publication_v2/</td></tr></table>
+<p>Internal run names: final model <code>E31_noeng_noH</code>; one eye numeric + map features <code>E31_ladder_L2b_noH</code>; both eyes numeric <code>E31_ladder_L2_noH</code>; with derived indices <code>E28_noH_blend</code>; history variant <code>E31_noeng_H</code>. OOF scores and logs are in the repository (<code>kcref/results/oof/</code>).</p>
 
 <h2 id="notes">24. Notes for writing</h2>
 <div class="box warn"><ul>
 <li><b>Model selection.</b> The final model was selected among 11 pre-declared learner and input configurations (E28), then simplified by the pre-declared E31 ablation (4 more configurations), on the same cross-validated data it is reported on, without a held-out set.
 Report the number of configurations tried. State that the simplification traded 0.004 AUC for interpretability by a rule fixed before the result.</li>
 <li><b>Rank pooling.</b> Blend scores are within-fold ranks. The pooled AUC across folds is therefore slightly less directly comparable than per-repeat AUCs and paired deltas, which are the fair comparisons.</li>
-<li><b>H and the label share a source.</b> H and the label come from the same treatment sheet. Leakage is prevented by the strict "before the visit date" rule (§8). State this explicitly.</li>
-<li><b>Missing maps in training.</b> Extra exams have no maps: about 54% of the R values in the training rows are imputed and flagged by <code>own_image = 0</code>. All scored (cohort) scans have their own map.</li>
-<li><b>Stage 4 of approach A</b> holds only 5 scans, all negative, because of the Km F ≤ 55 inclusion filter. This is by design and is not a model failure.</li>
-<li><b>Explainability.</b> SHAP shows what the model uses, not what causes referral. Credit between own, fellow and own − fellow encodings is not identifiable; use the ladder (§15) for "the fellow eye adds X".</li>
+<li><b>Missing maps in training.</b> Extra exams have no maps: about 54% of the map-feature values in the training rows are imputed and flagged. All scored (cohort) scans have their own map.</li>
+<li><b>Stage 4 of approach A</b> holds only a few scans, all negative, because of the Km F ≤ 55 inclusion filter. This is by design and is not a model failure.</li>
+<li><b>Explainability.</b> SHAP shows what the model uses, not what causes referral. Credit between scanned, fellow and difference encodings is not identifiable; use §15 for "the fellow eye adds X".</li>
+<li><b>Map features are new.</b> They are computed by this project from the decoded map images, not exported by the scanner; describe §7 in the methods.</li>
 </ul></div>
 
 <h2 id="devrec">Appendix A: development record — everything that was tried</h2>
+<p>Historical record. It uses the internal names of the time: noH = single visit, H = with treatment history, L1 = one eye numeric, L2 = both eyes numeric, L2b = one eye numeric + map features, R = map features.</p>
 {devrec}
 
-<h2 id="rdict">Appendix B: R feature dictionary (96 per eye)</h2>
+<h2 id="rdict">Appendix B: map feature dictionary (96 per eye)</h2>
 {rdict}
 
 <h2 id="atlas">Appendix C: clinical reading atlas — where on the cornea to look</h2>
@@ -341,4 +321,11 @@ Report the number of configurations tried. State that the simplification traded 
 
 <h2 id="allscans">Appendix D: explanations over all scans (all visits)</h2>
 {allscans}
+
+<h2 id="history">Appendix E: variant with the fellow eye's treatment history</h2>
+{history}
+
+<h2 id="stageall">Appendix F: AUC by stage for every model</h2>
+<p>First-visit AUC per stage, one panel per model. Whiskers ± 1 patient-bootstrap SE; hatched: fewer than 10 referred or not-referred eyes.</p>
+{stage_all}
 </main></body></html>

@@ -1,0 +1,5 @@
+map feature,scanner value,scans,Pearson r,median difference (map − scanner),median |difference|
+Thinnest thickness (µm),Pachy Min,944,0.991,+0.00,5.00
+"Central thickness, mean of 0–1 mm sectors (µm)",Pachy Apex,944,0.998,+4.99,4.99
+Thinnest point distance from centre (mm),Pachy Min position,944,0.331,+0.12,0.20
+Maximum front curvature within 4 mm (D),KMax,944,0.968,-0.10,0.40

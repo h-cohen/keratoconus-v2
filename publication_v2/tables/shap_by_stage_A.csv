@@ -1,53 +1,25 @@
 arm,stage,n,source,share
-noH,1,393,"Own eye, numerics",0.014587684670877503
-noH,1,393,"Own eye, maps",0.06792827910486485
-noH,1,393,"Fellow-derived, numerics",0.3769848241200055
-noH,1,393,"Fellow-derived, maps",0.14802736388171325
+noH,1,393,"Scanned eye, numeric",0.014587684670877503
+noH,1,393,"Scanned eye, map features",0.06792827910486485
+noH,1,393,"Fellow eye, numeric",0.3769848241200055
+noH,1,393,"Fellow eye, map features",0.14802736388171325
 noH,1,393,Age,0.3776255319348765
 noH,1,393,Map availability,0.014846316287662326
-noH,2,105,"Own eye, numerics",0.017800031772980104
-noH,2,105,"Own eye, maps",0.12610750888036207
-noH,2,105,"Fellow-derived, numerics",0.3036417187269822
-noH,2,105,"Fellow-derived, maps",0.1385398017019085
+noH,2,105,"Scanned eye, numeric",0.017800031772980104
+noH,2,105,"Scanned eye, map features",0.12610750888036207
+noH,2,105,"Fellow eye, numeric",0.3036417187269822
+noH,2,105,"Fellow eye, map features",0.1385398017019085
 noH,2,105,Age,0.3994667137357995
 noH,2,105,Map availability,0.014444225181967559
-noH,3,22,"Own eye, numerics",0.02100018845804711
-noH,3,22,"Own eye, maps",0.2141130185755359
-noH,3,22,"Fellow-derived, numerics",0.2702894619305264
-noH,3,22,"Fellow-derived, maps",0.17740755493824398
+noH,3,22,"Scanned eye, numeric",0.02100018845804711
+noH,3,22,"Scanned eye, map features",0.2141130185755359
+noH,3,22,"Fellow eye, numeric",0.2702894619305264
+noH,3,22,"Fellow eye, map features",0.17740755493824398
 noH,3,22,Age,0.304632970388415
 noH,3,22,Map availability,0.012556805709231657
-noH,4,3,"Own eye, numerics",
-noH,4,3,"Own eye, maps",
-noH,4,3,"Fellow-derived, numerics",
-noH,4,3,"Fellow-derived, maps",
+noH,4,3,"Scanned eye, numeric",
+noH,4,3,"Scanned eye, map features",
+noH,4,3,"Fellow eye, numeric",
+noH,4,3,"Fellow eye, map features",
 noH,4,3,Age,
 noH,4,3,Map availability,
-H,1,393,"Own eye, numerics",0.013380795771698184
-H,1,393,"Own eye, maps",0.055686891313425295
-H,1,393,"Fellow-derived, numerics",0.2783371768617005
-H,1,393,"Fellow-derived, maps",0.16996871303977096
-H,1,393,Age,0.30575797576113317
-H,1,393,Map availability,0.02707242181271311
-H,1,393,Fellow treatment history,0.1497960254395587
-H,2,105,"Own eye, numerics",0.018476906053043342
-H,2,105,"Own eye, maps",0.10307094491783102
-H,2,105,"Fellow-derived, numerics",0.22396322260142493
-H,2,105,"Fellow-derived, maps",0.16214058773835655
-H,2,105,Age,0.3271341964909646
-H,2,105,Map availability,0.02215331442968463
-H,2,105,Fellow treatment history,0.14306082776869491
-H,3,22,"Own eye, numerics",0.01849291012596577
-H,3,22,"Own eye, maps",0.17163307709248507
-H,3,22,"Fellow-derived, numerics",0.20220579796811786
-H,3,22,"Fellow-derived, maps",0.1761224448745535
-H,3,22,Age,0.23417866890514846
-H,3,22,Map availability,0.019614482612511492
-H,3,22,Fellow treatment history,0.1777526184212178
-H,4,3,"Own eye, numerics",
-H,4,3,"Own eye, maps",
-H,4,3,"Fellow-derived, numerics",
-H,4,3,"Fellow-derived, maps",
-H,4,3,Age,
-H,4,3,Map availability,
-H,4,3,Fellow treatment history,

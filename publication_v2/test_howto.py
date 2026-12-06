@@ -20,3 +20,27 @@ def test_img_appends_note_and_can_skip_it():
     p = next(FIG.glob('ladder.png'))
     assert 'How to read it' in B.img(p)
     assert 'How to read it' not in B.img(p, howto=False)
+
+
+def test_history_copy_uses_same_note():
+    assert howto.note('roc_final_withH') == howto.note('roc_final')
+
+
+def test_pr_smooth_is_monotone_and_on_grid():
+    import numpy as np
+    import age_ops as AO
+    rc = np.array([1.0, 0.8, 0.8, 0.5, 0.2, 0.0])
+    pr = np.array([0.2, 0.3, 0.5, 0.4, 0.9, 1.0])
+    g, p = AO.pr_smooth(pr, rc)
+    assert len(g) == 101 and np.all(np.diff(p) <= 1e-12) and p[0] == 1.0
+
+
+def test_stage_auc_reports_se_for_small_stages():
+    import numpy as np
+    import plots as PL
+    rng = np.random.default_rng(0)
+    y = np.r_[np.ones(4), np.zeros(20)].astype(int)
+    p = rng.random(24) + y * 0.5
+    d = PL.stage_auc(y, {'m': p}, np.ones(24, int), np.arange(24))
+    r = d[d.stage == 1].iloc[0]
+    assert r.small and np.isfinite(r.se) and np.isnan(r.lo)

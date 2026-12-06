@@ -1,0 +1,10 @@
+model,minus,ΔAUC first visit [95% CI],ΔAUC all scans [95% CI],"P(Δ > 0), first visit"
+Final model,Age only,"+0.107 [+0.050, +0.164]","+0.102 [+0.039, +0.165]",1.000
+Final model,One eye: numeric + map features,"+0.102 [+0.054, +0.154]","+0.097 [+0.042, +0.155]",1.000
+Final model,Both eyes: numeric,"+0.018 [+0.001, +0.036]","+0.006 [-0.015, +0.025]",0.980
+Final model,Same model with 11 derived indices (E28),"-0.004 [-0.010, +0.003]","-0.005 [-0.011, +0.001]",0.101
+Final + treatment history,Both eyes: numeric + map features (final),"+0.022 [+0.005, +0.039]","+0.045 [+0.020, +0.072]",0.995
+Final + treatment history,Age only,"+0.129 [+0.071, +0.184]","+0.148 [+0.084, +0.210]",1.000
+Final + treatment history,One eye: numeric + map features,"+0.090 [+0.047, +0.139]","+0.073 [+0.029, +0.118]",1.000
+Final + treatment history,Both eyes: numeric,"+0.021 [+0.000, +0.042]","+0.012 [-0.009, +0.033]",0.977
+Final + treatment history,Same model with 11 derived indices (E28),"-0.005 [-0.012, +0.001]","-0.005 [-0.011, +0.001]",0.052

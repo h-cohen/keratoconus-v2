@@ -1011,3 +1011,17 @@ First-visit AUC [95% CI] (paired Δ vs E28, patient-cluster bootstrap):
   [0.644–0.826], all 0.763 [0.709–0.813]; H 0.808 [0.764–0.849], 0.790 [0.709–0.868], 0.808 [0.760–0.852].
 - Per-column importance, all scans vs first visit: Spearman ρ 0.999 (both arms); noH top 9 identical. H: years since
   fellow-eye CXL weighs more on all scans (mean |SHAP| 0.25 vs 0.19), as follow-ups come later.
+
+## 2026-12-06 — Report restructure and P values (descriptive; no model refitted, no experiments.csv row)
+- Presentation (user decision): main report and paper figures show the single-visit model only; the treatment-history
+  variant (H) moved to Appendix E. Plain model names replace rung codes: one eye numeric + map features (L2b), both
+  eyes numeric (L2), final (noH). L1 dropped from figures. Money ROC: age only, one eye numeric + map features, final.
+- P values (`publication_v2/pvalues.py`, first visit, 523 eyes): final minus age only +0.106 [+0.052, +0.161], cluster
+  bootstrap P 0.0002 (floor of 10,000 resamples), DeLong 3.4e-05; minus one eye numeric + map features +0.102
+  [+0.055, +0.152], P 0.0002, DeLong 1.7e-05; minus both eyes numeric +0.018 [+0.001, +0.036], P 0.041, DeLong 0.039.
+  One random eye per patient (1000 draws): AUC median 0.788 (0.768–0.808). Table 1 GEE P: age 1.3e-08, Km F 0.090,
+  Kmax 0.31, thinnest pachymetry 0.71, Rm B 0.086.
+- Stage AUC whiskers are now ± 1 patient-bootstrap SE for every stage with ≥ 2 referred and ≥ 2 not referred.
+  Precision–recall curves drawn with interpolated precision (AP unchanged, from the raw curve).
+- New figures: real matched-pair example (`cornea_examples`, user decision 2026-12-06 to show real eyes, no ids),
+  map-feature schematic; new §7 on map features with a decoding check against the scanner's own values.

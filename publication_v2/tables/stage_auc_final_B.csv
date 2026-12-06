@@ -1,0 +1,5 @@
+method,stage,n,pos,auc,lo,hi,se,small
+Both eyes: numeric + map features (final),1,361,91,0.7802197802197801,0.7199605406766854,0.8324994342382956,0.028224173746274357,False
+Both eyes: numeric + map features (final),2,102,24,0.7783119658119658,0.6561096075338954,0.887770843364569,0.058332772908976385,False
+Both eyes: numeric + map features (final),3,35,5,0.78,,,0.08632034370648972,True
+Both eyes: numeric + map features (final),4,25,5,0.89,,,0.05780957883413445,True

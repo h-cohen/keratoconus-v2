@@ -1,0 +1,10 @@
+method,target sensitivity,sensitivity,specificity [95% CI],PPV,NPV,eyes flagged
+Both eyes: numeric + map features (final),0.80,0.8,0.663 [0.616–0.712],0.427,0.913,234/523
+Both eyes: numeric + map features (final),0.90,0.904,0.467 [0.417–0.519],0.348,0.939,325/523
+Both eyes: numeric + map features (final),0.95,0.952,0.394 [0.344–0.443],0.331,0.963,360/523
+Final + fellow-eye treatment history,0.80,0.8,0.711 [0.664–0.762],0.465,0.919,215/523
+Final + fellow-eye treatment history,0.90,0.904,0.535 [0.488–0.589],0.379,0.947,298/523
+Final + fellow-eye treatment history,0.95,0.952,0.397 [0.343–0.448],0.331,0.963,359/523
+Age only,0.80,0.8,0.518 [0.459–0.576],0.342,0.892,292/523
+Age only,0.90,0.904,0.405 [0.345–0.465],0.323,0.931,350/523
+Age only,0.95,0.952,0.307 [0.251–0.364],0.301,0.953,395/523

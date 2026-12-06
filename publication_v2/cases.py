@@ -123,6 +123,75 @@ def draw_rows(rows, shs, info, s_l1, name):
     return S.save(fig, name, local=True)
 
 
+EX_MAPS = (('T', 0, 'Thickness (µm)', None), ('K', 1, 'Front curvature (D)', None),
+           ('EF', 2, 'Front elevation (µm)', None), ('EB', 3, 'Back elevation (µm)', None))
+
+
+def fig_examples(name='cornea_examples'):
+    """Report figure (user decision 2026-12-06: real example eyes may be shown, labelled without ids): one matched
+    pair, the referred eye and its not-referred match (same stage A, nearest Km F and age, other patient), chosen as the
+    pair the final model separates most clearly. Columns: each eye and its fellow; rows: the four maps. Outlined: the
+    3 sectors of that map and side with the highest mean |SHAP| over all first-visit eyes (where the model looks)."""
+    info = PL.cohort_info()
+    sh = PL.load_shap('noH')
+    pr, sub, s_fin, _ = PL.pairs(sh, info, 'noH')
+    p, q = sub[pr.pos_idx.values], sub[pr.neg_idx.values]
+    k = int(np.argmax(s_fin[p] - s_fin[q]))
+    eyes = ((p[k], 'Referred eye'), (q[k], 'Not-referred match'))
+    tab = PL.r_table(sh, info)
+    hr = np.load(PL.DATA / 'decoded_hr.npy', mmap_mode='r')
+    D = F.build(M.cohort())
+    from scipy.ndimage import gaussian_filter
+
+    def get(i, side, j):
+        """Map of one eye with decoder holes (isolated undecodable pixels) filled by the local mean."""
+        a = np.where(PL.radiomics.R <= 4, np.asarray(hr[(D['own'] if side == 'own' else D['felc'])[i], j], float), np.nan)
+        ok = np.isfinite(a)
+        fill = gaussian_filter(np.where(ok, a, 0), 1.5) / np.maximum(gaussian_filter(ok.astype(float), 1.5), 1e-9)
+        return np.where(PL.radiomics.R <= 4, np.where(ok, a, fill), np.nan)
+    fig = plt.figure(figsize=(S.W2, 7.3))
+    gs = fig.add_gridspec(4, 6, width_ratios=[0.35, 1, 1, 0.12, 1, 1], hspace=0.12, wspace=0.05)
+    for r, (mp, j, mlab, _) in enumerate(EX_MAPS):
+        imgs = {(e, side): get(i, side, j) for e, (i, _) in enumerate(eyes) for side in ('own', 'fel')}
+        allv = np.concatenate([v[np.isfinite(v)] for v in imgs.values()])
+        lo, hi = np.percentile(allv, [1, 99])
+        if mp in ('EF', 'EB'):
+            lo, hi = -max(abs(lo), abs(hi)), max(abs(lo), abs(hi))
+        ax = fig.add_subplot(gs[r, 0])
+        ax.axis('off')
+        ax.text(0.9, 0.5, mlab, rotation=90, ha='right', va='center', fontsize=7.5, fontweight='bold')
+        for e, (i, elab) in enumerate(eyes):
+            for s_, (side, slab) in enumerate((('own', 'scanned eye'), ('fel', 'fellow eye'))):
+                ax = fig.add_subplot(gs[r, 1 + 3 * e + s_])
+                ax.axis('off')
+                im = ax.imshow(imgs[(e, side)], cmap=S.MAP_CMAP[mp],
+                               vmin=lo, vmax=hi, extent=PL.MAP_EXTENT, origin='upper')
+                d = tab[(tab.side == side) & tab.rname.str.match(rf'{mp}_r\d\d_')].nlargest(3, 'mean_abs_shap')
+                for rn in d.rname:
+                    _, r0, r1, quad = E.sector(rn)
+                    t0, t1 = PL.QUAD_DEG[quad]
+                    ax.add_patch(Wedge((0, 0), r1, t0, t1, width=r1 - r0, fc='none', ec='black', lw=1.1))
+                ax.set(xlim=(-4.2, 4.2), ylim=(-4.2, 4.2))
+                if r == 0:
+                    ax.set_title(f'{elab}\n{slab}', loc='center', fontsize=7, color=S.C['noH'] if e == 0 else S.C['mute'])
+                if r == 0 and e == 0 and s_ == 0:
+                    for t, (x, y) in {'S': (0, 4.5), 'N': (4.6, 0), 'T': (-4.6, 0)}.items():
+                        ax.text(x, y, t, ha='center', va='center', fontsize=5.5, color=S.C['mute'])
+        cax = fig.add_axes([0.915, 0.735 - r * 0.205, 0.008, 0.13])
+        cb = fig.colorbar(im, cax=cax)
+        cb.ax.tick_params(labelsize=5.2)
+        cb.outline.set_visible(False)
+    for e, (i, elab) in enumerate(eyes):
+        fig.text(0.31 + e * 0.405, 0.075, f'Km F {info["km"][i]:.1f} D · age {info["age"][i]:.0f} y · stage A{int(info["A"][i])}'
+                 f'\nfinal-model score {s_fin[i]:.2f} (rank, 0–1)', ha='center', fontsize=6.6,
+                 color=S.C['noH'] if e == 0 else S.C['mute'])
+    fig.text(0.5, 0.035, 'One matched pair (same stage A, nearest Km F and age, different patients), first visit; the pair the '
+             'final model separates most clearly. Maps as decoded from the Pentacam composite, central 8 mm, nasal right '
+             '(left eyes mirrored); colour scale shared within each row. Outlined: the 3 sectors of that map and side the model uses most over all first-visit '
+             'eyes.', ha='center', fontsize=6, color=S.C['mute'], wrap=True)
+    return S.save(fig, name)
+
+
 def main():
     pr, sub, shs, info, s_l1 = ranked_pairs()
     paths = [draw(pr.iloc[:3], sub, shs, info, s_l1, 'cases_main'),

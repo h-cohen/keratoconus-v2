@@ -1,0 +1,2 @@
+One random eye per patient (1000 draws): AUC median 0.788, 2.5–97.5 percentile 0.768–0.808
+Cohort age range 15–69 y; first-visit eyes < 18 y: 22; cohort scans with thinnest pachymetry < 370 µm: 0; extra training exams with thinnest pachymetry < 370 µm: 49 of 1487

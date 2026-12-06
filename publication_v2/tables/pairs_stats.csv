@@ -1,3 +1,2 @@
-arm,matched pairs,"ordered correctly, single-eye L1","ordered correctly, final",only final correct,only L1 correct,sign test p (two-sided)
-noH,76,48.7%,76.3%,25,4,0.0001
-H,76,57.9%,76.3%,19,5,0.0066
+model,matched pairs,"ordered correctly, one eye (numeric + map features)","ordered correctly, final",only final correct,only one-eye model correct,sign test P (two-sided)
+Final model,76,59.2%,76.3%,20,7,0.019

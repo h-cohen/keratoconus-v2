@@ -59,8 +59,9 @@ def elbow(ax, pts, color=MUTE, ls='-'):
     arrow(ax, pts[-2], pts[-1], color=color, ls=ls)
 
 
-def fig_dataflow():
-    """One visit -> encoding -> blocks (with sizes) -> design matrix (in-fold preprocessing) -> 3 members -> blend."""
+def fig_dataflow(history=False):
+    """One visit -> encoding -> blocks (with sizes) -> design matrix (in-fold preprocessing) -> 3 members -> blend.
+    history=True adds the fellow-eye treatment-history block (Appendix E variant)."""
     fig = plt.figure(figsize=(S.W2, 4.2))
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set(xlim=(0, 1), ylim=(0, 1))
@@ -75,23 +76,25 @@ def fig_dataflow():
         'age, 54 Pentacam numerics\n4 maps (T, K, EF, EB)\n4 × 145 × 145\n0.069 mm per cell', 'in', bsize=5.6)
     box(ax, cA[0], 0.42, cA[1], 0.22, 'Fellow eye',
         'same-day exam\n54 numerics\n4 maps, 4 × 145 × 145\nchosen label-free', 'in', bsize=5.6)
-    box(ax, cA[0], 0.22, cA[1], 0.13, 'Treatment sheet', 'fellow-eye CXL /\nkeratoplasty dates\nbefore the visit', 'h',
-        edge=S.SRC['H'], bsize=5.6)
+    if history:
+        box(ax, cA[0], 0.22, cA[1], 0.13, 'Treatment sheet', 'fellow-eye CXL /\nkeratoplasty dates\nbefore the visit', 'h',
+            edge=S.SRC['H'], bsize=5.6)
     # encoding
-    box(ax, cD[0], 0.42, cD[1], 0.24, 'Decode → R',
+    box(ax, cD[0], 0.42, cD[1], 0.24, 'Decode → map features',
         'colour → µm or D\nleft eyes mirrored\n(+x nasal)\n96 values per eye:\n64 ring × quadrant\n16 extrema, 8 I−S / N−T\n4 SD, 4 thickness rise',
         'block', bsize=5.4)
     # blocks
-    box(ax, cB[0], 0.72, cB[1], 0.18, 'N  ·  205',
-        'own: age + 54 + 11 indices (66)\nfellow 65  ·  own − fellow 65\n8 worse-eye flags, has_fellow', 'block',
+    box(ax, cB[0], 0.72, cB[1], 0.18, 'Numeric  ·  171',
+        'scanned eye: age + 54 (55)\nfellow 54  ·  scanned − fellow 54\n7 worse-eye flags, has_fellow', 'block',
         edge=S.SRC['own_num'], bsize=5.4)
-    box(ax, cB[0], 0.46, cB[1], 0.18, 'R  ·  288', 'own 96  ·  fellow 96\nown − fellow 96', 'block',
+    box(ax, cB[0], 0.46, cB[1], 0.18, 'Map features  ·  288', 'scanned 96  ·  fellow 96\nscanned − fellow 96', 'block',
         edge=S.SRC['own_maps'], bsize=5.6)
     box(ax, cB[0], 0.355, cB[1], 0.075, 'Flags  ·  2', 'own map, fellow map present', 'block', tsize=6.6, bsize=5.4)
-    box(ax, cB[0], 0.22, cB[1], 0.11, 'H  ·  5   (H arm only)', 'fellow CXL before visit, years since,\nkeratoplasty, unknown, missing',
-        'h', edge=S.SRC['H'], tsize=6.6, bsize=5.4)
+    if history:
+        box(ax, cB[0], 0.22, cB[1], 0.11, 'History  ·  5', 'fellow CXL before visit, years since,\nkeratoplasty, unknown, missing',
+            'h', edge=S.SRC['H'], tsize=6.6, bsize=5.4)
     # design matrix with in-fold preprocessing
-    box(ax, cX[0], 0.22, cX[1], 0.68, 'X', 'n × 495   noH\nn × 500   H\n\nn = training rows\nof the fold', 'block',
+    box(ax, cX[0], 0.22, cX[1], 0.68, 'X', ('n × 461\nn × 466 with\nhistory' if history else 'n × 461') + '\n\nn = training rows\nof the fold', 'block',
         edge=INK, tsize=8)
     ax.plot([cX[0] + 0.012, cX[0] + cX[1] - 0.012], [0.60, 0.60], color=LINE, lw=0.6)
     ax.text(cX[0] + cX[1] / 2, 0.58, 'In-fold preprocessing', ha='center', va='top', fontsize=6.4, fontweight='bold')
@@ -114,17 +117,20 @@ def fig_dataflow():
     arrow(ax, (xa, 0.50), (xd, 0.50))                                    # fellow maps -> decode
     arrow(ax, (cD[0] + cD[1], 0.55), (xb, 0.55))                         # decode -> R
     elbow(ax, [(cD[0] + cD[1] / 2, 0.42), (cD[0] + cD[1] / 2, 0.39), (xb, 0.39)])   # availability -> flags
-    arrow(ax, (xa, 0.275), (xb, 0.275), color=S.SRC['H'], ls=(0, (3, 2)))           # sheet -> H
-    for y, c, ls in ((0.81, MUTE, '-'), (0.55, MUTE, '-'), (0.39, MUTE, '-'), (0.275, S.SRC['H'], (0, (3, 2)))):
+    links = [(0.81, MUTE, '-'), (0.55, MUTE, '-'), (0.39, MUTE, '-')]
+    if history:
+        arrow(ax, (xa, 0.275), (xb, 0.275), color=S.SRC['H'], ls=(0, (3, 2)))           # sheet -> H
+        links.append((0.275, S.SRC['H'], (0, (3, 2))))
+        ax.text(0.99, 0.185, 'dashed: history variant only', ha='right', fontsize=5.4, color=S.SRC['H'], style='italic')
+    for y, c, ls in links:
         arrow(ax, (cB[0] + cB[1], y), (cX[0], y), color=c, ls=ls)
-    ax.text(0.99, 0.185, 'dashed: H arm only', ha='right', fontsize=5.4, color=S.SRC['H'], style='italic')
     # training panel
     ax.add_patch(FancyBboxPatch((0.01, 0.015), 0.98, 0.15, boxstyle='round,pad=0.004,rounding_size=0.01',
                                 fc='#FAFAF8', ec=LINE, lw=0.6))
     ax.text(0.025, 0.15, 'Training and evaluation', fontsize=6.8, fontweight='bold', va='top')
     ax.text(0.025, 0.118,
             'Training rows per outer fold: the fold’s cohort scans + 1,487 extra labelled exams (no maps: R imputed, '
-            'own map flag 0); first-visit scans weight 2.\n'
+            'scanned-eye map flag 0); first-visit scans weight 2.\n'
             'Hyper-parameters: 4-fold patient-grouped inner CV per member.   Outer: 5-fold StratifiedGroupKFold by patient '
             '× 5 repeats (944 scans, 385 patients).\n'
             'Blend in CV: mean of the members’ within-fold ranks.   Frozen model: each member’s percentile among its '
@@ -132,7 +138,7 @@ def fig_dataflow():
             'Explanations: exact TreeSHAP (XGBoost, LightGBM) and linear SHAP (LR) per member, divided by the SD of the '
             'member margin, then averaged.',
             fontsize=5.6, va='top', linespacing=1.5, color=INK)
-    return S.save(fig, 'diagram_dataflow')
+    return S.save(fig, 'diagram_dataflow' + ('_withH' if history else ''))
 
 
 def _funnel(ax, rows, title, unit_note):

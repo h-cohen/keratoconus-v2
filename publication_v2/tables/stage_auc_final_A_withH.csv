@@ -1,0 +1,9 @@
+method,stage,n,pos,auc,lo,hi,se,small
+Both eyes: numeric + map features (final),1,393,100,0.7722525597269625,0.71589807725063,0.8244208263040859,0.027717885112611175,False
+Both eyes: numeric + map features (final),2,105,18,0.8097062579821201,0.7186527767862101,0.8975607641915476,0.04721901200806324,False
+Both eyes: numeric + map features (final),3,22,7,0.8761904761904762,,,0.07520424372136758,True
+Both eyes: numeric + map features (final),4,3,0,,,,,True
+Final + fellow-eye treatment history,1,393,100,0.7977474402730376,0.7463187476777773,0.8435670383256559,0.025322357833796872,False
+Final + fellow-eye treatment history,2,105,18,0.8256704980842912,0.7358034361118369,0.9118936985408005,0.04443764122916602,False
+Final + fellow-eye treatment history,3,22,7,0.8952380952380953,,,0.0707631696938417,True
+Final + fellow-eye treatment history,4,3,0,,,,,True

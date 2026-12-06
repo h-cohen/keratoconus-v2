@@ -1,0 +1,7 @@
+model,scans,n,referred,patients,AUC [95% CI]
+Final model,first visit (one per eye),523,125,385,0.786 [0.741–0.830]
+Final model,follow-up visits only,421,42,179,0.733 [0.644–0.826]
+Final model,all scans,944,167,385,0.763 [0.709–0.813]
+Final + treatment history,first visit (one per eye),523,125,385,0.808 [0.764–0.849]
+Final + treatment history,follow-up visits only,421,42,179,0.790 [0.709–0.868]
+Final + treatment history,all scans,944,167,385,0.808 [0.760–0.852]

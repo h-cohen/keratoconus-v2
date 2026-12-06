@@ -4,7 +4,6 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
-from matplotlib.patches import Patch
 from sklearn.metrics import average_precision_score, precision_recall_curve, roc_auc_score, roc_curve
 
 import plots as PL
@@ -206,7 +205,8 @@ def fig_age_cohort(info):
 
 def fig_age_roc(y, g, fv, P, grp):
     """First-visit ROC of the final model per age group, one panel per arm."""
-    fig, axes = plt.subplots(1, 2, figsize=(S.W2, 3.3))
+    fig, axes = plt.subplots(1, len(P), figsize=(S.W2 * (0.55 if len(P) == 1 else 1), 3.3), squeeze=False)
+    axes = axes[0]
     rows = []
     for ax, (a, p), letter in zip(axes, P.items(), 'ab'):
         PL.framed(ax)
@@ -228,7 +228,7 @@ def fig_age_roc(y, g, fv, P, grp):
                 label=f'All ages  AUC {roc_auc_score(y[fv], p[fv]):.2f}')
         ax.set(xlim=(0, 1), ylim=(0, 1.005), aspect='equal', xlabel='False positive rate (1 − specificity)',
                ylabel='True positive rate (sensitivity)')
-        ax.set_title(f'Final model, {a} arm', color=S.C[a], loc='center')
+        ax.set_title(S.SHORT[a], color=S.C[a], loc='center')
         lg = ax.legend(loc='lower right', fontsize=5.6, frameon=True, fancybox=False, edgecolor='#CCCCCC',
                        framealpha=0.95, title='Age group (referred / eyes)', title_fontsize=5.8)
         lg.get_frame().set_linewidth(0.5)
@@ -243,14 +243,17 @@ def fig_age_roc(y, g, fv, P, grp):
 def fig_age_adjusted(df):
     """Crude vs within-age-group AUC per method, one panel per arm."""
     meths = list(dict.fromkeys(df.method))
-    fig, axes = plt.subplots(1, 2, figsize=(S.W2, 2.35), sharey=True)
-    for ax, a, letter in zip(axes, ('noH', 'H'), 'ab'):
+    arms = list(dict.fromkeys(df.arm))
+    fig, axes = plt.subplots(1, len(arms), figsize=(S.W2 * (0.7 if len(arms) == 1 else 1), 2.35), sharey=True,
+                             squeeze=False)
+    axes = axes[0]
+    for ax, a, letter in zip(axes, arms, 'ab'):
         d = df[df.arm == a].set_index('method')
         PL.framed(ax, 'x')
         ax.axvline(0.5, color='#9A9A9A', lw=0.8, ls=(0, (1, 2)))
         for i, m in enumerate(meths):
             r = d.loc[m]
-            col = PL.METHOD_COL.get(m if m != 'Final' else f'Final, {a}', S.C['L2b'])
+            col = S.C[a] if m == S.LAB['final'] else PL.METHOD_COL.get(m, S.C['L2b'])
             ax.errorbar(r.auc, i - 0.14, xerr=[[r.auc - r.lo], [r.hi - r.auc]], fmt='o', mfc='white', mec=col,
                         ecolor=col, ms=4.5, lw=0.9, capsize=1.8)
             ax.errorbar(r.auc_within, i + 0.14, xerr=[[r.auc_within - r.lo_within], [r.hi_within - r.auc_within]],
@@ -262,8 +265,9 @@ def fig_age_adjusted(df):
         ax.set_xticks(np.arange(0.4, 1.01, 0.1))
         ax.axvline(1.0, color='#CCCCCC', lw=0.6)
         ax.invert_yaxis()
-        ax.set_title(f'{a} arm', color=S.C[a], loc='center')
-        S.panel_letter(ax, letter, x=-0.5 if letter == 'a' else -0.06, y=1.02)
+        if len(arms) > 1:
+            ax.set_title(S.SHORT[a], color=S.C[a], loc='center')
+            S.panel_letter(ax, letter, x=-0.5 if letter == 'a' else -0.06, y=1.02)
     h = [Line2D([], [], marker='o', ls='', mfc='white', mec=S.C['ink'], label='Crude AUC'),
          Line2D([], [], marker='o', ls='', color=S.C['ink'], label='Age-adjusted (pairs within the same age group)')]
     fig.legend(handles=h, loc='upper center', ncol=2, bbox_to_anchor=(0.55, 1.08), fontsize=6.4)
@@ -273,7 +277,9 @@ def fig_age_adjusted(df):
 
 def fig_age_shap(shs, info):
     """SHAP of the age column against age (first visit), per arm, coloured by label, with a rolling median."""
-    fig, axes = plt.subplots(1, 2, figsize=(S.W2, 2.35), sharey=True)
+    fig, axes = plt.subplots(1, len(shs), figsize=(S.W2 * (0.55 if len(shs) == 1 else 1), 2.35), sharey=True,
+                             squeeze=False)
+    axes = axes[0]
     fv, y = info['first'], info['y']
     rows = []
     for ax, (a, sh), letter in zip(axes, shs.items(), 'ab'):
@@ -286,14 +292,15 @@ def fig_age_shap(shs, info):
         tx, ty = PL._trend(x, z)
         ax.plot(tx, ty, color=S.C[a], lw=1.6, zorder=3, label='Rolling median')
         ax.set(xlabel=f'Age at visit ({S.W["scope"]}, years)', xlim=(14, 70))
-        ax.set_title(f'{a} arm', color=S.C[a], loc='center', pad=14)
-        S.panel_letter(ax, letter, x=-0.16, y=1.06)
+        ax.set_title(S.SHORT[a], color=S.C[a], loc='center', pad=14)
+        if len(shs) > 1:
+            S.panel_letter(ax, letter, x=-0.16, y=1.06)
         for k in AGE_LAB:
             m = info['age_group'][fv] == k
             rows.append(dict(arm=a, group=AGE_LAB[k], mean_shap_age=float(z[m].mean()),
                              mean_abs_shap_age=float(np.abs(z[m]).mean())))
     axes[0].set_ylabel('SHAP of age (member-standardised)')
-    axes[1].legend(loc='upper right', fontsize=6.2, markerscale=1.8)
+    axes[-1].legend(loc='upper right', fontsize=6.2, markerscale=1.8)
     fig.text(0.5, -0.04, f'{S.W["scope"].capitalize()}. Above 0: age raises the referral score.', ha='center', fontsize=6.1,
              color=S.C['mute'])
     fig.tight_layout(w_pad=1.2)
@@ -301,11 +308,21 @@ def fig_age_shap(shs, info):
     return S.save(fig, 'shap_age')
 
 
+def pr_smooth(pr, rc, grid=np.linspace(0, 1, 101)):
+    """Interpolated precision (precision at recall r = max precision at any recall >= r) on a fixed recall grid:
+    the standard smoothing of the precision-recall saw-tooth. Returns (recall grid, precision)."""
+    o = np.argsort(rc)
+    rc, pr = rc[o], pr[o]
+    env = np.maximum.accumulate(pr[::-1])[::-1]
+    return grid, np.array([env[rc >= r].max() if (rc >= r).any() else env[-1] for r in grid])
+
+
 def fig_operating(y, g, fv, curves, thr_scores):
     """a: precision-recall (first visit); b, c: score distributions by label per arm with the 0.90-sensitivity
     threshold. curves: {label: (score, colour, linestyle)}; thr_scores: {arm: score}."""
-    fig = plt.figure(figsize=(S.W2, 2.7))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.25, 1, 1], wspace=0.35)
+    na = len(thr_scores)
+    fig = plt.figure(figsize=(S.W2 * (0.75 if na == 1 else 1), 2.7))
+    gs = fig.add_gridspec(1, 1 + na, width_ratios=[1.25] + [1] * na, wspace=0.35)
     ax = fig.add_subplot(gs[0])
     PL.framed(ax)
     yf = y[fv]
@@ -315,17 +332,18 @@ def fig_operating(y, g, fv, curves, thr_scores):
     rows = []
     for lab, (p, col, ls) in curves.items():
         pr, rc, _ = precision_recall_curve(yf, p[fv])
+        rc, pr = pr_smooth(pr, rc)
         ap = average_precision_score(yf, p[fv])
         lo, hi = _boot(lambda i: average_precision_score(yf[i], p[fv][i]) if yf[i].min() < yf[i].max() else np.nan,
                        g[fv])
-        ax.plot(rc, pr, color=col, ls=ls, lw=1.7 if ls == '-' else 1.1, label=f'{lab}  AP {ap:.2f}')
+        ax.plot(rc, pr, color=col, ls=ls, lw=1.7 if ls == '-' else 1.1, label=f'{lab}\nAP {ap:.2f}')
         rows.append(dict(method=lab, ap=ap, lo=lo, hi=hi, prevalence=prev))
     ax.set(xlim=(0, 1), ylim=(0, 1.02), xlabel='Recall (sensitivity)', ylabel='Precision (PPV)')
     ax.legend(loc='upper right', fontsize=5.6, frameon=True, fancybox=False, edgecolor='#CCCCCC', framealpha=0.95)
     ax.set_title(f"Precision–recall, {S.W['scope']}", loc='center', fontsize=7.5)
     S.panel_letter(ax, 'a', x=-0.22, y=1.02)
     pd.DataFrame(rows).to_csv(S.tab('precision_recall.csv'), index=False)
-    for (a, p), letter, k in zip(thr_scores.items(), 'bc', (1, 2)):
+    for (a, p), letter, k in zip(thr_scores.items(), 'bc', range(1, 1 + na)):
         ax = fig.add_subplot(gs[k])
         pf = p[fv]
         bins = np.linspace(pf.min(), pf.max(), 26)
@@ -339,12 +357,14 @@ def fig_operating(y, g, fv, curves, thr_scores):
         ax.axvline(t, color=S.C[a], lw=1.2, ls=(0, (4, 2)), zorder=5)
         ax.text(t, 1.0, ' sensitivity 0.90', transform=ax.get_xaxis_transform(), fontsize=5.8, color=S.C[a],
                 va='bottom', ha='center')
-        ax.set(xlabel=f'Final score, {a} arm (rank)', ylabel='Density' if k == 1 else '')
+        ax.set(xlabel=f'{S.SHORT[a]}: score (rank)', ylabel='Density' if k == 1 else '')
         ax.set_yticks([])
         ax.spines['left'].set_visible(False)
-        if k == 2:
+        if k == na:
             ax.legend(loc='upper left', fontsize=5.8, handlelength=1.2)
         S.panel_letter(ax, letter, x=-0.08, y=1.02)
-    fig.text(0.5, -0.06, f"{S.W['scope'].capitalize()} ({int(fv.sum())} {S.W['n']}). Blend scores are within-fold ranks (not probabilities); the threshold is set "
-             'on the same out-of-fold scores (descriptive).', ha='center', fontsize=6.1, color=S.C['mute'])
+    fig.text(0.5, -0.1, f"{S.W['scope'].capitalize()} ({int(fv.sum())} {S.W['n']}). Precision–recall smoothed: interpolated "
+             'precision (best precision at this or higher recall, 1% recall grid); AP from the raw curve.\nScores are '
+             'within-fold ranks; the threshold is set on the same out-of-fold scores (descriptive).', ha='center',
+             fontsize=6.1, color=S.C['mute'])
     return S.save(fig, 'operating')

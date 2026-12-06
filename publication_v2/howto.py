@@ -26,14 +26,21 @@ NOTES = [
      'referred eye scores above a random not-referred eye. The band is the 95% patient-cluster bootstrap CI (solid '
      'curves only). The panel titles give the scope: first visit is the primary population.'),
     ('ladder',
-     'Each row is one model; its column set grows from the top row to the bottom row. Dot = first-visit AUC, bar = '
-     '95% CI. Blue is noH, red is H, and the dotted line is age alone. To compare two rows, use the paired Δ printed '
+     'Each row is one model: one eye (numeric + map features), both eyes (numeric only), and the final model (both '
+     'eyes, numeric + map features). Dot = first-visit AUC, bar = 95% CI; the dotted line is age alone. To compare '
+     'two rows, use the paired Δ printed '
      'on the right, not the overlap of the bars. The Δ is computed on the same eyes, so its CI is much narrower. If '
      'the Δ interval excludes 0, the step adds real discrimination.'),
+    ('stage_auc_final',
+     'Each bar is the final model\'s AUC computed only among eyes of one stage (or age group); the whisker is ± 1 '
+     'patient-bootstrap standard error. Under each bar: the stage, its range and referred/eyes. A hatched bar has '
+     'fewer than 10 referred or 10 not-referred eyes: its AUC is uncertain, read the whisker. n/a means the group has '
+     'no referred eye. A within-stage AUC cannot use "advanced stage → referral", so it is the harder test: bars '
+     'well above the dotted 0.5 line mean the model ranks eyes correctly even among corneas of similar severity.'),
     ('stage_auc',
-     'One panel per model. Each bar is the AUC computed only among eyes of that stage (or age group), with a 95% CI '
-     'whisker. Under each bar: the range, the stage and referred/eyes. A hatched bar has fewer than 10 referred or '
-     'fewer than 10 not-referred eyes: it shows a point estimate only, so do not interpret it. n/a means the group has '
+     'One panel per model. Each bar is the AUC computed only among eyes of that stage (or age group), with a ± 1 '
+     'bootstrap-SE whisker. Under each bar: the range, the stage and referred/eyes. A hatched bar has fewer than 10 referred or '
+     'fewer than 10 not-referred eyes: read it with caution. n/a means the group has '
      'no referred eye. A within-stage AUC cannot use "advanced stage → referral", so it is the harder test. Compare one '
      'stage across the panels.'),
     ('age_adjusted',
@@ -47,7 +54,7 @@ NOTES = [
      'why age alone already gives a useful AUC.'),
     ('shap_sources',
      'Bar length = mean |SHAP| of a group of columns. A group\'s SHAP is summed per eye, made absolute, then averaged. '
-     'It is how much that group moves the referral score on average, in either direction. Blue is noH, red is H. '
+     'It is how much that group moves the referral score on average, in either direction. '
      'Panel a groups the columns by information source, panel b by encoded family. A longer bar means the model uses '
      'that group more. It shows neither the direction of the effect nor a cause.'),
     ('shap_beeswarm',
@@ -73,7 +80,7 @@ NOTES = [
      'pushing toward referral.'),
     ('cornea_importance',
      'Each dartboard is one map seen from the front. ' + ORIENT + ' Colour = mean |SHAP| of the sector\'s value: '
-     'darker means the model uses that sector more (direction not shown). Rows: own eye, fellow eye, own − fellow '
+     'darker means the model uses that sector more (direction not shown). Rows: scanned eye, fellow eye, scanned − fellow '
      'difference. A black outline marks the top 3 sectors of each panel. The heat strips below hold the non-sector '
      'measurements of each map (thinnest point, location of the maximum, asymmetries); their columns are own, fellow '
      'and own − fellow.'),
@@ -85,7 +92,7 @@ NOTES = [
     ('cornea_mean_maps',
      'One row per map. The first two columns are the average map of referred and of not-referred eyes, on one shared '
      'colour scale. The third column is their difference (referred − not referred): red is higher in referred eyes, '
-     'blue is lower, white is equal. Outlines are the top 3 own-eye sectors by SHAP importance (noH). Check whether '
+     'blue is lower, white is equal. Outlines are the top 3 scanned-eye sectors by SHAP importance. Check whether '
      'the sectors the model uses lie where the two groups differ. The differences are small (a few µm, or tenths of '
      'a dioptre) because they are averages over many eyes.'),
     ('robustness',
@@ -96,21 +103,35 @@ NOTES = [
      'not depend on how the data were split.'),
     ('pairs_gap',
      'Each dot is one matched pair: a referred eye and the closest not-referred eye of another patient (same stage A, '
-     'similar Km F and age). x = score gap (referred − not referred) under the single-eye model L1; y = the same gap '
+     'similar Km F and age). x = score gap (referred − not referred) under the one-eye model (numeric + map '
+     'features); y = the same gap '
      'under the final model. Above the horizontal line, the final model ranks the pair correctly. Right of the '
-     'vertical line, L1 does. The shaded upper-left quadrant holds pairs only the final model gets right; compare its '
-     'count with "only L1 correct". Hollow dots are pairs the final model gets wrong.'),
+     'vertical line, the one-eye model does. The shaded upper-left quadrant holds pairs only the final model gets right; compare its '
+     'count with "only one-eye model correct". Hollow dots are pairs the final model gets wrong.'),
     ('operating',
-     'a: precision–recall. For each sensitivity (x), y is the share of flagged eyes that were truly referred. The '
+     'a: precision–recall, smoothed (at each recall, the best precision reachable at that or a higher recall). For each sensitivity (x), y is the share of flagged eyes that were truly referred. The '
      'dotted line is the prevalence, which random flagging would achieve; AP is the area under the curve. b, c: the '
-     'final score of not-referred (light) and referred (dark) eyes, one panel per arm. The dashed line is the '
+     'final score of not-referred (light) and referred (dark) eyes, one panel per model. The dashed line is the '
      'threshold that catches 90% of referred eyes. Eyes right of it are flagged, so light area right of the line is '
      'false positives. Scores are within-fold ranks, so the threshold is a rank, not a probability. It is set on the '
      'same scores, so it is descriptive, not validated.'),
+    ('cornea_examples',
+     'One real matched pair: a referred eye (left two columns) and a not-referred eye of another patient with the same '
+     'stage and nearly the same Km F and age (right two columns). For each, the scanned eye and its fellow eye; rows '
+     'are the four maps, on one colour scale per row. Outlined sectors are where the model looks (top 3 per map and '
+     'side, over all eyes). Compare the outlined regions across columns: the not-referred pair shows the symmetric '
+     'bow-tie of regular astigmatism in both eyes, while the referred patient\'s fellow eye shows the asymmetric, '
+     'decentred elevation and steepening the model keys on. One example illustrates; the statistics are in §15–§20.'),
+    ('map_features_schematic',
+     'How the 96 map features of one eye are measured, drawn on the cohort\'s mean maps. a: each map is cut into 16 '
+     'sectors (4 rings of 1 mm × 4 quadrants) and the mean of each sector is one feature. b: the location and value '
+     'of the map\'s extreme point, and the inferior − superior and nasal − temporal difference on the 2–4 mm ring. '
+     'c: how much thicker the cornea is 1, 2 and 3 mm away from its thinnest point. d: how irregular the central 3 mm '
+     'is (standard deviation). The same is done for all four maps, for both eyes.'),
     ('reading_map',
      'The 10 most-used corneal sectors over all four maps, numbered by rank (1 = most used). Colour = mean |SHAP| '
-     'summed over own eye, fellow eye and own − fellow. ' + ORIENT + ' The list gives, for each sector: the map, ring '
-     'and quadrant; which side carries most of it (own, fellow or own − fellow); and the direction (higher or lower → '
+     'summed over scanned eye, fellow eye and scanned − fellow. ' + ORIENT + ' The list gives, for each sector: the map, ring '
+     'and quadrant; which side carries most of it (scanned, fellow or scanned − fellow); and the direction (higher or lower → '
      'referral, with ρ). ρ near ±1 means a consistent direction; ρ near 0 means non-monotone.'),
     ('r_gallery',
      'The 12 corneal map measurements with the highest mean |SHAP|, one panel each, in rank order. x = the measured '
@@ -130,7 +151,7 @@ NOTES = [
 
 def note(stem):
     """The 'how to read it' text for a figure name, or None."""
-    stem = stem.removesuffix('_allscans')
+    stem = stem.removesuffix('_withH').removesuffix('_allscans')
     return next((t for k, t in NOTES if stem.startswith(k)), None)
 
 

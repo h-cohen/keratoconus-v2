@@ -1,0 +1,4 @@
+model,"AUC, first visit [95% CI]","AUC, all scans [95% CI]","per-repeat AUC, all scans (mean ± SD)"
+Both eyes: numeric + map features (final),0.786 [0.741–0.830],0.763 [0.709–0.813],0.757 ± 0.013
+Final + fellow-eye treatment history,0.808 [0.764–0.849],0.808 [0.760–0.852],0.801 ± 0.008
+Age only,0.680 [0.621–0.734],0.661 [0.598–0.723],

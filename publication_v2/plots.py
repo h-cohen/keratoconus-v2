@@ -31,8 +31,22 @@ def auc_ci(y, p, g):
     return roc_auc_score(y, p), lo, hi
 
 
+def boot_se(y, p, g, n=1000, seed=0):
+    """Patient-cluster bootstrap standard error of the AUC (resamples missing a class are skipped)."""
+    rng = np.random.default_rng(seed)
+    pids = np.unique(g)
+    rows = {u: np.flatnonzero(g == u) for u in pids}
+    out = []
+    for _ in range(n):
+        i = np.concatenate([rows[u] for u in rng.choice(pids, len(pids))])
+        if 0 < y[i].sum() < len(i):
+            out.append(roc_auc_score(y[i], p[i]))
+    return float(np.std(out, ddof=1)) if len(out) > 20 else np.nan
+
+
 def stage_auc(y, scores, stage, groups, min_class=10):
-    """AUC per stage and method; `small` = fewer than min_class positives or negatives (no CI reported)."""
+    """AUC per stage and method. lo/hi: 95% CI (only with >= min_class referred and not referred; `small` otherwise);
+    se: bootstrap standard error, reported for every stage that has at least 2 referred and 2 not-referred eyes."""
     rows = []
     for name, p in scores.items():
         for k in (1, 2, 3, 4):
@@ -40,13 +54,14 @@ def stage_auc(y, scores, stage, groups, min_class=10):
             pos, n = int(y[m].sum()), int(m.sum())
             small = pos < min_class or n - pos < min_class
             a = auc_ci(y[m], p[m], groups[m]) if n else (np.nan,) * 3
+            se = boot_se(y[m], p[m], groups[m]) if pos >= 2 and n - pos >= 2 else np.nan
             rows.append(dict(method=name, stage=k, n=n, pos=pos, auc=a[0], lo=np.nan if small else a[1],
-                             hi=np.nan if small else a[2], small=small))
+                             hi=np.nan if small else a[2], se=se, small=small))
     return pd.DataFrame(rows)
 
 
-METHOD_COL = {'Age only': S.C['age'], 'Single-eye numerics (L1)': S.C['L1'], 'Both eyes, numerics (L2)': S.C['L2'],
-              'Final, noH': S.C['noH'], 'Final, H': S.C['H']}
+METHOD_COL = {S.LAB['age']: S.C['age'], S.LAB['L2b']: S.C['L2b'], S.LAB['L2']: S.C['L2'], S.LAB['noH']: S.C['noH'],
+              S.LAB['H']: S.C['H'], S.LAB['L1']: S.C['L1']}
 
 
 def framed(ax, grid='both'):
@@ -71,8 +86,14 @@ def fig_stage_auc(df, staging, name=None, suptitle=None):
     """One panel per method; bars = first-visit AUC per stage, CI whiskers, AUC printed above; hatched = too few eyes
     for a CI (< 10 referred or < 10 not referred)."""
     methods = [m for m in METHOD_COL if m in set(df.method)] + [m for m in df.method.unique() if m not in METHOD_COL]
-    fig, axes = plt.subplots(2, 2, figsize=(S.W2, 5.0), sharey=True)
+    if len(methods) > 2:
+        fig, axes = plt.subplots(2, 2, figsize=(S.W2, 5.0), sharey=True)
+    else:
+        fig, axes = plt.subplots(1, len(methods), figsize=(S.W2 * (0.5 if len(methods) == 1 else 1), 2.6),
+                                 sharey=True, squeeze=False)
     axes = axes.ravel()
+    for ax in axes[len(methods):]:
+        ax.axis('off')
     for ax, m, letter in zip(axes, methods, 'abcd'):
         S.panel_letter(ax, letter, x=-0.12, y=1.03)
         d = df[df.method == m].set_index('stage')
@@ -91,10 +112,9 @@ def fig_stage_auc(df, staging, name=None, suptitle=None):
                    hatch='////' if r.small else None, lw=0.7, zorder=2)
             if r.small:
                 ax.bar(k, r.auc, width=0.62, color='none', edgecolor=cols[k - 1], hatch='////', lw=0, zorder=2)
-            else:
-                ax.errorbar(k, r.auc, yerr=[[r.auc - r.lo], [r.hi - r.auc]], fmt='none', ecolor='#333333', lw=0.7,
-                            capsize=2.2, zorder=3)
-            top = r.auc if r.small else r.hi
+            if np.isfinite(r.se):
+                ax.errorbar(k, r.auc, yerr=r.se, fmt='none', ecolor='#333333', lw=0.7, capsize=2.2, zorder=3)
+            top = min(r.auc + (r.se if np.isfinite(r.se) else 0), 1.0)
             ax.text(k, top + 0.018, f'AUC = {r.auc:.2f}', ha='center', va='bottom', fontsize=6.3, fontweight='bold',
                     color=S.C['ink'])
         word = 'Group' if staging == 'age_group' else 'Stage'
@@ -103,18 +123,62 @@ def fig_stage_auc(df, staging, name=None, suptitle=None):
         ax.set(ylim=(0, 1.1), xlim=(0.4, 4.6))
         ax.set_yticks(np.arange(0, 1.01, 0.2))
         ax.set_title(m, loc='center', color=base, fontsize=8)
-    for ax in axes[::2]:
-        ax.set_ylabel('ROC-AUC, first visit (95% CI)')
-    for ax in axes:
+    for ax in (axes[::2] if len(methods) > 2 else axes[:1]):
+        ax.set_ylabel('ROC-AUC, first visit (± 1 SE)')
+    for ax in axes[:len(methods)]:
         ax.text(1.008, 0.5, 'Random', ha='left', va='center', fontsize=5.6, color='#8A8A8A',
                 transform=ax.get_yaxis_transform(), clip_on=False)
     fig.text(0.5, -0.015, f'{STAGE_TITLE[staging]}  ·  under each bar: range, '
              f'{"group" if staging == "age_group" else "stage"}, referred / eyes  ·  '
-             'hatched: < 10 referred or < 10 not referred, no CI', ha='center', fontsize=6.2, color=S.C['mute'])
+             'whisker: ± 1 patient-bootstrap SE  ·  hatched: < 10 referred or < 10 not referred (interpret with caution)',
+             ha='center', fontsize=6.2, color=S.C['mute'])
     if suptitle:
         fig.suptitle(suptitle, x=0.01, ha='left', fontsize=8.5, fontweight='bold', color=S.C['ink'])
     fig.tight_layout(w_pad=1.5, h_pad=1.8)
     return S.save(fig, name or f'stage_auc_{staging}')
+
+
+STAGE_PLAIN = {'A': 'By front keratometry stage (Km F)', 'B': 'By back-surface curvature stage (Rm B)',
+               'age_group': 'By age group'}
+
+
+def fig_stage_auc_final(dfs, name='stage_auc_final'):
+    """Final model only: AUC per stage with ± 1 bootstrap SE, one panel per staging. dfs: {staging: stage_auc df}."""
+    fig, axes = plt.subplots(1, len(dfs), figsize=(S.W2, 2.55), sharey=True, squeeze=False)
+    col = S.C['noH']
+    cols = shades(col)
+    for ax, (staging, df), letter in zip(axes[0], dfs.items(), 'abc'):
+        d = df.set_index('stage')
+        framed(ax, 'y')
+        ax.axhline(0.5, color='#9A9A9A', lw=0.8, ls=(0, (1, 2)), zorder=1)
+        for k in (1, 2, 3, 4):
+            r = d.loc[k]
+            if np.isnan(r.auc):
+                ax.text(k, 0.03, 'n/a\n(no referred\neyes)' if r.pos == 0 else 'n/a', ha='center', va='bottom',
+                        fontsize=5.6, color=S.C['mute'])
+                continue
+            ax.bar(k, r.auc, width=0.62, color='white' if r.small else cols[k - 1], edgecolor='#333333',
+                   hatch='////' if r.small else None, lw=0.7, zorder=2)
+            if r.small:
+                ax.bar(k, r.auc, width=0.62, color='none', edgecolor=cols[k - 1], hatch='////', lw=0, zorder=2)
+            if np.isfinite(r.se):
+                ax.errorbar(k, r.auc, yerr=r.se, fmt='none', ecolor='#333333', lw=0.8, capsize=2.4, zorder=3)
+            ax.text(k, min(r.auc + (r.se if np.isfinite(r.se) else 0), 1.0) + 0.02, f'{r.auc:.2f}', ha='center',
+                    va='bottom', fontsize=6.5, fontweight='bold')
+        word = 'Group' if staging == 'age_group' else 'Stage'
+        ax.set_xticks([1, 2, 3, 4], [f'{word} {k}\n{STAGE_LAB[staging][k]}\n{int(d.loc[k].pos)}/{int(d.loc[k].n)}'
+                                     for k in (1, 2, 3, 4)], fontsize=6.2)
+        ax.set(ylim=(0, 1.1), xlim=(0.4, 4.6))
+        ax.set_yticks(np.arange(0, 1.01, 0.2))
+        ax.set_title(STAGE_PLAIN[staging] + (' (D)' if staging == 'A' else ' (mm)' if staging == 'B' else ' (years)'),
+                     loc='center', fontsize=7.6)
+        S.panel_letter(ax, letter, x=-0.14, y=1.03)
+    axes[0][0].set_ylabel('ROC-AUC, final model (± 1 SE)')
+    fig.text(0.5, -0.03, f'{S.W["scope"].capitalize()}; under each bar: stage, range, referred / eyes. Whisker: ± 1 '
+             'patient-bootstrap SE. Hatched: < 10 referred or < 10 not referred (few eyes, interpret with caution).',
+             ha='center', fontsize=6.1, color=S.C['mute'])
+    fig.tight_layout(w_pad=1.5)
+    return S.save(fig, name)
 
 
 FPR = np.linspace(0, 1, 201)
@@ -214,9 +278,10 @@ import explain as E  # noqa: E402
 from common import DATA, RES  # noqa: E402
 from staging import stage_A, stage_B  # noqa: E402
 
-FAMILY_LABEL = {'own_num': 'Own numerics', 'fel_num': 'Fellow numerics', 'asym_num': 'Own − fellow numerics',
-                'R_own': 'Own maps (R)', 'R_fel': 'Fellow maps (R)', 'R_asym': 'Own − fellow maps (R)',
-                'age': 'Age', 'flags': 'Map availability', 'H': 'Fellow treatment history'}
+FAMILY_LABEL = {'own_num': 'Scanned eye, numeric', 'fel_num': 'Fellow eye, numeric',
+                'asym_num': 'Scanned − fellow, numeric', 'R_own': 'Scanned eye, map features',
+                'R_fel': 'Fellow eye, map features', 'R_asym': 'Scanned − fellow, map features',
+                'age': 'Age', 'flags': 'Map availability', 'H': 'Fellow-eye treatment history'}
 SRC_ORDER = ['own_num', 'own_maps', 'fellow_num', 'fellow_maps', 'age', 'flags', 'H']
 
 
@@ -273,11 +338,13 @@ def fig_sources(shs, info):
             (axes[1], E.family, list(FAMILY_LABEL), FAMILY_LABEL, 'b', 'Encoded feature family')):
         imp = {a: group_importance(sh, fv, key) for a, sh in shs.items()}
         order = [k for k in order if any(k in v for v in imp.values())]
-        order = sorted(order, key=lambda k: imp['noH'].get(k, imp['H'].get(k, 0)))
+        arms = list(shs)
+        order = sorted(order, key=lambda k: imp[arms[0]].get(k, imp[arms[-1]].get(k, 0)))
         yy = np.arange(len(order))
-        for i, (a, off) in enumerate((('noH', 0.19), ('H', -0.19))):
+        offs = {1: (0,), 2: (0.19, -0.19)}[len(arms)]
+        for a, off in zip(arms, offs):
             v = [imp[a].get(k, np.nan) for k in order]
-            ax.barh(yy + off, v, height=0.36, color=S.C[a], label=f'{a}', zorder=2)
+            ax.barh(yy + off, v, height=0.36 if len(arms) == 2 else 0.6, color=S.C[a], label=S.SHORT[a], zorder=2)
             for k, x in zip(order, v):
                 rows.append(dict(view=title, group=lab[k], arm=a, mean_abs_shap=x))
         ax.set_yticks(yy, [lab[k] for k in order])
@@ -286,7 +353,8 @@ def fig_sources(shs, info):
         ax.set_title(title)
         ax.tick_params(axis='y', length=0)
         S.panel_letter(ax, letter, x=-0.5 if letter == 'a' else -0.45)
-    axes[0].legend(loc='lower right', handlelength=1, title='Arm', title_fontsize=6.5)
+    if len(shs) > 1:
+        axes[0].legend(loc='lower right', handlelength=1)
     fig.tight_layout(w_pad=3)
     pd.DataFrame(rows).to_csv(S.tab('shap_sources.csv'), index=False)
     return S.save(fig, 'shap_sources')
@@ -333,7 +401,7 @@ def fig_beeswarm(sh, info, arm, top=20):
     ax.tick_params(axis='y', length=0, pad=16)
     ax.set_ylim(-0.7, len(idx) - 0.3)
     ax.set_xlabel('SHAP value (member-standardised)  ←  lower referral score   ·   higher referral score  →')
-    ax.set_title(f'Top {top} features, {arm} arm, {S.W["scope"]} ({int(fv.sum())} {S.W["n"]})')
+    ax.set_title(f'Top {top} features, {S.SHORT[arm].lower()}, {S.W["scope"]} ({int(fv.sum())} {S.W["n"]})')
     sm = plt.cm.ScalarMappable(cmap=cm, norm=Normalize(0, 1))
     cb = fig.colorbar(sm, ax=ax, fraction=0.025, pad=0.01, ticks=[0, 1])
     cb.ax.set_yticklabels(['low', 'high'])
@@ -376,7 +444,7 @@ def fig_dependence(sh, info, arm, top=4):
     return S.save(fig, f'shap_dependence_{arm}')
 
 
-SIDES = (('own', 'Own eye'), ('fel', 'Fellow eye'), ('asym', 'Own − fellow'))
+SIDES = (('own', 'Scanned eye'), ('fel', 'Fellow eye'), ('asym', 'Scanned − fellow'))
 MAP_ORDER = (('T', 'Thickness'), ('K', 'Front curvature'), ('EF', 'Front elevation'), ('EB', 'Back elevation'))
 
 
@@ -511,7 +579,7 @@ def fig_mean_maps(info, tab, maps=('T', 'EB'), name='cornea_mean_maps'):
             cb.outline.set_visible(False)
         axes[i, 0].text(-5.2, 0, dict(MAP_ORDER)[mp] + (' (µm)' if mp != 'K' else ' (D)'), rotation=90, ha='center',
                         va='center', fontsize=7.5, fontweight='bold')
-    fig.text(0.5, 0.0, f'{S.W["unit"].capitalize()}, central 8 mm, +x nasal; group means, smoothed (Gaussian, 0.1 mm); outlined: top 3 own-eye sectors by mean |SHAP| (noH).',
+    fig.text(0.5, 0.0, f'{S.W["unit"].capitalize()}, central 8 mm, +x nasal; group means, smoothed (Gaussian, 0.1 mm); outlined: top 3 scanned-eye sectors by mean |SHAP| (final model).',
              ha='center', fontsize=6, color=S.C['mute'])
     fig.tight_layout()
     return S.save(fig, name)
@@ -520,7 +588,9 @@ def fig_mean_maps(info, tab, maps=('T', 'EB'), name='cornea_mean_maps'):
 def fig_stage_shap(shs, info, staging):
     """E5: share of each information source in total |grouped SHAP| per stage (first visit), noH and H."""
     st = info[staging]
-    fig, axes = plt.subplots(1, 2, figsize=(S.W2, 2.4), sharey=True)
+    fig, axes = plt.subplots(1, len(shs), figsize=(S.W2 * (0.62 if len(shs) == 1 else 1), 2.4), sharey=True,
+                             squeeze=False)
+    axes = axes[0]
     rows = []
     for ax, (a, sh), letter in zip(axes, shs.items(), 'ab'):
         srcs = [s for s in SRC_ORDER if any(E.source(c) == s for c in sh['cols'])]
@@ -548,8 +618,9 @@ def fig_stage_shap(shs, info, staging):
         ax.tick_params(length=0)
         for sp in ax.spines.values():
             sp.set_visible(False)
-        ax.set_title(f'{a} arm', color=S.C[a])
-        S.panel_letter(ax, letter, x=-0.55 if letter == 'a' else -0.08)
+        ax.set_title(S.SHORT[a], color=S.C[a])
+        if len(shs) > 1:
+            S.panel_letter(ax, letter, x=-0.55 if letter == 'a' else -0.08)
     fig.text(0.5, -0.06, f'{STAGE_TITLE[staging]}; cell = share of total |grouped SHAP| ({S.W["scope"]}); '
              f'— = fewer than 10 {S.W["n"]}', ha='center', fontsize=6.3, color=S.C['mute'])
     fig.tight_layout(w_pad=1)
@@ -600,7 +671,7 @@ def fig_robustness(sh, info, arm, top=20):
     ax.grid(axis='x', zorder=0)
     ax.tick_params(axis='y', length=0)
     S.panel_letter(ax, 'b', x=-0.6)
-    fig.suptitle(f'{arm} arm', x=0.01, ha='left', fontsize=8.5, fontweight='bold', color=S.C[arm])
+    fig.suptitle(S.SHORT[arm], x=0.01, ha='left', fontsize=8.5, fontweight='bold', color=S.C[arm])
     fig.tight_layout(w_pad=2)
     pd.DataFrame(rows[::-1]).to_csv(S.tab(f'robustness_{arm}.csv'), index=False)
     return S.save(fig, f'robustness_{arm}')
@@ -609,36 +680,39 @@ def fig_robustness(sh, info, arm, top=20):
 # ---------------------------------------------------------------- S1 matched pairs (statistics only)
 def pairs(sh, info, arm='noH'):
     """Matched pairs on first-visit eyes with both maps (explain.match_pairs). Returns (pairs on the sub-frame,
-    sub -> cohort row index, final noH OOF, L1 OOF)."""
+    sub -> cohort row index, final OOF, comparator OOF = one eye: numeric + map features)."""
     j = [sh['cols'].index('has_fellow_image'), sh['cols'].index('own_image')]
     both = (np.nan_to_num(sh['raw'][:, j]) > 0).all(1)
     sub = np.flatnonzero(info['first'] & both & np.isfinite(info['A']))
     df = pd.DataFrame(dict(pid=info['pid'][sub], y=info['y'][sub], km=info['km'][sub], age=info['age'][sub],
                            stage=info['A'][sub]))
     pr = E.match_pairs(df)
-    l1 = np.load(RES / 'oof' / f'E31_ladder_L1_{arm}.npy').mean(0)
-    return pr, sub, sh['oof'], l1
+    one = np.load(RES / 'oof' / f'E31_ladder_L2b_{arm}.npy').mean(0)
+    return pr, sub, sh['oof'], one
 
 
 def pair_table(shs, info):
-    """S1 statistics for both arms (same matched pairs; each arm's final vs its own L1 rung)."""
+    """S1 statistics per arm (same matched pairs; final vs the one-eye model with numeric + map features)."""
     rows = []
-    for arm in ('noH', 'H'):
+    for arm in shs:
         pr, sub, s_fin, s_l1 = pairs(shs[arm], info, arm)
         st = E.pair_stats(pr.assign(pos_idx=sub[pr.pos_idx], neg_idx=sub[pr.neg_idx]), s_fin, s_l1)
-        rows.append({'arm': arm, 'matched pairs': st['n_pairs'], 'ordered correctly, single-eye L1': f'{st["frac_L1"]:.1%}',
+        rows.append({'model': S.SHORT[arm], 'matched pairs': st['n_pairs'],
+                     'ordered correctly, one eye (numeric + map features)': f'{st["frac_L1"]:.1%}',
                      'ordered correctly, final': f'{st["frac_final"]:.1%}', 'only final correct': st['final_only'],
-                     'only L1 correct': st['L1_only'], 'sign test p (two-sided)': f'{st["p_sign"]:.2g}'})
+                     'only one-eye model correct': st['L1_only'], 'sign test P (two-sided)': f'{st["p_sign"]:.2g}'})
     t = pd.DataFrame(rows)
     t.to_csv(S.tab('pairs_stats.csv'), index=False)
     return t
 
 
 def fig_pairs(shs, info):
-    """S1: per matched pair, score gap (referred minus not referred) under the single-eye L1 model (x) and the final
-    model (y). Upper half = final orders the pair correctly; right half = L1 does."""
-    fig, axes = plt.subplots(1, 2, figsize=(S.W2, 3.3), sharex=True, sharey=True)
-    for ax, arm, letter in zip(axes, ('noH', 'H'), 'ab'):
+    """S1: per matched pair, score gap (referred minus not referred) under the one-eye model (numeric + map features,
+    x) and the final model (y). Upper half = final orders the pair correctly; right half = the one-eye model does."""
+    fig, axes = plt.subplots(1, len(shs), figsize=(S.W2 * (0.55 if len(shs) == 1 else 1), 3.3), sharex=True,
+                             sharey=True, squeeze=False)
+    axes = axes[0]
+    for ax, arm, letter in zip(axes, shs, 'ab'):
         pr, sub, s_fin, s_l1 = pairs(shs[arm], info, arm)
         p, q = sub[pr.pos_idx.values], sub[pr.neg_idx.values]
         gx, gy = s_l1[p] - s_l1[q], s_fin[p] - s_fin[q]
@@ -653,13 +727,15 @@ def fig_pairs(shs, info):
                    label=f'final wrong ({(~good).sum()})')
         n_fo, n_lo = int(((gy > 0) & (gx <= 0)).sum()), int(((gy <= 0) & (gx > 0)).sum())
         ax.text(-0.95, 0.93, f'only final correct: {n_fo}', fontsize=6.3, color=S.C[arm], fontweight='bold', va='top')
-        ax.text(0.95, -0.93, f'only L1 correct: {n_lo}', fontsize=6.3, color=S.C['mute'], ha='right', va='bottom')
-        ax.set(xlim=(-1, 1), ylim=(-1, 1), aspect='equal', xlabel='Score gap, single-eye numerics (L1)')
+        ax.text(0.95, -0.93, f'only one-eye model correct: {n_lo}', fontsize=6.3, color=S.C['mute'], ha='right',
+                va='bottom')
+        ax.set(xlim=(-1, 1), ylim=(-1, 1), aspect='equal', xlabel='Score gap, one eye: numeric + map features')
         if letter == 'a':
             ax.set_ylabel('Score gap, final model')
-        ax.set_title(f'{arm} arm', loc='center', color=S.C[arm])
+        ax.set_title(S.SHORT[arm], loc='center', color=S.C[arm])
         ax.legend(loc='lower left', fontsize=5.8, handletextpad=0.3)
-        S.panel_letter(ax, letter, x=-0.16, y=1.02)
+        if len(shs) > 1:
+            S.panel_letter(ax, letter, x=-0.16, y=1.02)
     fig.text(0.5, -0.02, f'{len(pr)} pairs: each referred first-visit eye with the nearest not-referred eye (same stage A, '
              'Km F and age, other patient). Gap = referred − not-referred score; > 0 = pair ordered correctly.',
              ha='center', fontsize=6, color=S.C['mute'])
@@ -668,20 +744,21 @@ def fig_pairs(shs, info):
 
 
 # ---------------------------------------------------------------- E1 ladder
-RUNG_LABEL = {'L1': 'Own eye numerics (L1)', 'L2b': 'L1 + own-eye maps (L2b)', 'L2': 'L1 + fellow eye (L2 = block N)',
-              'final': 'L2 + all maps (final)'}
+RUNG_LABEL = {'L2b': S.LAB['L2b'], 'L2': S.LAB['L2'], 'final': S.LAB['final']}
+STEP_LABEL = {'L2b→final': 'adding the fellow eye', 'L2→final': 'adding map features'}
 
 
 def fig_ladder(lad, dl, age_auc):
-    """E1: first-visit AUC [95% CI] per rung, noH and H tracks; paired deltas annotated; age only as a reference line.
-    lad: arm, rung, auc, lo, hi.  dl: arm, step ('L1→L2' ...), d, lo, hi."""
+    """E1: first-visit AUC [95% CI] per model (one eye numeric + map features; both eyes numeric; final), per arm in
+    `lad`; paired deltas annotated; age only as a reference line. lad: arm, rung, auc, lo, hi. dl: arm, step, d, lo, hi."""
     rungs = [r for r in RUNG_LABEL if r in set(lad.rung)]
     fig, ax = plt.subplots(figsize=(S.W2, 2.9))
     framed(ax, 'x')
     ax.axvline(age_auc, color=S.C['age'], lw=0.9, ls=(0, (1, 2)))
     ax.text(age_auc, 1.01, f'age only {age_auc:.3f}', color=S.C['age'], fontsize=6, va='bottom', ha='center',
             transform=ax.get_xaxis_transform())
-    for arm, off in (('noH', -0.13), ('H', 0.13)):
+    arms = list(dict.fromkeys(lad.arm))
+    for arm, off in zip(arms, (-0.13, 0.13) if len(arms) == 2 else (0,)):
         d = lad[lad.arm == arm].set_index('rung')
         for yi, r in enumerate(rungs):
             if r not in d.index:
@@ -689,17 +766,83 @@ def fig_ladder(lad, dl, age_auc):
             q = d.loc[r]
             ax.plot([q.lo, q.hi], [yi + off] * 2, color=S.C[arm], lw=1.6, solid_capstyle='round', zorder=3)
             ax.plot(q.auc, yi + off, 'o', ms=5.5, mfc=S.C[arm], mec='white', mew=0.8, zorder=4,
-                    label=arm if yi == 0 else None)
+                    label=S.SHORT[arm] if yi == 0 else None)
             ax.text(q.hi + 0.004, yi + off, f'{q.auc:.3f}', va='center', fontsize=6, color=S.C[arm])
     ax.set_yticks(range(len(rungs)), [RUNG_LABEL[r] for r in rungs])
     ax.invert_yaxis()
     ax.set_xlabel('First-visit AUC (95% patient-cluster bootstrap CI)')
-    ax.legend(loc='upper right', title='Arm', title_fontsize=6.5)
-    txt = '\n'.join(f'{a}  {s}: Δ {x.d:+.3f} [{x.lo:+.3f}, {x.hi:+.3f}]'
-                    for a in ('noH', 'H') for s, x in dl[dl.arm == a].set_index('step').iterrows())
-    ax.text(1.02, 0.5, 'Paired Δ AUC, first visit\n' + txt, transform=ax.transAxes, fontsize=5.8, va='center',
-            family='monospace', color=S.C['ink'])
+    if len(arms) > 1:
+        ax.legend(loc='upper right')
+    txt = '\n'.join((f'{S.SHORT[a]}, ' if len(arms) > 1 else '') + f'{STEP_LABEL.get(s, s)}:\n'
+                    f'  Δ {x.d:+.3f} [{x.lo:+.3f}, {x.hi:+.3f}]'
+                    for a in arms for s, x in dl[dl.arm == a].set_index('step').iterrows())
+    ax.text(1.02, 0.5, 'Paired Δ AUC, first visit\n' + txt, transform=ax.transAxes, fontsize=6, va='center',
+            color=S.C['ink'])
     fig.tight_layout()
     lad.to_csv(S.tab('ladder.csv'), index=False)
     dl.to_csv(S.tab('ladder_deltas.csv'), index=False)
     return S.save(fig, 'ladder')
+
+
+# ---------------------------------------------------------------- map features: how they are computed
+def fig_r_schematic(info):
+    """How the 96 map features of one eye are computed, drawn on the cohort mean maps of first-visit eyes (no
+    individual eye): (a) 16 ring x quadrant sectors; (b) extremum and the 2-4 mm annulus halves (inferior - superior,
+    nasal - temporal); (c) thickness rise on rings 1, 2, 3 mm around the thinnest point; (d) spread within 3 mm."""
+    mm = mean_maps(info)
+    n1, n0 = mm['referred'][1], mm['not referred'][1]
+    avg = (mm['referred'][0] * n1 + mm['not referred'][0] * n0) / (n1 + n0)
+    R = radiomics.R
+    fig, axes = plt.subplots(1, 4, figsize=(S.W2, 2.55))
+
+    def show(ax, j, mp, title, letter):
+        a = np.where(R <= 4, avg[j], np.nan)
+        lo, hi = np.nanpercentile(a, [2, 98])
+        if mp in ('EF', 'EB'):
+            lo, hi = -max(abs(lo), abs(hi)), max(abs(lo), abs(hi))
+        ax.imshow(a, cmap=S.MAP_CMAP[mp], vmin=lo, vmax=hi, extent=MAP_EXTENT, origin='upper', alpha=0.55)
+        ax.set(xlim=(-4.6, 4.6), ylim=(-4.6, 4.6), aspect='equal')
+        ax.axis('off')
+        ax.set_title(title, loc='center', fontsize=7)
+        S.panel_letter(ax, letter, x=-0.02, y=1.0)
+        return a
+    ax = axes[0]
+    show(ax, 2, 'EF', 'Sector means\n4 rings × 4 quadrants × 4 maps', 'a')
+    for r0 in range(4):
+        for q, (t0, t1) in QUAD_DEG.items():
+            ax.add_patch(Wedge((0, 0), r0 + 1, t0, t1, width=1, fc='none', ec=S.C['ink'], lw=0.6))
+    for t, (x, y) in {'S': (0, 4.35), 'I': (0, -4.35), 'N': (4.4, 0), 'T': (-4.4, 0)}.items():
+        ax.text(x, y, t, ha='center', va='center', fontsize=6.5, fontweight='bold')
+    for r in (1, 2, 3, 4):
+        ax.text(r - 0.5, -0.25, f'{r}', fontsize=5, ha='center', va='top', color=S.C['ink'])
+    ax = axes[1]
+    a = show(ax, 2, 'EF', 'Extremum, asymmetry\n(2–4 mm annulus)', 'b')
+    for q, col in (('S', S.C['noH']), ('I', S.C['H'])):
+        t0, t1 = QUAD_DEG[q]
+        ax.add_patch(Wedge((0, 0), 4, t0, t1, width=2, fc=col, alpha=0.28, ec=col, lw=0.8))
+    for q in ('N', 'T'):
+        t0, t1 = QUAD_DEG[q]
+        ax.add_patch(Wedge((0, 0), 4, t0, t1, width=2, fc='none', ec=S.C['ink'], lw=0.8, ls=(0, (2, 1.5))))
+    k = np.nanargmax(a)
+    ax.plot(radiomics.X.flat[k], radiomics.Y.flat[k], marker='*', ms=9, color='black', mec='white', mew=0.6)
+    ax.annotate('max: value, x, y,\ndistance', (radiomics.X.flat[k], radiomics.Y.flat[k]), xytext=(1.0, 3.3),
+                fontsize=5.4, arrowprops=dict(arrowstyle='-', lw=0.5))
+    ax.text(0, -3.0, 'I − S, N − T', ha='center', fontsize=5.8, fontweight='bold')
+    ax = axes[2]
+    a = show(ax, 0, 'T', 'Thickness rise around\nthe thinnest point', 'c')
+    k = np.nanargmin(a)
+    cx, cy = radiomics.X.flat[k], radiomics.Y.flat[k]
+    for r in (1, 2, 3):
+        ax.add_patch(plt.Circle((cx, cy), r, fc='none', ec=S.C['ink'], lw=0.8, ls=(0, (2, 1.5))))
+        ax.text(cx + r * 0.72, cy + r * 0.72, f'{r} mm', fontsize=5.2)
+    ax.plot(cx, cy, marker='o', ms=5, color='black', mec='white')
+    ax.text(cx, cy - 0.5, 'thinnest', fontsize=5.4, ha='center', va='top')
+    ax = axes[3]
+    show(ax, 1, 'K', 'Spread: SD within 3 mm', 'd')
+    ax.add_patch(plt.Circle((0, 0), 3, fc='none', ec=S.C['ink'], lw=0.9))
+    ax.add_patch(plt.Circle((0, 0), 4, fc='none', ec=S.C['mute'], lw=0.5, ls=(0, (1, 2))))
+    fig.text(0.5, 0.0, 'Drawn on the mean maps of first-visit eyes (a, b front elevation; c thickness; d front curvature). '
+             'Nasal right, superior up; left eyes mirrored. Every feature is computed per map and per eye.',
+             ha='center', fontsize=6, color=S.C['mute'])
+    fig.tight_layout(w_pad=0.4)
+    return S.save(fig, 'map_features_schematic')

@@ -12,9 +12,12 @@ Rebuild it with `python -I publication_v2/build_report.py` after every new resul
 
 ## Rules
 
-- **Two arms (user decision 2026-11-12).** noH (single visit) is the primary result. H (adds fellow-eye treatment
-  strictly before the visit) is auxiliary, labelled "visit + fellow-eye treatment history". Every analysis is run and
-  reported for both arms, side by side. H never replaces noH as the headline.
+- **Two arms.** noH (single visit) is the primary result. H (adds fellow-eye treatment strictly before the visit) is
+  auxiliary. Every analysis is still run for both arms, but (user decision 2026-12-06) the main report and every paper
+  figure show noH only; H lives in report Appendix E. H never replaces noH as the headline.
+- **Plain names (user decision 2026-12-06).** No rung codes (L1, L2, L2b) or arm codes in the report or figures; use
+  `style.LAB`: "One eye: numeric + map features", "Both eyes: numeric", "Both eyes: numeric + map features (final)".
+  Map features = block R. The one-eye numeric-only model (L1) is not shown.
 - **Evaluation.** Use `kcref/evaluate.py`: 5-fold StratifiedGroupKFold by patient × 5 repeats (seeds 2026–2030),
   on all 944 scans. Report pooled AUC and first-visit AUC, each with a patient-cluster bootstrap CI. Fit all preprocessing
   and tuning inside the training fold (nested inner CV). The lockbox was dropped by user decision on 2026-11-12;

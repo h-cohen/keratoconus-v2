@@ -2,7 +2,12 @@
 
 Every number is recomputed from the logged artefacts (kcref/results/experiments.csv and kcref/results/oof/*.npy),
 so re-running this script after new work updates the report. Aggregate statistics only: no names, ids, dates of
-birth or original filenames. Writes report.html (self-contained, figures embedded), tables/*.csv, figures/*.png.
+birth or original filenames. Writes report.html (self-contained, figures embedded), tables/*.csv, figures/*.png,
+and the context pack (context_pack.py).
+
+Structure (user decision 2026-12-06): the main report and every figure meant for the paper show the single-visit
+model only (internal name noH). The variant that adds the fellow eye's treatment history (internal name H) has its
+own appendix (E). Models are named in plain words (style.LAB); no rung codes.
 Usage: python -I publication_v2/build_report.py
 """
 import base64
@@ -22,12 +27,16 @@ import diagrams as DG  # noqa: E402
 import age_ops as AO  # noqa: E402
 import atlas as AT  # noqa: E402
 import howto as HT  # noqa: E402
+import cases as CS  # noqa: E402
+import pvalues as PV  # noqa: E402
 from common import DATA, RES  # noqa: E402
 from evaluate import cluster_boot_auc, paired_delta  # noqa: E402
 from radiomics import names as r_names  # noqa: E402
 from staging import stage_A, stage_B  # noqa: E402
 
-ARMS = {'noH': 'noH — single visit (primary)', 'H': 'H — visit + fellow-eye treatment history (auxiliary)'}
+S = PL.S
+LAB, SHORT = S.LAB, S.SHORT
+ARMS = ('noH', 'H')
 FINAL = {a: f'E31_noeng_{a}' for a in ARMS}  # E31 adoption: no derived indices
 MEMBERS = {'xgb': 'XGBoost', 'lgbm_bag': 'LightGBM (5-seed bag)', 'lr_en': 'Elastic-net logistic'}
 
@@ -46,6 +55,11 @@ def ci(y, p, g):
 
 def fmt(a, lo, hi):
     return '—' if np.isnan(a) else f'{a:.3f} [{lo:.3f}–{hi:.3f}]'
+
+
+def fd(d):
+    """Paired delta (d, (lo, hi), p) as text."""
+    return f'{d[0]:+.3f} [{d[1][0]:+.3f}, {d[1][1]:+.3f}]'
 
 
 def age_only(coh):
@@ -70,438 +84,200 @@ def img(path, howto=True):
             + (HT.box(path.stem) if howto else ''))
 
 
-PENDING = '<div class="box warn">Pending: {what}. Rebuild after the run finishes.</div>'
-
-
-def e29_sections(coh, y, g, fv, P, pa):
-    """HTML for the E29 sections (ladder, SHAP, cornea, stage, robustness, pairs); 'pending' until artefacts exist."""
-    out = {}
-    have = {f'{r}_{a}': (RES / 'oof' / f'E31_ladder_{r}_{a}.npy').exists() for r in ('L1', 'L2', 'L2b') for a in ARMS}
-    if all(have.values()):
-        lad, dl = [], []
-        for a in ARMS:
-            o = {r: oof(f'E31_ladder_{r}_{a}') for r in ('L1', 'L2b', 'L2')}
-            o['final'] = P[a]
-            for r, p in o.items():
-                lad.append(dict(arm=a, rung=r, **dict(zip(('auc', 'lo', 'hi'), ci(y[fv], p[fv], g[fv])))))
-            for s0, s1 in (('L1', 'L2'), ('L2', 'final'), ('L1', 'L2b'), ('L2b', 'final')):
-                d = paired_delta(y[fv], o[s1][fv], o[s0][fv], g[fv])
-                dl.append(dict(arm=a, step=f'{s0}→{s1}', d=d[0], lo=d[1][0], hi=d[1][1], p_gt0=d[2]))
-        lad, dl = pd.DataFrame(lad), pd.DataFrame(dl)
-        out['ladder'] = img(PL.fig_ladder(lad, dl, roc_auc_score(y[fv], pa[fv]))) + table(dl.round(3))
-    else:
-        out['ladder'] = PENDING.format(what='ladder runs E31_ladder_{L1,L2,L2b}_{noH,H}')
-    if all((RES / 'shap' / f'{a}_oof.npz').exists() for a in ARMS):
-        info = PL.cohort_info()
-        shs = {a: PL.load_shap(a) for a in ARMS}
-        out['shap'] = (img(PL.fig_sources(shs, info)) + img(PL.fig_beeswarm(shs['noH'], info, 'noH')) +
-                       img(PL.fig_dependence(shs['noH'], info, 'noH')) +
-                       '<details><summary>H arm: top features and dependence</summary>' +
-                       img(PL.fig_beeswarm(shs['H'], info, 'H')) + img(PL.fig_dependence(shs['H'], info, 'H')) +
-                       '</details>')
-        tab = PL.r_table(shs['noH'], info)
-        out['cornea'] = (img(PL.fig_cornea(shs['noH'], info, 'noH')) + img(PL.fig_cornea(shs['noH'], info, 'noH', True))
-                         + img(PL.fig_mean_maps(info, tab)) +
-                         '<details><summary>H arm: corneal importance</summary>' +
-                         img(PL.fig_cornea(shs['H'], info, 'H')) + img(PL.fig_cornea(shs['H'], info, 'H', True)) +
-                         '</details>')
-        out['stage_shap'] = img(PL.fig_stage_shap(shs, info, 'A')) + img(PL.fig_stage_shap(shs, info, 'B'))
-        ab = pd.concat([pd.read_csv(OUT / 'tables' / f'shap_top_{a}.csv').assign(arm=a) for a in ARMS])
-        ab.to_csv(OUT / 'tables' / 'abcd.csv', index=False)
-        out['robust'] = (img(PL.fig_robustness(shs['noH'], info, 'noH')) + img(PL.fig_robustness(shs['H'], info, 'H'))
-                         + table(ab[['arm', 'rank', 'feature', 'abcd', 'source', 'mean_abs_shap']].round(4), 'small'))
-        out['pairs'] = (img(PL.fig_pairs(shs, info)) + table(PL.pair_table(shs, info)) if have['L1_noH'] and have['L1_H'] else
-                        PENDING.format(what='ladder rung L1 (needed for the pair comparison)'))
-    else:
-        for k in ('shap', 'cornea', 'stage_shap', 'robust', 'pairs'):
-            out[k] = PENDING.format(what='OOF SHAP explanation pass (kcref/explain.py shap {noH,H})')
-    return out
-
-
-def atlas_sections():
-    """Appendix C: clinical reading atlas (aggregate figures from atlas.py); individual eyes stay local (cases.py)."""
-    if not all((RES / 'shap' / f'{a}_oof.npz').exists() for a in ARMS):
-        return {'atlas': PENDING.format(what='OOF SHAP explanation pass')}
-    info = PL.cohort_info()
-    shs = {a: PL.load_shap(a) for a in ARMS}
-    figs = {a: dict(read=AT.fig_reading_map(shs[a], info, a), gal=AT.fig_r_gallery(shs[a], info, a),
-                    **{by: AT.fig_atlas(shs[a], info, a, by) for by in ('label', 'stageA', 'stageB', 'age')})
-            for a in ARMS}
-    rm = pd.read_csv(PL.S.tab('reading_map_noH.csv'))
-    rg = pd.read_csv(PL.S.tab('reading_guide_noH.csv'))
-    top3 = '; '.join(f'{r.map.lower()} {r.location} (mostly {r.leading_side}, {r.direction})'
-                     for r in rm.head(3).itertuples())
-    by_map = rm.groupby('map').importance.sum().sort_values(ascending=False)
-    tab_read = rm[['rank', 'map', 'location', 'leading_side', 'direction', 'rho_leading', 'share_own', 'share_fel',
-                   'share_asym']].rename(columns={'share_own': 'share own', 'share_fel': 'share fellow',
-                                                  'share_asym': 'share own − fellow', 'rho_leading': 'ρ'})
-    tab_guide = rg[['rank', 'feature', 'side', 'direction', 'trend_zero_crossing', 'median_referred',
-                    'median_not_referred', 'n_eyes']].rename(columns={
-                        'trend_zero_crossing': 'SHAP trend crosses 0 at', 'median_referred': 'median, referred',
-                        'median_not_referred': 'median, not referred'})
-    det = lambda title, *ps: f'<details><summary>{title}</summary>' + ''.join(img(q) for q in ps) + '</details>'
-    html = f"""<div class="box"><b>How to read this appendix.</b> The figures answer two clinical questions about the final
-model: <i>where on the cornea</i> its decision is made, and <i>which direction</i> of each corneal measurement raises the
-referral score. All figures pool first-visit eyes (no individual eye is shown). Importance = mean |SHAP| of the region,
-summed over the own eye, the fellow eye and the own − fellow difference. Superior is up and nasal is right in every
-dartboard (left eyes mirrored). <b>Short version (noH):</b> look first at {top3}. By map, the ten leading sectors are
-{", ".join(f"{m.lower()} {100 * v / by_map.sum():.0f}%" for m, v in by_map.items())} of their combined importance.</div>
-<h3>C.1 Where to look: the ten leading corneal sectors</h3>
-{img(figs['noH']['read'])}{table(tab_read.round(2), 'small')}{det('H arm: leading sectors', figs['H']['read'])}
-<h3>C.2 The twelve leading corneal measurements, one by one</h3>
-<p>Each panel plots the measurement (x, in the map unit) against its SHAP value (y; above 0 raises the referral score),
-for referred (navy) and not-referred (grey) first-visit eyes. The black line is the rolling median; the dashed line marks
-where it crosses 0, i.e. the value at which this measurement turns from lowering to raising the score. These reading
-points are descriptive: they are learned on this cohort, interact with the other features and are not validated
-clinical thresholds.</p>
-{img(figs['noH']['gal'])}{table(tab_guide.round(3), 'small')}{det('H arm: twelve leading measurements', figs['H']['gal'])}
-<h3>C.3 Does the place to look change with the patient?</h3>
-<p>Colour is each sector's share of its group's total sector importance, so groups whose SHAP magnitudes differ (advanced
-stages carry much more) read on one scale; the group total is printed beside each row.</p>
-<h4>By referral status</h4>{img(figs['noH']['label'])}
-<h4>By stage A (Km F)</h4>{img(figs['noH']['stageA'])}
-<h4>By stage B (Rm B)</h4>{img(figs['noH']['stageB'])}
-<h4>By age group (§21)</h4>{img(figs['noH']['age'])}
-{det('H arm: atlas by referral status, stage A, stage B and age', *(figs['H'][k] for k in ('label', 'stageA', 'stageB', 'age')))}
-<h3>C.4 What referred corneas look like: all four maps</h3>
-<p>Mean map of referred and not-referred first-visit eyes and their difference, with the top 3 own-eye sectors of each map
-outlined.</p>
-{img(PL.fig_mean_maps(info, PL.r_table(shs['noH'], info), maps=('T', 'K', 'EF', 'EB'), name='cornea_mean_maps_all'))}
-<h3>C.5 Individual eyes</h3>
-<p>A gallery of 12 individual eyes (correct referrals, correct non-referrals, false positives and false negatives) with
-their maps, the sectors that moved their score and their per-family contributions is built by <code>cases.py</code> into
-<code>publication_v2/local/report_cases.html</code>. It stays on the local machine (individual maps are not part of the
-repository; user decision 2026-11-13).</p>"""
-    return {'atlas': html}
-
-
-def allscans_sections(coh, y, g, fv, P):
-    """Appendix D: every explanation figure recomputed over all 944 cohort scans (all visits) instead of first-visit
-    eyes, plus AUC by visit scope and a first-visit vs all-scans importance comparison. Same OOF SHAP file."""
-    if not all((RES / 'shap' / f'{a}_oof.npz').exists() for a in ARMS):
-        return {'allscans': PENDING.format(what='OOF SHAP explanation pass')}
-    info = PL.cohort_info()
-    info['age_group'] = AO.age_group(info['age'])
-    shs = {a: PL.load_shap(a) for a in ARMS}
-    ia = PL.all_scans(info)
-    fu = ~fv
-    rows = []
-    for a in ARMS:
-        for lab, m in (('first visit (one per eye)', fv), ('follow-up visits only', fu), ('all scans', np.ones(len(y), bool))):
-            rows.append({'arm': a, 'scans': lab, 'n': int(m.sum()), 'positive': int(y[m].sum()),
-                         'patients': len(set(g[m])), 'AUC [95% CI]': fmt(*ci(y[m], P[a][m], g[m]))})
-    auc = pd.DataFrame(rows)
-    auc.to_csv(OUT / 'tables' / 'auc_by_scope.csv', index=False)
-    cmp_rows, rho = [], {}
-    for a in ARMS:
-        i1, i2 = PL.col_importance(shs[a], fv), PL.col_importance(shs[a], np.ones(len(y), bool))
-        rho[a] = pd.Series(i1).corr(pd.Series(i2), method='spearman')
-        r1, r2 = (-i1).argsort().argsort() + 1, (-i2).argsort().argsort() + 1
-        for j in sorted(set(np.argsort(-i1)[:15]) | set(np.argsort(-i2)[:15]), key=lambda j: r2[j]):
-            cmp_rows.append({'arm': a, 'feature': PL.E.label(shs[a]['cols'][j]), 'rank, all scans': int(r2[j]),
-                             'rank, first visit': int(r1[j]), 'mean |SHAP|, all scans': i2[j],
-                             'mean |SHAP|, first visit': i1[j]})
-    cmp = pd.DataFrame(cmp_rows)
-    cmp.to_csv(OUT / 'tables' / 'shap_scope_compare.csv', index=False)
-    det = lambda title, *ps: f'<details><summary>{title}</summary>' + ''.join(img(q) for q in ps) + '</details>'
-    with PL.S.all_scans():
-        src = img(PL.fig_sources(shs, ia))
-        bee = {a: (PL.fig_beeswarm(shs[a], ia, a), PL.fig_dependence(shs[a], ia, a)) for a in ARMS}
-        cor = {a: (PL.fig_cornea(shs[a], ia, a), PL.fig_cornea(shs[a], ia, a, True)) for a in ARMS}
-        mm = PL.fig_mean_maps(ia, PL.r_table(shs['noH'], ia), maps=('T', 'K', 'EF', 'EB'), name='cornea_mean_maps_all')
-        stg = [PL.fig_stage_shap(shs, ia, k) for k in ('A', 'B', 'age_group')]
-        age = AO.fig_age_shap(shs, ia)
-        atl = {a: dict(read=AT.fig_reading_map(shs[a], ia, a), gal=AT.fig_r_gallery(shs[a], ia, a),
-                       **{by: AT.fig_atlas(shs[a], ia, a, by) for by in ('label', 'stageA', 'stageB', 'age')})
-               for a in ARMS}
-        rm = pd.read_csv(PL.S.tab('reading_map_noH.csv'))
-    html = f"""<div class="box">The main text explains the model on <b>first-visit eyes</b> (one scan per eye, {int(fv.sum())} eyes), the
-pre-declared primary population. This appendix recomputes <b>every explanation figure over all {len(y)} cohort scans</b>
-(all visits; {int(fu.sum())} are follow-up scans of eyes already in the first-visit set). It uses the same out-of-fold SHAP
-values (each scan explained by the fit that did not train on its patient); only the rows averaged change. Eyes with many
-visits weigh more here, and follow-up scans of the same eye are correlated, so CIs on all scans are patient-cluster
-bootstrap. Spearman ρ between the per-column importances of the two scopes: noH {rho['noH']:.3f}, H {rho['H']:.3f}.
-Robustness across fits (§19) and matched pairs (§20) are defined on first-visit eyes only and are not repeated.</div>
-<h3>D.1 AUC by visit scope</h3>{table(auc)}
-<h3>D.2 Feature ranks: all scans vs first visit</h3>
-<p>Union of the top 15 features of each scope, ordered by the all-scans rank.</p>{table(cmp.round(4), 'small')}
-<h3>D.3 Information sources</h3>{img(src)}
-<h3>D.4 Top features and dependence (noH)</h3>{img(bee['noH'][0])}{img(bee['noH'][1])}
-{det('H arm: top features and dependence, all scans', *bee['H'])}
-<h3>D.5 Where on the cornea</h3>{img(cor['noH'][0])}{img(cor['noH'][1])}{img(mm)}
-{det('H arm: corneal importance, all scans', *cor['H'])}
-<h3>D.6 Explanations by stage and age</h3>{''.join(img(q) for q in stg)}{img(age)}
-<h3>D.7 Clinical reading atlas, all scans</h3>
-<p>Short version (noH, all scans): look first at {'; '.join(f'{r.map.lower()} {r.location} (mostly {r.leading_side})' for r in rm.head(3).itertuples())}.</p>
-{img(atl['noH']['read'])}{img(atl['noH']['gal'])}
-{''.join(img(atl['noH'][k]) for k in ('label', 'stageA', 'stageB', 'age'))}
-{det('H arm: reading atlas, all scans', *(atl['H'][k] for k in ('read', 'gal', 'label', 'stageA', 'stageB', 'age')))}"""
-    return {'allscans': html}
-
-
-def exec_summary(coh, y, g, fv, P, head, deltas, key_findings):
-    """Executive summary (opens the report): the best figures and numbers of this build, compact. Every figure and
-    table here is also in the full report; nothing is computed only for the summary except the short texts."""
-    F = lambda n, h=True: img(OUT / 'figures' / f'{n}.png', h)
-    T = lambda n: pd.read_csv(OUT / 'tables' / f'{n}.csv')
-    fin = {a: roc_auc_score(y[fv], P[a][fv]) for a in ARMS}
-    adj = T('age_adjusted').set_index(['arm', 'method'])
-    lt = T('ladder_deltas').set_index(['arm', 'step'])
-    ops = []
-    for n, lab in (('operating_points', f'first visit ({int(fv.sum())} eyes)'), ('operating_points_allscans',
-                                                                              f'all scans ({len(y)}, all visits)')):
-        o = T(n)
-        o['target sensitivity'] = o['target sensitivity'].map('{:.2f}'.format)
-        o = o[o['target sensitivity'] == '0.90'].drop(columns='target sensitivity')
-        ops.append(o.rename(columns=lambda c: 'flagged' if c.endswith(' flagged') else c).assign(scope=lab))
-    ops = pd.concat(ops)[['scope', 'method', 'sensitivity', 'specificity [95% CI]', 'PPV', 'NPV', 'flagged']]
-    scope = T('auc_by_scope')
-    rm = T('reading_map_noH')
-    d = lambda a, st: f"{lt.loc[(a, st)].d:+.3f} [{lt.loc[(a, st)].lo:+.3f}, {lt.loc[(a, st)].hi:+.3f}]"
-    look = ''.join(f'<li><b>{r.map}</b>, {r.location} ({r.leading_side}): {r.direction}</li>' for r in rm.head(5).itertuples())
-    hd = head.drop(columns=['scans', 'positive scans'])
-    return f"""<div class="box"><b>In one paragraph.</b> From a single Pentacam visit (both eyes' numerics and four maps, and age) the
-model predicts whether a keratoconic eye will be referred for corneal cross-linking. In {len(y)} scans of {coh.eid.nunique()} eyes
-({coh.pid.nunique()} patients, {int(y.sum())} referred scans), cross-validated by patient, the final model reaches a first-visit
-ROC-AUC of <b>{fin['noH']:.3f}</b> (single visit, primary) and <b>{fin['H']:.3f}</b> with the fellow eye's treatment history (auxiliary),
-against {roc_auc_score(y[fv], age_only(coh)[fv]):.3f} for age alone. The gain comes from the <b>fellow eye</b>: adding it to a single-eye
-model adds {d('noH', 'L1→L2')} AUC. Within an age group the final model still separates referred eyes (age-adjusted AUC
-{adj.loc[('noH', 'Final')].auc_within:.3f}), where a single-eye model is near chance. SHAP explanations point to elevation maps (front
-elevation nasal in the fellow eye, back elevation in the scanned eye) and to the fellow eye's vertical-asymmetry indices.</div>
-{key_findings}
-<h3>ES.1 Data: from exports to the analysis cohort</h3>
-<p>Every scan passes the same inclusion filters; extra exams (no label at the visit) are used for training only, never scored.</p>
-{F('diagram_filtering')}
-<h3>ES.2 The model</h3>
-<p>Both eyes of one visit → numerics (block N, 171 columns) + 96 map measurements per eye (block R, 288) [+ fellow treatment
-history, H] → three learners (XGBoost, LightGBM bag, elastic-net LR) tuned inside each training fold → equal-weight rank blend.
-Evaluation: 5-fold patient-grouped CV × 5 repeats, patient-cluster bootstrap CIs.</p>
-{F('diagram_dataflow')}
-<h3>ES.3 Final results</h3>
-{table(hd, 'hl')}
-{F('roc_final')}
-<p><b>Paired comparisons</b> (same scans, patient bootstrap). The second row per arm is the simplification that removed 11 derived
-indices for interpretability (pre-declared tolerance 0.010).</p>
-{table(deltas)}
-<p><b>By visit scope.</b> First visit is the primary population; follow-up visits are harder and fewer.</p>
-{table(scope)}
-<h3>ES.4 Where the gain comes from: the fellow eye</h3>
-<p>Same model, nested column sets. Fellow eye (L1 → L2): {d('noH', 'L1→L2')} noH, {d('H', 'L1→L2')} H. Own maps instead
-(L1 → L2b): {d('noH', 'L1→L2b')}. Maps on top of both eyes' numerics (L2 → final): {d('noH', 'L2→final')}.</p>
-{F('ladder')}
-<h3>ES.5 Performance by disease stage and beyond age</h3>
-<div class="grid2">{F('stage_auc_A', False)}{F('stage_auc_B', False)}</div>{HT.box('stage_auc_A')}
-{F('age_adjusted')}
-<h3>ES.6 What the model uses (SHAP)</h3>
-<p>Mean |SHAP| by information source, and the leading features with the direction of their effect (first visit; the same ranking
-holds over all scans, Spearman ρ ≥ 0.99, Appendix D).</p>
-{F('shap_sources')}
-{F('shap_beeswarm_noH')}
-<h3>ES.7 Where on the cornea to look</h3>
-<p>The five leading corneal sectors for the referral decision (noH, first visit):</p><ol>{look}</ol>
-{F('reading_map_noH')}
-{F('cornea_mean_maps_all')}
-{F('r_gallery_noH')}
-<h3>ES.8 Operating point</h3>
-<p>At sensitivity 0.90 (thresholds set on the same out-of-fold scores, so descriptive), for first-visit eyes (one scan
-per eye, the primary population) and for every scan of the cohort (all visits; a threshold set over all scans):</p>
-{table(ops)}
-{F('operating')}
-{F('operating_allscans', False)}
-<div class="box warn"><b>Caveats.</b> One centre, retrospective; the label is the clinic's referral decision, not progression.
-The model was selected and evaluated on cross-validation of the same cohort (no external or held-out set). SHAP describes what the
-model uses, not causes. Full methods, every analysis for both arms and the development record follow below.</div>"""
-
-
-def age_sections(coh, y, g, fv, P, pa):
-    """E30 (PROTOCOL.md 2026-11-15): age groups, age-adjusted AUC, operating characteristics, key findings."""
-    out = {}
-    grp = AO.age_group(coh.age.values)
-    info = PL.cohort_info()
-    info['age_group'] = AO.age_group(info['age'])
-    lad = {(r, a): oof(f'E31_ladder_{r}_{a}') for r in ('L1', 'L2b', 'L2') for a in ARMS}
-    out['age_first'] = f'{roc_auc_score(y[fv], pa[fv]):.3f}'
-    out['age_cohort'] = img(AO.fig_age_cohort(info)) + table(AO.age_cohort_table(info).round(3), 'small')
-    sc = {'Age only': pa[fv], 'Single-eye numerics (L1)': lad[('L1', 'noH')][fv], 'Final, noH': P['noH'][fv],
-          'Final, H': P['H'][fv]}
-    df = PL.stage_auc(y[fv], sc, grp[fv], g[fv])
-    df.to_csv(OUT / 'tables' / 'stage_auc_age_group.csv', index=False)
-    fin = df[df.method.str.startswith('Final')].auc
-    out['age_range'] = f'{fin.min():.2f}–{fin.max():.2f}'
-    det = ''
-    for a in ARMS:
-        da = PL.stage_auc(y[fv], {'Age only': pa[fv], 'Single-eye numerics (L1)': lad[('L1', a)][fv],
-                                  'Both eyes, numerics (L2)': lad[('L2', a)][fv], f'Final, {a}': P[a][fv]},
-                          grp[fv], g[fv])
-        da.to_csv(OUT / 'tables' / f'stage_auc_age_group_ladder_{a}.csv', index=False)
-        det += img(PL.fig_stage_auc(da, 'age_group', f'stage_auc_age_group_ladder_{a}',
-                                    f'{a} arm: ladder rungs by age group'))
-    out['age_auc'] = (img(PL.fig_stage_auc(df, 'age_group')) + img(AO.fig_age_roc(y, g, fv, P, grp)) +
-                      '<details><summary>Per arm: ladder rungs (age, L1, L2, final) by age group</summary>' + det +
-                      '</details>')
-    meth = {'Age only': None, 'Single-eye numerics (L1)': 'L1', 'L1 + own maps (L2b)': 'L2b',
-            'Both eyes, numerics (L2)': 'L2', 'Final': 'final'}
-    scores = {(a, m): (pa if r is None else P[a] if r == 'final' else lad[(r, a)]) for a in ARMS for m, r in meth.items()}
-    adj = AO.age_adjusted_table(y, g, fv, grp, scores)
-    t = adj.assign(**{'crude AUC [95% CI]': [fmt(r.auc, r.lo, r.hi) for r in adj.itertuples()],
-                      'age-adjusted AUC [95% CI]': [fmt(r.auc_within, r.lo_within, r.hi_within) for r in adj.itertuples()]})
-    out['age_adj'] = img(AO.fig_age_adjusted(adj)) + table(t[['arm', 'method', 'crude AUC [95% CI]',
-                                                              'age-adjusted AUC [95% CI]']])
-    shs = {a: PL.load_shap(a) for a in ARMS}
-    out['age_shap'] = img(AO.fig_age_shap(shs, info)) + img(PL.fig_stage_shap(shs, info, 'age_group'))
-    curves = {'Final, noH': (P['noH'], PL.S.C['noH'], '-'), 'Final, H': (P['H'], PL.S.C['H'], '-'),
-              'Single-eye numerics (L1)': (lad[('L1', 'noH')], PL.S.C['L1'], (0, (4, 2))),
-              'Age only': (pa, PL.S.C['age'], (0, (1, 1.5)))}
-    ops = AO.operating_table(y, g, fv, {'Final, noH': P['noH'], 'Final, H': P['H'],
-                                        'Single-eye numerics (L1), noH': lad[('L1', 'noH')], 'Age only': pa})
-    fig = AO.fig_operating(y, g, fv, curves, P)
-    pr = pd.read_csv(OUT / 'tables' / 'precision_recall.csv')
-    pr = pd.DataFrame({'method': pr.method, 'average precision [95% CI]': [fmt(r.ap, r.lo, r.hi) for r in pr.itertuples()],
-                       'prevalence': pr.prevalence.round(3)})
-    allm = np.ones(len(y), bool)
-    with PL.S.all_scans():
-        ops_all = AO.operating_table(y, g, allm, {'Final, noH': P['noH'], 'Final, H': P['H'],
-                                                  'Single-eye numerics (L1), noH': lad[('L1', 'noH')], 'Age only': pa})
-        fig_all = AO.fig_operating(y, g, allm, curves, P)
-    out['operating'] = (img(fig) + table(pr) + table(ops) +
-                        f'<h4>All scans ({len(y)} scans, all visits)</h4><p>The same analysis over every cohort scan; the '
-                        'threshold is set over all scans, and CIs are patient-cluster bootstrap.</p>' +
-                        img(fig_all, False) + table(ops_all))
-    # key findings (numbers from this build)
-    lt = pd.read_csv(OUT / 'tables' / 'ladder_deltas.csv').set_index(['arm', 'step'])
-    ps = pd.read_csv(OUT / 'tables' / 'pairs_stats.csv').set_index('arm')
-    A = adj.set_index(['arm', 'method'])
-    o90 = ops[(ops.method == 'Final, noH') & (ops['target sensitivity'] == '0.90')].iloc[0]
-    o90l = ops[(ops.method == 'Single-eye numerics (L1), noH') & (ops['target sensitivity'] == '0.90')].iloc[0]
-    d = lambda a, s: f"{lt.loc[(a, s)].d:+.3f} [{lt.loc[(a, s)].lo:+.3f}, {lt.loc[(a, s)].hi:+.3f}]"
-    lab = 'Single-eye numerics (L1)'
-    sv = pd.read_csv(OUT / 'tables' / 'shap_sources.csv')
-    sv = sv[(sv.view == 'Information source') & (sv.arm == 'noH')].sort_values('mean_abs_shap', ascending=False)
-    src = [s.lower().replace(',', '') for s in sv.group[:2]]
-    ci_ = pd.read_csv(OUT / 'tables' / 'cornea_importance_noH.csv').sort_values('mean_abs_shap', ascending=False)
-    reg = '; '.join(ci_.label.str.replace(' (µm)', '', regex=False)[:3])
-    out['key_findings'] = f"""<div class="box"><b>Key findings</b> (first visit, noH primary; H in brackets)<ol>
-<li><b>Discrimination.</b> First-visit AUC {roc_auc_score(y[fv], P['noH'][fv]):.3f} ({roc_auc_score(y[fv], P['H'][fv]):.3f}), against {out['age_first']} for age alone and {roc_auc_score(y[fv], lad[('L1', 'noH')][fv]):.3f} for the single-eye numerics of the previous paper (§13, §15).</li>
-<li><b>The fellow eye carries the gain.</b> Adding the fellow eye to the single-eye model: ΔAUC {d('noH', 'L1→L2')} ({d('H', 'L1→L2')}). Adding the own eye's maps instead: {d('noH', 'L1→L2b')}. Maps on top of both eyes' numerics: {d('noH', 'L2→final')}, a small, borderline increment (§15).</li>
-<li><b>More than age.</b> Among eyes of the same age group, the single-eye model is near chance (age-adjusted AUC {A.loc[('noH', lab)].auc_within:.3f}); the final model keeps {A.loc[('noH', 'Final')].auc_within:.3f} ({A.loc[('H', 'Final')].auc_within:.3f}) (§21).</li>
-<li><b>Matched pairs.</b> In {int(ps.loc['noH', 'matched pairs'])} pairs matched on stage, Km F and age, the final model orders {ps.loc['noH', 'ordered correctly, final']} correctly against {ps.loc['noH', 'ordered correctly, single-eye L1']} for the single-eye model (sign test p = {ps.loc['noH', 'sign test p (two-sided)']}) (§20).</li>
-<li><b>What it uses.</b> By information source, {src[0]} and {src[1]} carry the most SHAP. Among map measurements, elevation dominates: the top regions are {reg} (§16–§17).</li>
-<li><b>Operating point.</b> At sensitivity 0.90 the final noH model has specificity {o90['specificity [95% CI]']} and flags {o90['eyes flagged']} eyes; the single-eye model flags {o90l['eyes flagged']} (§13.4).</li>
-</ol></div>"""
-    devrec = OUT / 'dev_record.html'
-    out['devrec'] = devrec.read_text(encoding='utf-8') if devrec.exists() else PENDING.format(what='development record')
-    return out
-
-
 def table(df, cls=''):
     return df.to_html(index=False, escape=True, border=0, classes=cls, na_rep='—')
 
 
-def main():
-    coh = pd.read_parquet(DATA / 'cohort.parquet')
-    y, g, fv = coh.y.values, coh.pid.values, coh.first_visit.values
-    log = pd.read_csv(RES / 'experiments.csv').drop_duplicates('name', keep='last').set_index('name')
-    (OUT / 'tables').mkdir(exist_ok=True)
-    P = {a: oof(FINAL[a]) for a in ARMS}
-    pa = age_only(coh)
+def save_tab(df, name):
+    df.to_csv(S.tab(name), index=False)
+    return df
 
-    # ---- headline
-    rows = []
-    for a in ARMS:
-        r = log.loc[FINAL[a]]
-        rows.append({'arm': ARMS[a], 'model': FINAL[a], 'scans': int(r.n), 'positive scans': int(r.n_pos),
-                     'AUC, all scans [95% CI]': fmt(r.auc, r.auc_lo, r.auc_hi),
-                     'AUC, first visit [95% CI]': fmt(r.auc_first, r.auc_first_lo, r.auc_first_hi),
-                     'per-repeat AUC (mean ± SD)': f'{r.auc_rep_mean:.3f} ± {r.auc_rep_sd:.3f}'})
-    a0 = ci(y, pa, g)
-    a1 = ci(y[fv], pa[fv], g[fv])
-    rows.append({'arm': 'reference', 'model': 'age only (logistic, same folds)', 'scans': len(y),
-                 'positive scans': int(y.sum()), 'AUC, all scans [95% CI]': fmt(*a0),
-                 'AUC, first visit [95% CI]': fmt(*a1), 'per-repeat AUC (mean ± SD)': '—'})
-    head = pd.DataFrame(rows)
-    head.to_csv(OUT / 'tables' / 'headline.csv', index=False)
 
-    # ---- paired deltas
-    rows = []
-    for a in ARMS:
-        for lab, q in [('age only', pa), ('E28 blend, all columns incl. derived indices', oof(f'E28_{a}_blend'))]:
-            d0 = paired_delta(y, P[a], q, g)
-            d1 = paired_delta(y[fv], P[a][fv], q[fv], g[fv])
-            rows.append({'arm': a, 'final blend minus': lab,
-                         'ΔAUC all [95% CI]': f'{d0[0]:+.3f} [{d0[1][0]:+.3f}, {d0[1][1]:+.3f}]',
-                         'ΔAUC first visit [95% CI]': f'{d1[0]:+.3f} [{d1[1][0]:+.3f}, {d1[1][1]:+.3f}]',
-                         'P(Δ>0), first visit': f'{d1[2]:.2f}'})
-    deltas = pd.DataFrame(rows)
-    deltas.to_csv(OUT / 'tables' / 'paired_deltas.csv', index=False)
+class Ctx:
+    """Everything the sections share: cohort, label, groups, scores of every model, staging and SHAP."""
+    def __init__(self):
+        self.coh = pd.read_parquet(DATA / 'cohort.parquet')
+        c = self.coh
+        self.y, self.g, self.fv = c.y.values, c.pid.values, c.first_visit.values.astype(bool)
+        self.log = pd.read_csv(RES / 'experiments.csv').drop_duplicates('name', keep='last').set_index('name')
+        self.pa = age_only(c)
+        self.P = {a: oof(FINAL[a]) for a in ARMS}
+        self.rung = {(r, a): oof(f'E31_ladder_{r}_{a}') for r in ('L1', 'L2b', 'L2') for a in ARMS}
+        self.stage = {'A': stage_A(c), 'B': stage_B(c), 'age_group': AO.age_group(c.age.values)}
+        self.info = PL.cohort_info()
+        self.info['age_group'] = AO.age_group(self.info['age'])
+        self.shs = {a: PL.load_shap(a) for a in ARMS}
 
-    # ---- members
+    def models(self, a='noH'):
+        """The models compared in the paper, plain names -> pooled OOF scores (for arm a)."""
+        return {LAB['age']: self.pa, LAB['L2b']: self.rung[('L2b', a)], LAB['L2']: self.rung[('L2', a)],
+                LAB[a]: self.P[a]}
+
+    def curves(self, arms=('noH',)):
+        """ROC money plot: age only, one eye (numeric + map features), final model(s)."""
+        c = {LAB[a]: (self.P[a], S.C[a], '-') for a in arms}
+        if arms == ('noH',):
+            c[LAB['L2b']] = (self.rung[('L2b', 'noH')], S.C['L2b'], (0, (4, 2)))
+        c[LAB['age']] = (self.pa, S.C['age'], (0, (1, 1.5)))
+        return c
+
+
+# ------------------------------------------------------------------------------------------------ results
+def results(X, arms):
+    """Headline AUC table, ROC, paired comparisons, members, AUC by visit scope (for `arms`)."""
+    y, g, fv = X.y, X.g, X.fv
+    out = {}
     rows = []
-    for a in ARMS:
+    sc = {}
+    for a in arms:
+        sc[LAB[a]] = X.P[a]
+    if arms == ('noH',):
+        sc[LAB['L2b']] = X.rung[('L2b', 'noH')]
+        sc[LAB['L2']] = X.rung[('L2', 'noH')]
+    sc[LAB['age']] = X.pa
+    for lab, p in sc.items():
+        rows.append({'model': lab, 'AUC, first visit [95% CI]': fmt(*ci(y[fv], p[fv], g[fv])),
+                     'AUC, all scans [95% CI]': fmt(*ci(y, p, g))})
+    for a in arms:
+        r = X.log.loc[FINAL[a]]
+        rows[[i for i, q in enumerate(rows) if q['model'] == LAB[a]][0]]['per-repeat AUC, all scans (mean ± SD)'] = \
+            f'{r.auc_rep_mean:.3f} ± {r.auc_rep_sd:.3f}'
+    out['head'] = save_tab(pd.DataFrame(rows), 'headline.csv')
+    out['roc'] = PL.fig_roc(y, g, fv, X.curves(arms))
+    rows = []
+    for a in arms:
+        comp = [(LAB['age'], X.pa), (LAB['L2b'], X.rung[('L2b', a)]), (LAB['L2'], X.rung[('L2', a)]),
+                ('Same model with 11 derived indices (E28)', oof(f'E28_{a}_blend'))]
+        if a == 'H':
+            comp.insert(0, (LAB['noH'], X.P['noH']))
+        for lab, q in comp:
+            d1 = paired_delta(y[fv], X.P[a][fv], q[fv], g[fv])
+            d0 = paired_delta(y, X.P[a], q, g)
+            rows.append({'model': SHORT[a], 'minus': lab, 'ΔAUC first visit [95% CI]': fd(d1),
+                         'ΔAUC all scans [95% CI]': fd(d0), 'P(Δ > 0), first visit': f'{d1[2]:.3f}'})
+    out['deltas'] = save_tab(pd.DataFrame(rows), 'paired_deltas.csv')
+    rows = []
+    for a in arms:
         for k, lab in MEMBERS.items():
-            r = log.loc[f'E28_{a}_{k}']
-            rows.append({'arm': a, 'member': lab, 'AUC all': fmt(r.auc, r.auc_lo, r.auc_hi),
-                         'AUC first visit': fmt(r.auc_first, r.auc_first_lo, r.auc_first_hi)})
-    members = pd.DataFrame(rows)
-    members.to_csv(OUT / 'tables' / 'members.csv', index=False)
-
-    # ---- strata: stages A / B, age
-    strata = {'A (Km F, D)': (stage_A(coh), {1: '< 48', 2: '48–53', 3: '53–55', 4: '≥ 55'}),
-              'B (Rm B, mm)': (stage_B(coh), {1: '≥ 5.70', 2: '5.15–5.70', 3: '4.95–5.15', 4: '< 4.95'})}
-    strata['age group (years)'] = (AO.age_group(coh.age.values), AO.AGE_LAB)
+            r = X.log.loc[f'E28_{a}_{k}']
+            rows.append({'model': SHORT[a], 'member': lab, 'AUC first visit': fmt(r.auc_first, r.auc_first_lo, r.auc_first_hi),
+                         'AUC all scans': fmt(r.auc, r.auc_lo, r.auc_hi)})
+    out['members'] = save_tab(pd.DataFrame(rows), 'members.csv')
     rows = []
-    for sname, (s, lab) in strata.items():
-        for k, l in lab.items():
-            for scope, m0 in [('all scans', np.ones(len(y), bool)), ('first visit', fv)]:
-                m = (s == k) & m0
-                row = {'stratification': sname, 'stratum': f'{k}: {l}', 'scans': scope, 'n': int(m.sum()),
-                       'positive': int(y[m].sum())}
-                for a in ARMS:
-                    row[f'AUC {a} [95% CI]'] = fmt(*ci(y[m], P[a][m], g[m]))
-                row['AUC age only'] = fmt(*ci(y[m], pa[m], g[m]))
-                rows.append(row)
-    st = pd.DataFrame(rows)
-    st.to_csv(OUT / 'tables' / 'strata.csv', index=False)
+    for a in arms:
+        for lab, m in (('first visit (one per eye)', fv), ('follow-up visits only', ~fv), ('all scans', np.ones(len(y), bool))):
+            rows.append({'model': SHORT[a], 'scans': lab, 'n': int(m.sum()), 'referred': int(y[m].sum()),
+                         'patients': len(set(g[m])), 'AUC [95% CI]': fmt(*ci(y[m], X.P[a][m], g[m]))})
+    out['scope'] = save_tab(pd.DataFrame(rows), 'auc_by_scope.csv')
+    return out
 
-    # ---- figures (E29 style)
-    l1 = {a: oof(f'E31_ladder_L1_{a}') if (RES / 'oof' / f'E31_ladder_L1_{a}.npy').exists() else None for a in ARMS}
-    curves = {'Final, noH': (P['noH'], PL.S.C['noH'], '-'), 'Final, H': (P['H'], PL.S.C['H'], '-')}
-    if l1['noH'] is not None:
-        curves['Single-eye numerics (L1)'] = (l1['noH'], PL.S.C['L1'], (0, (4, 2)))
-    curves['Age only'] = (pa, PL.S.C['age'], (0, (1, 1.5)))
-    roc_img = img(PL.fig_roc(y, g, fv, curves))
-    stage_imgs = {}
-    ladder_oof = {(r, a): oof(f'E31_ladder_{r}_{a}') for r in ('L1', 'L2') for a in ARMS
-                  if (RES / 'oof' / f'E31_ladder_{r}_{a}.npy').exists()}
-    for k, s_ in (('A', stage_A(coh)), ('B', stage_B(coh))):
-        sc = {'Age only': pa[fv], 'Final, noH': P['noH'][fv], 'Final, H': P['H'][fv]}
-        if l1['noH'] is not None:
-            sc['Single-eye numerics (L1)'] = l1['noH'][fv]
-        df = PL.stage_auc(y[fv], sc, s_[fv], g[fv])
-        if l1['noH'] is None:
-            df = pd.concat([df, pd.DataFrame([dict(method='Single-eye numerics (L1)', stage=j, n=int((s_[fv] == j).sum()),
-                                                   pos=int(y[fv][s_[fv] == j].sum()), auc=np.nan, lo=np.nan,
-                                                   hi=np.nan, small=True) for j in (1, 2, 3, 4)])])
-        df.to_csv(OUT / 'tables' / f'stage_auc_{k}.csv', index=False)
-        stage_imgs[k] = img(PL.fig_stage_auc(df, k))
-        if len(ladder_oof) == 4:      # per arm: the ladder rungs per stage (age, L1, L2, final)
-            for a in ARMS:
-                sca = {'Age only': pa[fv], 'Single-eye numerics (L1)': ladder_oof[('L1', a)][fv],
-                       'Both eyes, numerics (L2)': ladder_oof[('L2', a)][fv], f'Final, {a}': P[a][fv]}
-                da = PL.stage_auc(y[fv], sca, s_[fv], g[fv])
-                da.to_csv(OUT / 'tables' / f'stage_auc_{k}_ladder_{a}.csv', index=False)
-                stage_imgs[f'{k}_{a}'] = img(PL.fig_stage_auc(da, k, f'stage_auc_{k}_ladder_{a}',
-                                                              f'{a} arm: ladder rungs by stage {k}'))
-    if len(ladder_oof) == 4:
-        for a in ARMS:
-            stage_imgs[f'roc_{a}'] = img(PL.fig_roc(y, g, fv, {
-                f'Final, {a}': (P[a], PL.S.C[a], '-'), 'Both eyes, numerics (L2)': (ladder_oof[('L2', a)], PL.S.C['L2'], '-'),
-                'Single-eye numerics (L1)': (ladder_oof[('L1', a)], PL.S.C['L1'], (0, (4, 2))),
-                'Age only': (pa, PL.S.C['age'], (0, (1, 1.5)))}, f'roc_ladder_{a}', f'{a} arm: ladder rungs'))
-    strata_img = stage_imgs['A'] + stage_imgs['B'] + ''.join(
-        f'<details><summary>{a} arm: ladder rungs per stage and ROC</summary>' + stage_imgs.get(f'A_{a}', '') +
-        stage_imgs.get(f'B_{a}', '') + stage_imgs.get(f'roc_{a}', '') + '</details>' for a in ARMS)
 
-    # ---- R feature dictionary
+def strata_table(X, arms):
+    y, g, fv = X.y, X.g, X.fv
+    lab = {'A': ('A (Km F, D)', PL.STAGE_LAB['A']), 'B': ('B (Rm B, mm)', PL.STAGE_LAB['B']),
+           'age_group': ('age group (years)', AO.AGE_LAB)}
+    rows = []
+    for k, (sname, names) in lab.items():
+        for j, l in names.items():
+            m = (X.stage[k] == j) & fv
+            row = {'stratification': sname, 'stratum': f'{j}: {l}', 'eyes': int(m.sum()), 'referred': int(y[m].sum())}
+            for a in arms:
+                row[f'AUC {SHORT[a]} [95% CI]'] = fmt(*ci(y[m], X.P[a][m], g[m]))
+            row['AUC age only'] = fmt(*ci(y[m], X.pa[m], g[m]))
+            rows.append(row)
+    return save_tab(pd.DataFrame(rows), 'strata.csv')
+
+
+def stage_figs(X, arms):
+    """Final model(s) by stage A, B and age group (SE whiskers); returns the figures and the per-stage tables."""
+    y, g, fv = X.y, X.g, X.fv
+    dfs = {}
+    for k in ('A', 'B', 'age_group'):
+        sc = {LAB[a]: X.P[a][fv] for a in arms}
+        dfs[k] = save_tab(PL.stage_auc(y[fv], sc, X.stage[k][fv], g[fv]), f'stage_auc_final_{k}.csv')
+    if arms == ('noH',):
+        main = PL.fig_stage_auc_final({k: dfs[k] for k in ('A', 'B')})
+        age = PL.fig_stage_auc_final({'age_group': dfs['age_group']}, 'stage_auc_final_age')
+        return main, age, dfs
+    figs = [PL.fig_stage_auc(dfs[k], k, f'stage_auc_final_{k}') for k in ('A', 'B', 'age_group')]
+    return figs, None, dfs
+
+
+def stage_all_models(X):
+    """Appendix F: AUC per stage for every compared model (single visit)."""
+    y, g, fv = X.y, X.g, X.fv
+    html = ''
+    for k, title in (('A', 'Stage A (Km F)'), ('B', 'Stage B (Rm B)'), ('age_group', 'Age group')):
+        sc = {lab: p[fv] for lab, p in X.models('noH').items()}
+        df = save_tab(PL.stage_auc(y[fv], sc, X.stage[k][fv], g[fv]), f'stage_auc_{k}.csv')
+        html += f'<h3>{title}</h3>' + img(PL.fig_stage_auc(df, k))
+    return html
+
+
+def ladder(X, arms):
+    y, g, fv = X.y, X.g, X.fv
+    lad, dl = [], []
+    for a in arms:
+        o = {'L2b': X.rung[('L2b', a)], 'L2': X.rung[('L2', a)], 'final': X.P[a]}
+        for r, p in o.items():
+            lad.append(dict(arm=a, rung=r, **dict(zip(('auc', 'lo', 'hi'), ci(y[fv], p[fv], g[fv])))))
+        for s0, s1 in (('L2b', 'final'), ('L2', 'final')):
+            d = paired_delta(y[fv], o[s1][fv], o[s0][fv], g[fv])
+            dl.append(dict(arm=a, step=f'{s0}→{s1}', d=d[0], lo=d[1][0], hi=d[1][1], p_gt0=d[2]))
+    lad, dl = pd.DataFrame(lad), pd.DataFrame(dl)
+    fig = PL.fig_ladder(lad, dl, roc_auc_score(y[fv], X.pa[fv]))
+    t = dl.assign(model=dl.arm.map(SHORT), step=dl.step.map(PL.STEP_LABEL),
+                  **{'ΔAUC [95% CI]': [f'{r.d:+.3f} [{r.lo:+.3f}, {r.hi:+.3f}]' for r in dl.itertuples()]})
+    return fig, t[['model', 'step', 'ΔAUC [95% CI]', 'p_gt0']].rename(columns={'p_gt0': 'P(Δ > 0)'}), dl
+
+
+def age_parts(X, arms):
+    y, g, fv = X.y, X.g, X.fv
+    grp = X.stage['age_group']
+    scores = {}
+    for a in arms:
+        for r in ('age', 'L2b', 'L2', 'final'):
+            scores[(a, LAB[r])] = X.pa if r == 'age' else X.P[a] if r == 'final' else X.rung[(r, a)]
+    adj = AO.age_adjusted_table(y, g, fv, grp, scores)
+    t = adj.assign(model=adj.arm.map(SHORT), **{
+        'crude AUC [95% CI]': [fmt(r.auc, r.lo, r.hi) for r in adj.itertuples()],
+        'age-adjusted AUC [95% CI]': [fmt(r.auc_within, r.lo_within, r.hi_within) for r in adj.itertuples()]})
+    cols = (['model'] if len(arms) > 1 else []) + ['method', 'crude AUC [95% CI]', 'age-adjusted AUC [95% CI]']
+    return AO.fig_age_adjusted(adj), t[cols], adj
+
+
+def operating(X, arms):
+    y, g, fv = X.y, X.g, X.fv
+    sc = {LAB[a]: X.P[a] for a in arms}
+    if arms == ('noH',):
+        sc[LAB['L2b']] = X.rung[('L2b', 'noH')]
+    sc[LAB['age']] = X.pa
+    curves = X.curves(arms)
+    thr = {a: X.P[a] for a in arms}
+    ops = AO.operating_table(y, g, fv, sc)
+    fig = AO.fig_operating(y, g, fv, curves, thr)
+    pr = pd.read_csv(S.tab('precision_recall.csv'))
+    pr = pd.DataFrame({'model': pr.method, 'average precision [95% CI]': [fmt(r.ap, r.lo, r.hi) for r in pr.itertuples()],
+                       'prevalence': pr.prevalence.round(3)})
+    allm = np.ones(len(y), bool)
+    with S.all_scans():
+        ops_all = AO.operating_table(y, g, allm, sc)
+        fig_all = AO.fig_operating(y, g, allm, curves, thr)
+    return dict(fig=fig, fig_all=fig_all, pr=pr, ops=ops, ops_all=ops_all)
+
+
+def ops90(o, n_first, n_all):
+    """Operating points at sensitivity 0.90, both scopes, one table."""
+    rows = []
+    for t, lab in ((o['ops'], f'first visit ({n_first} eyes)'), (o['ops_all'], f'all scans ({n_all}, all visits)')):
+        t = t[t['target sensitivity'] == '0.90'].drop(columns='target sensitivity')
+        rows.append(t.rename(columns=lambda c: 'flagged' if c.endswith(' flagged') else c).assign(scope=lab))
+    return pd.concat(rows)[['scope', 'method', 'sensitivity', 'specificity [95% CI]', 'PPV', 'NPV', 'flagged']].rename(
+        columns={'method': 'model'})
+
+
+# ------------------------------------------------------------------------------------------------ map features
+def r_dictionary():
     desc = {'r': 'mean of the map on ring {a}–{b} mm, quadrant {q}', 'ext_val': 'extremum value',
             'ext_x': 'extremum x (mm, nasal +)', 'ext_y': 'extremum y (mm, superior +)',
             'ext_r': 'extremum distance from map centre (mm)', 'IminusS': 'inferior − superior mean, 2–4 mm annulus',
@@ -524,23 +300,383 @@ def main():
             if rest.startswith('ext'):
                 d = d.replace('extremum', 'thinnest point' if m == 'T' else 'maximum')
         rows.append({'feature': n, 'map': mp[m], 'definition': d})
-    rdict = pd.DataFrame(rows)
-    rdict.to_csv(OUT / 'tables' / 'r_features.csv', index=False)
+    return save_tab(pd.DataFrame(rows), 'r_features.csv')
 
-    e29 = e29_sections(coh, y, g, fv, P, pa)
-    e30 = age_sections(coh, y, g, fv, P, pa)
-    e31a = atlas_sections()
-    e31b = allscans_sections(coh, y, g, fv, P)
-    n_first, pos_first = int(fv.sum()), int(y[fv].sum())
-    exs = exec_summary(coh, y, g, fv, P, head, deltas, e30['key_findings'])
-    body = TEMPLATE.format(exec=exs, 
-        date=dt.date.today().isoformat(), n=len(y), pos=int(y.sum()), n_pat=coh.pid.nunique(),
-        n_eye=coh.eid.nunique(), n_first=n_first, pos_first=pos_first,
+
+def decoding_check(X):
+    """Agreement between map features computed from the decoded image and the scanner's own numbers for the same
+    scan (cohort scans with the map): evidence that the decoding recovers physical values."""
+    emb = np.load(DATA / 'emb_R.npy')
+    meta = pd.read_parquet(DATA / 'decoded_hr_meta.parquet')
+    names = r_names()
+    j = {n: names.index(n) for n in names}
+    row = {int(c): i for i, c in enumerate(meta.cohort_row.values) if c >= 0}
+    idx = np.array(sorted(row))
+    E = emb[[row[i] for i in idx]]
+    c = X.coh.iloc[idx]
+    pairs = [('Thinnest thickness (µm)', E[:, j['T_ext_val']], c['Pachy Min:'].values, 'Pachy Min'),
+             ('Central thickness, mean of 0–1 mm sectors (µm)', E[:, [j[f'T_r01_{q}'] for q in 'SINT']].mean(1),
+              c['Pachy Apex:'].values, 'Pachy Apex'),
+             ('Thinnest point distance from centre (mm)', E[:, j['T_ext_r']],
+              np.hypot(c['Pachy Min Pos X:'].values, c['Pachy Min Pos Y:'].values), 'Pachy Min position'),
+             ('Maximum front curvature within 4 mm (D)', E[:, j['K_ext_val']], c['KMax Sagittal Front (D)'].values,
+              'KMax')]
+    rows = []
+    for lab, a, b, ref in pairs:
+        ok = np.isfinite(a) & np.isfinite(b)
+        rows.append({'map feature': lab, 'scanner value': ref, 'scans': int(ok.sum()),
+                     'Pearson r': f'{np.corrcoef(a[ok], b[ok])[0, 1]:.3f}',
+                     'median difference (map − scanner)': f'{np.median(a[ok] - b[ok]):+.2f}',
+                     'median |difference|': f'{np.median(np.abs(a[ok] - b[ok])):.2f}'})
+    return save_tab(pd.DataFrame(rows), 'decoding_check.csv')
+
+
+def map_features_section(X, lad_dl):
+    """§7: what the map features are, how they are computed, why they are used, and what they add."""
+    sh = X.shs['noH']
+    fv = X.fv
+    srcs = PL.group_importance(sh, fv)
+    tot = sum(v for v in srcs.values() if np.isfinite(v))
+    share = (srcs.get('own_maps', 0) + srcs.get('fellow_maps', 0)) / tot
+    top = pd.read_csv(S.tab('shap_top_noH.csv'))
+    n_map = int(top.column.str.startswith('R_').sum())
+    d = lad_dl.set_index(['arm', 'step'])
+    dm = d.loc[('noH', 'L2→final')]
+    chk = decoding_check(X)
+    return f"""<p><b>Why.</b> The Pentacam export gives about 55 <i>summary</i> numbers per eye (keratometry, thinnest
+pachymetry and its position, the topographic indices ISV, IVA, KI, CKI, IHA, IHD, the pachymetric progression profile).
+Each summarises the whole cornea. Keratoconus is a <i>regional</i> disease: the cone is usually inferior or
+inferotemporal, posterior elevation and focal thinning change before the summary indices do, and asymmetry between the
+two eyes is an early sign. The four colour maps hold this regional information, but they are exported only as images.
+The <b>map features</b> turn each map into a fixed set of physically meaningful numbers (µm, dioptres, mm) on a standard
+grid, so that the model can use <i>where</i> a change is, and the explanations can point back to a place on the cornea.
+We chose fixed, hand-defined measurements rather than a learned image embedding (a neural network) on purpose: every
+feature has a name, a unit and a location, the same formula is applied to every eye, nothing is fitted to the label,
+and the SHAP explanations in §16–§17 and Appendix C can be read as "front elevation, 1–2 mm nasal, fellow eye" instead
+of an anonymous embedding dimension. These features are new to this analysis: they are not part of the scanner
+export and were not used in the earlier single-eye paper.</p>
+<p><b>How, step by step.</b></p>
+<ol>
+<li><b>Decode the image to physical values (§6).</b> Each "4 Maps Selectable" composite holds thickness, sagittal
+front curvature, front elevation and back elevation (both elevations relative to the best-fit sphere), each with its
+own 31-step colour bar. Every pixel gets the value of the nearest colour in that image's own bar; text and symbols
+become missing. The result is a 145 × 145 grid per map (0.069 mm per cell), centred on the corneal vertex.</li>
+<li><b>Put both eyes in one orientation.</b> Left eyes are mirrored, so for every eye +x is nasal and +y superior.
+This makes "nasal" and "inferior" mean the same thing in right and left eyes.</li>
+<li><b>Measure, per map, within the central 8 mm (radius ≤ 4 mm):</b>
+<ul>
+<li><b>Sector means (64):</b> the mean of the map in each of 16 sectors, 4 rings (0–1, 1–2, 2–3, 3–4 mm radius) ×
+4 quadrants (superior 45°–135°, inferior −135° to −45°, nasal |θ| ≤ 45°, temporal |θ| &gt; 135°), for each of the 4
+maps. These say <i>where</i> the cornea is thin, steep or elevated.</li>
+<li><b>Extremum (16):</b> value, x, y and distance from the centre of the thinnest point (thickness) or the maximum
+(curvature, front and back elevation). These locate the cone.</li>
+<li><b>Asymmetry (8):</b> inferior − superior and nasal − temporal mean on the 2–4 mm annulus, per map. Inferior
+steepening and elevation are classic keratoconus signs.</li>
+<li><b>Spread (4):</b> the standard deviation of each map within 3 mm: how irregular the central cornea is.</li>
+<li><b>Thickness rise (4):</b> mean thickness on rings of radius 1, 2 and 3 mm (± 0.25 mm) around the thinnest
+point, minus the thinnest value, and the 3 mm / 1 mm ratio: how sharply the cornea thins toward the cone.</li>
+</ul></li>
+<li><b>Quality rule.</b> A region is missing when more than 30% of its cells could not be decoded.</li>
+<li><b>Both eyes.</b> The same 96 measurements are computed for the fellow eye's same-day maps. The model receives
+three copies: scanned eye, fellow eye, and scanned − fellow (inter-eye asymmetry), 288 columns, standardised inside each
+training fold. Two flags record whether each eye's map exists.</li>
+</ol>
+<p>The full list of 96 measurements is Appendix B. The figure shows the geometry on the cohort's mean maps.</p>
+{img(PL.fig_r_schematic(X.info))}
+<p><b>Does the decoding recover real values?</b> Some map features have a direct counterpart among the scanner's own
+numbers for the same scan. Agreement (cohort scans):</p>
+{table(chk)}
+<p>Thinnest-point values and positions are read from a colour scale with 20 µm steps and a 0.07 mm grid, so small
+offsets are expected; the near-identical ranking (Pearson r) is what matters for a model.</p>
+<p><b>What they add.</b> Adding map features to both eyes' numeric data raises the first-visit AUC by
+{dm.d:+.3f} [{dm.lo:+.3f}, {dm.hi:+.3f}] (paired, §15). Map features carry {share:.0%} of the model's total SHAP
+attribution, and {n_map} of the 20 most-used features are map features (§16). Their main role is explanatory: they tell
+the clinician <i>where</i> on which cornea the model sees risk (§17 and Appendix C).</p>"""
+
+
+# ------------------------------------------------------------------------------------------------ explanations
+def shap_sections(X, arms=('noH',)):
+    info, shs = X.info, {a: X.shs[a] for a in arms}
+    out = {}
+    out['sources'] = PL.fig_sources(shs, info)
+    out['bee'] = {a: PL.fig_beeswarm(X.shs[a], info, a) for a in arms}
+    out['dep'] = {a: PL.fig_dependence(X.shs[a], info, a) for a in arms}
+    out['cornea'] = {a: (PL.fig_cornea(X.shs[a], info, a), PL.fig_cornea(X.shs[a], info, a, True)) for a in arms}
+    out['stage_shap'] = [PL.fig_stage_shap(shs, info, k) for k in ('A', 'B', 'age_group')]
+    out['robust'] = {a: PL.fig_robustness(X.shs[a], info, a) for a in arms}
+    out['pairs'] = PL.fig_pairs(shs, info)
+    out['pair_tab'] = PL.pair_table(shs, info)
+    out['age_shap'] = AO.fig_age_shap(shs, info)
+    return out
+
+
+def atlas_html(X, arm='noH'):
+    """Appendix C: clinical reading atlas (aggregate figures)."""
+    info, sh = X.info, X.shs[arm]
+    figs = dict(read=AT.fig_reading_map(sh, info, arm), gal=AT.fig_r_gallery(sh, info, arm),
+                **{by: AT.fig_atlas(sh, info, arm, by) for by in ('label', 'stageA', 'stageB', 'age')})
+    rm = pd.read_csv(S.tab(f'reading_map_{arm}.csv'))
+    rg = pd.read_csv(S.tab(f'reading_guide_{arm}.csv'))
+    tab_read = rm[['rank', 'map', 'location', 'leading_side', 'direction', 'rho_leading', 'share_own', 'share_fel',
+                   'share_asym']].rename(columns={'share_own': 'share scanned', 'share_fel': 'share fellow',
+                                                  'share_asym': 'share scanned − fellow', 'rho_leading': 'ρ'})
+    tab_guide = rg[['rank', 'feature', 'side', 'direction', 'trend_zero_crossing', 'median_referred',
+                    'median_not_referred', 'n_eyes']].rename(columns={
+                        'trend_zero_crossing': 'SHAP trend crosses 0 at', 'median_referred': 'median, referred',
+                        'median_not_referred': 'median, not referred'})
+    top3 = '; '.join(f'{r.map.lower()} {r.location} (mostly {r.leading_side}, {r.direction})' for r in rm.head(3).itertuples())
+    by_map = rm.groupby('map').importance.sum().sort_values(ascending=False)
+    return figs, rm, f"""<div class="box"><b>How to read this appendix.</b> The figures answer two clinical questions about
+the final model: <i>where on the cornea</i> its decision is made, and <i>which direction</i> of each corneal
+measurement raises the referral score. Importance = mean |SHAP| of a region, summed over the scanned eye, the fellow
+eye and the scanned − fellow difference. Superior is up and nasal is right in every dartboard (left eyes mirrored).
+<b>Short version:</b> look first at {top3}. By map, the ten leading sectors are
+{", ".join(f"{m.lower()} {100 * v / by_map.sum():.0f}%" for m, v in by_map.items())} of their combined importance.</div>
+<h3>C.1 Where to look: the ten leading corneal sectors</h3>
+{img(figs['read'])}{table(tab_read.round(2), 'small')}
+<h3>C.2 The twelve leading map features, one by one</h3>
+<p>Each panel plots a map feature (x, in the map unit) against its SHAP value (y; above 0 raises the referral score).
+The dashed line marks where the rolling median crosses 0. These reading points are descriptive: learned on this
+cohort, interacting with the other features, and not validated clinical thresholds.</p>
+{img(figs['gal'])}{table(tab_guide.round(3), 'small')}
+<h3>C.3 Does the place to look change with the patient?</h3>
+<p>Colour is each sector's share of its group's total sector importance; the group total is printed beside each row.</p>
+<h4>By referral status</h4>{img(figs['label'])}
+<h4>By stage A (Km F)</h4>{img(figs['stageA'])}
+<h4>By stage B (Rm B)</h4>{img(figs['stageB'])}
+<h4>By age group (§21)</h4>{img(figs['age'])}
+<h3>C.4 What referred corneas look like on average</h3>
+{img(PL.fig_mean_maps(info, PL.r_table(sh, info), maps=('T', 'K', 'EF', 'EB'), name='cornea_mean_maps_all'))}"""
+
+
+def allscans_html(X):
+    """Appendix D: every explanation figure over all 944 scans (all visits), single-visit model."""
+    y, fv = X.y, X.fv
+    sh = X.shs['noH']
+    i1, i2 = PL.col_importance(sh, fv), PL.col_importance(sh, np.ones(len(y), bool))
+    rho = pd.Series(i1).corr(pd.Series(i2), method='spearman')
+    r1, r2 = (-i1).argsort().argsort() + 1, (-i2).argsort().argsort() + 1
+    cmp = pd.DataFrame([{'feature': PL.E.label(sh['cols'][j]), 'rank, all scans': int(r2[j]), 'rank, first visit': int(r1[j]),
+                         'mean |SHAP|, all scans': i2[j], 'mean |SHAP|, first visit': i1[j]}
+                        for j in sorted(set(np.argsort(-i1)[:15]) | set(np.argsort(-i2)[:15]), key=lambda j: r2[j])])
+    save_tab(cmp, 'shap_scope_compare.csv')
+    ia = PL.all_scans(X.info)
+    with S.all_scans():
+        bee, dep = PL.fig_beeswarm(sh, ia, 'noH'), PL.fig_dependence(sh, ia, 'noH')
+        cor = (PL.fig_cornea(sh, ia, 'noH'), PL.fig_cornea(sh, ia, 'noH', True))
+        stg = [PL.fig_stage_shap({'noH': sh}, ia, k) for k in ('A', 'B', 'age_group')]
+        age = AO.fig_age_shap({'noH': sh}, ia)
+        read, gal = AT.fig_reading_map(sh, ia, 'noH'), AT.fig_r_gallery(sh, ia, 'noH')
+        atl = [AT.fig_atlas(sh, ia, 'noH', by) for by in ('label', 'stageA', 'stageB', 'age')]
+    return f"""<div class="box">The main text explains the model on <b>first-visit eyes</b> (one scan per eye,
+{int(fv.sum())} eyes), the pre-declared primary population. This appendix recomputes the explanation figures over
+<b>all {len(y)} cohort scans</b> ({int((~fv).sum())} are follow-up scans of eyes already in the first-visit set), with
+the same out-of-fold SHAP values; only the rows averaged change. Spearman ρ between the per-column importances of the
+two scopes: {rho:.3f}. Robustness across fits (§19) and matched pairs (§20) are defined on first-visit eyes only.</div>
+<h3>D.1 Feature ranks: all scans vs first visit</h3>
+<p>Union of the top 15 features of each scope, ordered by the all-scans rank.</p>{table(cmp.round(4), 'small')}
+<h3>D.2 Top features and dependence</h3>{img(bee)}{img(dep)}
+<h3>D.3 Where on the cornea</h3>{img(cor[0])}{img(cor[1])}
+<h3>D.4 Explanations by stage and age</h3>{''.join(img(q) for q in stg)}{img(age)}
+<h3>D.5 Clinical reading atlas</h3>{img(read)}{img(gal)}{''.join(img(q) for q in atl)}"""
+
+
+# ------------------------------------------------------------------------------------------------ appendix E
+def history_html(X):
+    """Appendix E: the variant with the fellow eye's treatment history, side by side with the single-visit model."""
+    y, fv = X.y, X.fv
+    with S.history():
+        r = results(X, ARMS)
+        sf, _, _ = stage_figs(X, ARMS)
+        lfig, ltab, _ = ladder(X, ARMS)
+        afig, atab, _ = age_parts(X, ARMS)
+        o = operating(X, ARMS)
+        sx = shap_sections(X, ARMS)
+        flow = DG.fig_dataflow(history=True)
+        figs, _, _ = atlas_html(X, 'H')
+    sv = pd.read_csv(S.tab('shap_sources.csv').with_name('shap_sources_withH.csv'))
+    hv = sv[(sv.arm == 'H') & (sv.group == S.SRC_LABEL['H'])].mean_abs_shap
+    d = r['deltas']
+    dh = d[(d.model == SHORT['H']) & (d.minus == LAB['noH'])].iloc[0]
+    return f"""<div class="box"><b>What this appendix is.</b> The main report uses only what the Pentacam measures at one
+visit (both eyes and age). A second variant adds 5 columns from the clinic's treatment sheet: whether the
+<i>fellow</i> eye was cross-linked or grafted <b>strictly before</b> the visit date, and how long ago. This is clinical
+history, not a scanner measurement, so it is reported here, apart from the main results, side by side with the
+single-visit model. Same cohort, folds, learners and evaluation. First-visit AUC
+{fmt(*ci(y[fv], X.P['H'][fv], X.g[fv]))} vs {fmt(*ci(y[fv], X.P['noH'][fv], X.g[fv]))} for the single-visit model
+(paired Δ {dh['ΔAUC first visit [95% CI]']}).
+The history block carries a mean |SHAP| of {float(hv.iloc[0]) if len(hv) else float('nan'):.2f}; a treated fellow
+eye <i>lowers</i> the referral score (a second eye is not referred by default because the first was treated).
+Leakage is prevented by the strict "before the visit date" rule; the label and the history come from the same sheet,
+which must be stated in any use of this variant.</div>
+<h3>E.1 Inputs</h3>
+<table><tr><th>column</th><th>definition</th></tr>
+<tr><td>fellow_cxl_before_visit</td><td>1 if the other eye had CXL before the visit date</td></tr>
+<tr><td>years_since_fellow_cxl</td><td>time since that CXL, in years</td></tr>
+<tr><td>fellow_kp_before_visit</td><td>1 if the other eye had keratoplasty before the visit date</td></tr>
+<tr><td>fellow_cxl_unknown</td><td>the CXL cell is filled but has no parsable date; never treated as past</td></tr>
+<tr><td>fellow_tx_missing</td><td>the patient is not in the sheet; the other columns are then missing</td></tr></table>
+<p>In the cohort, 244 of 944 scans have a fellow eye cross-linked before the visit.</p>
+{img(flow)}
+<h3>E.2 Discrimination</h3>{table(r['head'], 'hl')}{img(r['roc'])}{table(r['deltas'])}
+<p>Blend members (E28 set, all columns):</p>{table(r['members'])}{table(r['scope'])}
+<h3>E.3 By stage and age</h3>{''.join(img(q) for q in sf)}
+<h3>E.4 Where the gain comes from</h3>{img(lfig)}{table(ltab)}
+<h3>E.5 More than age?</h3>{img(afig)}{table(atab)}
+<h3>E.6 Operating characteristics</h3>{img(o['fig'])}{table(o['pr'])}{table(ops90(o, int(fv.sum()), len(y)))}
+<h3>E.7 What the model uses</h3>{img(sx['sources'])}{img(sx['bee']['H'])}{img(sx['dep']['H'])}
+{img(sx['robust']['H'])}{''.join(img(q) for q in sx['stage_shap'])}{img(sx['age_shap'])}
+<h3>E.8 Where on the cornea</h3>{img(sx['cornea']['H'][0])}{img(sx['cornea']['H'][1])}{img(figs['read'])}{img(figs['gal'])}
+<h3>E.9 Matched pairs</h3>{img(sx['pairs'])}{table(sx['pair_tab'])}"""
+
+
+# ------------------------------------------------------------------------------------------------ executive summary
+def exec_summary(X, R, lad_dl, adj, ops_t, pv, st):
+    y, g, fv, coh = X.y, X.g, X.fv, X.coh
+    fin = roc_auc_score(y[fv], X.P['noH'][fv])
+    A = adj.set_index(['arm', 'method'])
+    d = lad_dl.set_index(['arm', 'step'])
+    dd = lambda s: f"{d.loc[('noH', s)].d:+.3f} [{d.loc[('noH', s)].lo:+.3f}, {d.loc[('noH', s)].hi:+.3f}]"
+    rm = pd.read_csv(S.tab('reading_map_noH.csv'))
+    look = ''.join(f'<li><b>{r.map}</b>, {r.location} ({r.leading_side}): {r.direction}</li>' for r in rm.head(5).itertuples())
+    p = pv.set_index('comparison')
+    pa = p.loc[f'Final minus {LAB["age"]}']
+    p1 = p.loc[f'Final minus {LAB["L2b"]}']
+    o90 = ops_t.iloc[0]
+    sA = st['A'].set_index('stage')
+    ps = R['pair_tab'].iloc[0]
+    key = f"""<div class="box"><b>Key findings</b> (first visit, {int(fv.sum())} eyes, single-visit model)<ol>
+<li><b>Discrimination.</b> AUC {fmt(*ci(y[fv], X.P['noH'][fv], g[fv]))}, against
+{roc_auc_score(y[fv], X.pa[fv]):.3f} for age alone (ΔAUC {pa['AUC or ΔAUC']}, P {pa['P, cluster bootstrap']}) and
+{roc_auc_score(y[fv], X.rung[('L2b', 'noH')][fv]):.3f} for one eye's numeric + map features (P {p1['P, cluster bootstrap']}).</li>
+<li><b>The fellow eye carries the gain.</b> Adding the fellow eye to a one-eye model (numeric + map features):
+ΔAUC {dd('L2b→final')}. Adding map features to both eyes' numeric data: {dd('L2→final')}.</li>
+<li><b>Across disease stages.</b> AUC {sA.loc[1].auc:.2f} in stage A1 (Km F &lt; 48 D, {int(sA.loc[1].n)} eyes),
+{sA.loc[2].auc:.2f} in A2 and {sA.loc[3].auc:.2f} in A3: the model works in early disease, where referral is hardest.</li>
+<li><b>More than age.</b> Comparing only eyes of the same age group, the final model keeps an AUC of
+{A.loc[('noH', LAB['final'])].auc_within:.3f}; a one-eye model falls to {A.loc[('noH', LAB['L2b'])].auc_within:.3f}.</li>
+<li><b>Matched pairs.</b> In {int(ps['matched pairs'])} pairs matched on stage, Km F and age, the final model orders
+{ps['ordered correctly, final']} correctly, against {ps['ordered correctly, one eye (numeric + map features)']} for the
+one-eye model (sign test P {ps['sign test P (two-sided)']}).</li>
+<li><b>Where it looks.</b> Elevation maps dominate: front elevation nasal in the fellow eye and back elevation of the
+scanned eye (ES.7).</li>
+<li><b>Operating point.</b> At sensitivity {o90.sensitivity:.2f}, specificity {o90['specificity [95% CI]']}; the model
+flags {o90.flagged} first-visit eyes.</li></ol></div>"""
+    hd = R['head']
+    return key, f"""<div class="box"><b>In one paragraph.</b> From a single Pentacam visit (both eyes' numeric
+parameters and four maps, and age) the model predicts whether a keratoconic eye will be referred for corneal
+cross-linking. In {len(y)} scans of {coh.eid.nunique()} eyes ({coh.pid.nunique()} patients, {int(y.sum())} referred
+scans), cross-validated by patient, it reaches a first-visit ROC-AUC of <b>{fin:.3f}</b>, against
+{roc_auc_score(y[fv], X.pa[fv]):.3f} for age alone and {roc_auc_score(y[fv], X.rung[('L2b', 'noH')][fv]):.3f} for one
+eye's numeric and map features. The gain comes from the <b>fellow eye</b>. Within an age group the model still
+separates referred eyes (age-adjusted AUC {A.loc[('noH', LAB['final'])].auc_within:.3f}). SHAP explanations point to the
+elevation maps, read through new <b>map features</b>: 96 fixed measurements per eye computed from the four maps (§7).</div>
+{key}
+<h3>ES.1 Data: from exports to the analysis cohort</h3>
+<p>Every scan passes the same inclusion filters; extra exams (no maps) are used for training only, never scored.</p>
+{img(OUT / 'figures' / 'diagram_filtering.png')}
+<h3>ES.2 The model</h3>
+<p>Both eyes of one visit → numeric parameters (171 columns) + 96 map features per eye (288 columns: scanned, fellow,
+scanned − fellow) → three learners (XGBoost, LightGBM bag, elastic-net logistic regression) tuned inside each training
+fold → equal-weight rank blend. Evaluation: 5-fold patient-grouped CV × 5 repeats, patient-cluster bootstrap CIs.</p>
+{img(OUT / 'figures' / 'diagram_dataflow.png')}
+<h3>ES.3 Final results</h3>
+{table(hd, 'hl')}
+{img(R['roc'])}
+<p><b>P values</b> (first visit; journal requirement). ΔAUC = final model minus the comparator. Primary P: patient-cluster
+bootstrap (10,000 resamples), which respects two eyes per patient; DeLong's test is given for reference.</p>
+{table(pv[pv.comparison.str.startswith('Final minus')].drop(columns='P, Mann–Whitney (AUC = 0.5)'))}
+<p><b>By visit scope.</b> First visit is the primary population; follow-up visits are harder and fewer.</p>
+{table(R['scope'])}
+<h3>ES.4 Where the gain comes from: the fellow eye</h3>
+<p>Same learners and folds, refitted on nested input sets. Adding the fellow eye to a one-eye model: {dd('L2b→final')}.
+Adding map features to both eyes' numeric data: {dd('L2→final')}.</p>
+{img(R['ladder'])}
+<h3>ES.5 Performance across disease stages and beyond age</h3>
+{img(R['stage_main'])}
+{img(R['age_adj'])}
+<h3>ES.6 What the model uses (SHAP)</h3>
+<p>The 20 most-used inputs and the direction of their effect (first visit; the same ranking holds over all scans,
+Appendix D).</p>
+{img(R['bee'])}
+<h3>ES.7 Where on the cornea to look</h3>
+<p>The five leading corneal sectors for the referral decision (first visit):</p><ol>{look}</ol>
+{img(R['read'])}
+<p><b>A real example.</b> One referred eye and its not-referred match (same stage, nearly identical Km F and age),
+the pair the model separates most clearly, with the sectors the model uses outlined.</p>
+{img(R['examples'])}
+<p><b>The twelve leading map features.</b> Map features are new to this analysis: computed from the decoded maps,
+not exported by the scanner. How they are computed and why is in §7; the full list in Appendix B.</p>
+{img(R['gal'])}
+<h3>ES.8 Operating point</h3>
+<p>At sensitivity 0.90 (thresholds set on the same out-of-fold scores, so descriptive), for first-visit eyes and for
+every scan of the cohort (all visits; a threshold set over all scans):</p>
+{table(ops_t)}
+{img(R['op'])}
+{img(R['op_all'], False)}
+<div class="box warn"><b>Caveats.</b> One centre, retrospective; the label is the clinic's referral decision, not
+progression. The model was selected and evaluated on cross-validation of the same cohort (no external or held-out set).
+SHAP describes what the model uses, not causes. A variant with the fellow eye's treatment history is in Appendix E.</div>"""
+
+
+# ------------------------------------------------------------------------------------------------ main
+def main():
+    X = Ctx()
+    y, g, fv, coh = X.y, X.g, X.fv, X.coh
+    (OUT / 'tables').mkdir(exist_ok=True)
+    R = results(X, ('noH',))
+    st_main, st_age, st = stage_figs(X, ('noH',))
+    strata = strata_table(X, ('noH',))
+    lfig, ltab, lad_dl = ladder(X, ('noH',))
+    afig, atab, adj = age_parts(X, ('noH',))
+    o = operating(X, ('noH',))
+    ops_t = ops90(o, int(fv.sum()), len(y))
+    sx = shap_sections(X)
+    pv_all = PV.main(age_score=X.pa)
+    pv = pv_all['pvalues']
+    figs, rm, atlas = atlas_html(X)
+    examples = CS.fig_examples()
+    grp = X.stage['age_group']
+    R.update(ladder=lfig, stage_main=st_main, age_adj=afig, bee=sx['bee']['noH'], read=figs['read'],
+             examples=examples, gal=figs['gal'], op=o['fig'], op_all=o['fig_all'], pair_tab=sx['pair_tab'])
+    _, exs = exec_summary(X, R, lad_dl, adj, ops_t, pv, st)
+    mapsec = map_features_section(X, lad_dl)
+    hist = history_html(X)
+    allsc = allscans_html(X)
+    appF = stage_all_models(X)
+    devrec = OUT / 'dev_record.html'
+    sv = pd.read_csv(S.tab('shap_sources.csv'))
+    body = TEMPLATE.format(
+        exec=exs, date=dt.date.today().isoformat(), n=len(y), pos=int(y.sum()), n_pat=coh.pid.nunique(),
+        n_eye=coh.eid.nunique(), n_first=int(fv.sum()), pos_first=int(y[fv].sum()),
         age_mean=f'{coh.age.mean():.1f}', age_sd=f'{coh.age.std():.1f}', age_min=int(coh.age.min()),
-        age_max=int(coh.age.max()),
-        head=table(head, 'hl'), deltas=table(deltas), members=table(members), strata=table(st, 'small'),
-        roc=roc_img, strata_img=strata_img, flow_img=img(DG.fig_dataflow()), filter_img=img(DG.fig_filtering()), filter_cohort=table(DG.funnel_tables()['cohort']), filter_extra=table(DG.funnel_tables()['extra']), rdict=table(rdict, 'small'), **e29, **e30, **e31a, **e31b,
-        noH_first=f'{log.loc[FINAL["noH"]].auc_first:.3f}', H_first=f'{log.loc[FINAL["H"]].auc_first:.3f}')
+        age_max=int(coh.age.max()), noH_first=f'{X.log.loc[FINAL["noH"]].auc_first:.3f}',
+        filter_img=img(DG.fig_filtering()), filter_cohort=table(DG.funnel_tables()['cohort']),
+        filter_extra=table(DG.funnel_tables()['extra']), flow_img=img(DG.fig_dataflow()),
+        mapfeatures=mapsec,
+        head=table(R['head'], 'hl'), roc=img(R['roc']),
+        pvalues=table(pv), table1=table(pv_all['table1'], 'small'), clustering=table(pv_all['clustering']),
+        sens=pv_all['sensitivity'], elig=pv_all['eligibility'],
+        deltas=table(R['deltas']), members=table(R['members']), scope=table(R['scope']),
+        operating=(img(o['fig']) + table(o['pr']) + table(o['ops']) +
+                   f'<h4>All scans ({len(y)} scans, all visits)</h4><p>The same analysis over every cohort scan; the '
+                   'threshold is set over all scans, and CIs are patient-cluster bootstrap.</p>' +
+                   img(o['fig_all'], False) + table(o['ops_all'])),
+        strata_img=img(st_main) + img(st_age), strata=table(strata, 'small'),
+        ladder=img(lfig) + table(ltab),
+        shap=img(sx['sources']) + table(sv.round(4), 'small') + img(sx['bee']['noH']) + img(sx['dep']['noH']),
+        cornea=(img(sx['cornea']['noH'][0]) + img(sx['cornea']['noH'][1]) +
+                img(PL.fig_mean_maps(X.info, PL.r_table(X.shs['noH'], X.info))) + img(examples)),
+        stage_shap=''.join(img(q) for q in sx['stage_shap']),
+        robust=img(sx['robust']['noH']) + table(pd.read_csv(S.tab('shap_top_noH.csv'))[
+            ['rank', 'feature', 'abcd', 'source', 'mean_abs_shap']].round(4), 'small'),
+        pairs=img(sx['pairs']) + table(sx['pair_tab']),
+        age_first=f'{roc_auc_score(y[fv], X.pa[fv]):.3f}',
+        age_cohort=img(AO.fig_age_cohort(X.info)) + table(AO.age_cohort_table(X.info).round(3), 'small'),
+        age_auc=img(st_age) + img(AO.fig_age_roc(y, g, fv, {'noH': X.P['noH']}, grp)),
+        age_adj=img(afig) + table(atab), age_shap=img(sx['age_shap']),
+        devrec=devrec.read_text(encoding='utf-8') if devrec.exists() else '',
+        rdict=table(r_dictionary(), 'small'), atlas=atlas, allscans=allsc, history=hist, stage_all=appF)
     (OUT / 'report.html').write_text(body, encoding='utf-8')
     print('wrote', OUT / 'report.html')
     import context_pack
