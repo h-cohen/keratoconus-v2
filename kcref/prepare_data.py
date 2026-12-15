@@ -9,7 +9,7 @@ Outputs (kcref/data/, gitignored):
   cohort_report.txt  exclusion flow
 
 Cohort rules (frozen 2026-11-06, see PROTOCOL.md):
-  1. all four maps present, no missing numeric feature, 'Km F (D):' <= 55 (mean front K, as in the original study)
+  1. all four maps present, no missing numeric feature, (E32, 2026-12-15: the Km F <= 55 filter of the first study is dropped)
   2. drop scans of CXL-labelled eyes taken on/after the eye's CXL date (already treated)
   3. drop CXL-labelled eyes with no usable CXL date (timing cannot be verified)
   4. drop scans taken on/after a keratoplasty date in that eye
@@ -72,8 +72,8 @@ def main():
     df = pd.read_csv(src / 'data/multimodal_dataset.csv', dtype={'id': str})
     log.append(f'raw rows: {len(df)}')
     df = df[df['has_all_images']].dropna(subset=feats).copy()
-    df = df[df['Km F (D):'] <= 55].reset_index(drop=True)
-    log.append(f'eligible (4 maps, complete numerics, Km F<=55): {len(df)} scans, '
+    df = df.reset_index(drop=True)  # E32 (2026-12-15): no Km F <= 55 filter
+    log.append(f'eligible (4 maps, complete numerics): {len(df)} scans, '
                f'{df.ideye.nunique()} eyes, {df.id.nunique()} patients, {df.y.sum()} CXL-labelled')
     df['legacy_row'] = np.arange(len(df))
 

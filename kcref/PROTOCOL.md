@@ -260,3 +260,19 @@ discrimination beyond the raw numerics they are computed from? Concern: they spl
   outside the tolerance this is reported, not used to reverse the decision.
 - `E22_ref_single_num` and `E25_*_bi_R_lgbm` OOF scores were lost and their archive scripts no longer run; the report
   drops those two paired comparisons (their logged AUCs remain in experiments.csv) and adds the E28 comparison.
+
+### 2026-12-15 — E32: cohort without the Km F ≤ 55 D inclusion filter (user decision)
+- **Why.** The Km F ≤ 55 D filter was inherited from the first study without a recorded reason. It removed 20 eligible
+  scans (15 eyes, 14 patients; 12 CXL-labelled scans in 9 eyes before the post-CXL rule), so most removed eyes were in
+  fact cross-linked, and stage A4 is near-empty. The user decided (2026-12-15) to re-run the whole analysis with
+  these scans included; the result replaces the E31 numbers in the report and the paper figures.
+- **Change.** `prepare_data.py` and `prepare_extra.py` drop the `Km F (D): <= 55` rule; all other rules unchanged
+  (four maps, complete numerics, scans before CXL / keratoplasty). Model, feature set (`FINAL_DROP = 'noeng'`),
+  folds (StratifiedGroupKFold by patient, seeds 2026–2030), tuning and evaluation are unchanged.
+- **Runs** (appended to experiments.csv under the same names, description prefixed `E32 cohort (no Km F filter)`, so
+  the report code reads them unchanged; the E31-cohort rows stay as they are): `E31_noeng_{noH,H}`,
+  `E28_{noH,H}_blend`, `E31_ladder_{L1,L2,L2b}_{noH,H}`; then `explain.py shap` for both arms and `model.py freeze`.
+  E31 outputs are kept in git history (commit b798657) and the built E31 data in `kcref/data/backup_E31_kmf55/`.
+- **Reporting.** The report and figures are rebuilt on the new cohort; the previous cohort's headline numbers
+  (first-visit AUC 0.786 [0.741–0.830], 523 eyes) are given as a sensitivity result. The configuration count includes
+  the E32 runs.

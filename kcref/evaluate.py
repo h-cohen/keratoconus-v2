@@ -15,6 +15,8 @@ from sklearn.model_selection import StratifiedGroupKFold
 
 from common import RES, ROOT
 
+COHORT_TAG = 'E32 cohort (no Km F filter): '  # E32 (2026-12-15): cohort without the Km F <= 55 inclusion filter
+
 N_SPLITS, N_REPEATS, SEED, N_BOOT = 5, 5, 2026, 1000
 
 
@@ -74,7 +76,7 @@ def evaluate(name, fit_predict, df, desc='', params=None):
         git = subprocess.check_output(['git', 'rev-parse', '--short', 'HEAD'], cwd=ROOT, text=True).strip()
     except Exception:
         git = 'na'
-    s.update(name=name, desc=desc, params=json.dumps(params or {}), git=git, secs=round(time.time() - t, 1),
+    s.update(name=name, desc=COHORT_TAG + desc, params=json.dumps(params or {}), git=git, secs=round(time.time() - t, 1),
              when=time.strftime('%Y-%m-%d %H:%M'))
     (RES / 'oof').mkdir(parents=True, exist_ok=True)
     log = RES / 'experiments.csv'

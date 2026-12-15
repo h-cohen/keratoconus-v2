@@ -6,7 +6,7 @@ cohort exactly (except the sign of 'Pachy Min Pos X:' for right eyes, harmonised
 exactly scan year - birth year. Exams that are not cohort scans (no images, or not in the image export)
 are kept when the patient is in the CXL clinic sheet (Combined_excel_KC.xlsx; patients outside it all
 carry label 0 because they were never followed in the clinic, so their label does not mean the same
-thing) and the cohort rules hold: complete numerics, Km F <= 55, CXL eyes only before their CXL date and
+thing) and the cohort rules hold: complete numerics (no Km F filter since E32), CXL eyes only before their CXL date and
 with a usable date, no exam on/after keratoplasty.
 Output kcref/data/extra_exams.parquet: pid (cohort hash), eye, date, y, status_ok, cohort_patient,
 age + 54 numerics. No names, ids or dates of birth. Extras of cohort patients may only be used when the
@@ -63,14 +63,14 @@ def main():
     r['kp_date'] = r.kp_date.map(to_date)
     n = [('KC clinic patients, all exams', len(r))]
     r = r.dropna(subset=num + ['age'])
-    r = r[r['Km F (D):'] <= 55]
-    n.append(('complete numerics, Km F <= 55', len(r)))
+    # E32 (2026-12-15): no Km F <= 55 filter
+    n.append(('complete numerics', len(r)))
     r = r[~((r.y == 1) & (r.cxl_date.isna() | ((r.cxl_date - r.date).dt.days <= 0)))]
     r = r[~(r.kp_date.notna() & (r.date >= r.kp_date))]
     n.append(('pre-CXL with dated CXL, pre-keratoplasty', len(r)))
     cohort_keys = set(zip(keys.idn, keys.eye, keys.time))
     r = r[[k not in cohort_keys for k in zip(r.idn, r.eye, r.time)]]
-    n.append(('excluding the 944 cohort scans', len(r)))
+    n.append((f'excluding the {len(coh)} cohort scans', len(r)))
 
     r['pid'] = r.idn.map(pid_of)
     r['cohort_patient'] = r.pid.isin(set(coh.pid))
