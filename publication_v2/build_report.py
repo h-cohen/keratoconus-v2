@@ -63,7 +63,7 @@ def fd(d):
 
 
 def age_only(coh):
-    """Age-only logistic reference on the same 944 scans and the same 5 x 5 folds (seeds 2026-2030)."""
+    """Age-only logistic reference on the same 962 scans and the same 5 x 5 folds (seeds 2026-2030)."""
     from sklearn.linear_model import LogisticRegression
     from sklearn.model_selection import StratifiedGroupKFold
     y, g, x = coh.y.values, coh.pid.values, coh[['age']].values
@@ -450,7 +450,7 @@ cohort, interacting with the other features, and not validated clinical threshol
 
 
 def allscans_html(X):
-    """Appendix D: every explanation figure over all 944 scans (all visits), single-visit model."""
+    """Appendix D: every explanation figure over all 962 scans (all visits), single-visit model."""
     y, fv = X.y, X.fv
     sh = X.shs['noH']
     i1, i2 = PL.col_importance(sh, fv), PL.col_importance(sh, np.ones(len(y), bool))
@@ -516,7 +516,7 @@ which must be stated in any use of this variant.</div>
 <tr><td>fellow_kp_before_visit</td><td>1 if the other eye had keratoplasty before the visit date</td></tr>
 <tr><td>fellow_cxl_unknown</td><td>the CXL cell is filled but has no parsable date; never treated as past</td></tr>
 <tr><td>fellow_tx_missing</td><td>the patient is not in the sheet; the other columns are then missing</td></tr></table>
-<p>In the cohort, 244 of 944 scans have a fellow eye cross-linked before the visit.</p>
+<p>In the cohort, 247 of 962 scans have a fellow eye cross-linked before the visit.</p>
 {img(flow)}
 <h3>E.2 Discrimination</h3>{table(r['head'], 'hl')}{img(r['roc'])}{table(r['deltas'])}
 <p>Blend members (E28 set, all columns):</p>{table(r['members'])}{table(r['scope'])}
@@ -528,6 +528,22 @@ which must be stated in any use of this variant.</div>
 {img(sx['robust']['H'])}{''.join(img(q) for q in sx['stage_shap'])}{img(sx['age_shap'])}
 <h3>E.8 Where on the cornea</h3>{img(sx['cornea']['H'][0])}{img(sx['cornea']['H'][1])}{img(figs['read'])}{img(figs['gal'])}
 <h3>E.9 Matched pairs</h3>{img(sx['pairs'])}{table(sx['pair_tab'])}"""
+
+
+def e32_sensitivity():
+    """E32 (2026-12-15): first-visit AUC of the key models on the earlier cohort (Km F <= 55 filter; logged runs with
+    n == 944) beside the current cohort (last logged run). Read from experiments.csv only."""
+    log = pd.read_csv(RES / 'experiments.csv')
+    lab = {'E31_noeng_noH': S.LAB['final'], 'E31_ladder_L2b_noH': S.LAB['L2b'], 'E31_ladder_L2_noH': S.LAB['L2'],
+           'E28_noH_blend': 'Final model with the 11 derived indices (E28)'}
+    rows = []
+    for nm, lb in lab.items():
+        d = log[log.name == nm]
+        old, new = d[d.n == 944].iloc[-1], d.iloc[-1]
+        f = lambda r: f'{r.auc_first:.3f} [{r.auc_first_lo:.3f}–{r.auc_first_hi:.3f}]'
+        rows.append({'model': lb, 'earlier cohort, Km F ≤ 55 (944 scans)': f(old),
+                     f'current cohort, no Km F filter ({int(new.n)} scans)': f(new)})
+    return pd.DataFrame(rows)
 
 
 # ------------------------------------------------------------------------------------------------ executive summary
@@ -653,7 +669,7 @@ def main():
         age_max=int(coh.age.max()), noH_first=f'{X.log.loc[FINAL["noH"]].auc_first:.3f}',
         filter_img=img(DG.fig_filtering()), filter_cohort=table(DG.funnel_tables()['cohort']),
         filter_extra=table(DG.funnel_tables()['extra']), flow_img=img(DG.fig_dataflow()),
-        mapfeatures=mapsec,
+        mapfeatures=mapsec, e32sens=table(e32_sensitivity()),
         head=table(R['head'], 'hl'), roc=img(R['roc']),
         pvalues=table(pv), table1=table(pv_all['table1'], 'small'), clustering=table(pv_all['clustering']),
         sens=pv_all['sensitivity'], elig=pv_all['eligibility'],

@@ -208,7 +208,7 @@ def fig_roc(y, g, fv, curves, name='roc_final', suptitle=None):
     curves: {label: (score, colour, linestyle)}; solid curves get a band, dashed / dotted references do not."""
     fig, axes = plt.subplots(1, 2, figsize=(S.W2, 3.45))
     rows = []
-    for ax, (title, m), letter in zip(axes, [('All scans (944)', np.ones(len(y), bool)),
+    for ax, (title, m), letter in zip(axes, [(f'All scans ({len(y)})', np.ones(len(y), bool)),
                                              (f'First visit ({int(fv.sum())} eyes)', fv)], 'ab'):
         framed(ax)
         ax.plot([0, 1], [0, 1], color='#9A9A9A', lw=0.8, ls=(0, (1, 2)), zorder=1)

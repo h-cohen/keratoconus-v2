@@ -86,7 +86,7 @@ def main(age_score=None):
     fv = c.first_visit.astype(bool).values
     f = c[fv].copy()
     y, g = f.y.values, f.pid.values
-    assert len(f) == 523 and int(y.sum()) == 125
+    assert len(f) == 535 and int(y.sum()) == 131  # E32 cohort (no Km F filter)
 
     # Table 1
     rows = []

@@ -19,10 +19,30 @@ from decode_maps import HALF, MAPS, VALUES, palette  # noqa: E402
 
 PX_MM = 28.9
 QUAD_DEG = {'N': (-45, 45), 'S': (45, 135), 'T': (135, 225), 'I': (225, 315)}  # +x nasal, +y superior
-# (no., map index, quadrant, r0, r1, side) — panel b of Figure 4
-SECTORS = [(1, 2, 'N', 1, 2, 'fel'), (2, 2, 'N', 2, 3, 'fel'), (3, 3, 'T', 2, 3, 'own'), (4, 3, 'S', 3, 4, 'own'),
-           (5, 2, 'S', 0, 1, 'diff'), (6, 3, 'N', 2, 3, 'diff'), (7, 2, 'T', 3, 4, 'diff'), (8, 3, 'T', 3, 4, 'own'),
-           (9, 2, 'N', 3, 4, 'diff'), (10, 1, 'S', 2, 3, 'fel')]
+TIE = 0.01  # two sides whose shares differ by less than this are both shown (sector 9 in E31: user decision 2026-12-14)
+
+
+def load_sectors():
+    """The ten reading-map sectors (tables/reading_map_noH.csv, written by atlas.fig_reading_map) as
+    (no., map index, quadrant, r0, r1, side); side 'diff' is drawn on both eyes. A difference-led sector, or an
+    examined-led sector tied with the difference, goes on both maps."""
+    import pandas as pd
+    t = pd.read_csv(HERE / 'tables' / 'reading_map_noH.csv')
+    mi = {'Thickness': 0, 'Front curvature': 1, 'Front elevation': 2, 'Back elevation': 3}
+    qd = {'superior': 'S', 'inferior': 'I', 'nasal': 'N', 'temporal': 'T'}
+    out = []
+    for r in t.itertuples():
+        ring, quad = r.location.split(' mm ')
+        r0, r1 = (int(x) for x in ring.split('–'))
+        sh = {'own': r.share_own, 'fel': r.share_fel, 'asym': r.share_asym}
+        lead = max(sh, key=sh.get)
+        side = {'own': 'own', 'fel': 'fel', 'asym': 'diff'}[lead]
+        if lead != 'fel' and abs(sh['own'] - sh['asym']) < TIE:
+            side = 'diff'
+        out.append((int(r.rank), mi[r.map], qd[quad], r0, r1, side))
+    return out
+
+
 MAP_NAME = ['Thickness (µm)', 'Front curvature (D)', 'Front elevation (µm)', 'Back elevation (µm)']
 COLS = [('Referred patient', 'Examined eye', 'own'), ('Referred patient', 'Fellow eye', 'fel'),
         ('Not-referred patient', 'Examined eye', 'own'), ('Not-referred patient', 'Fellow eye', 'fel')]
@@ -30,7 +50,7 @@ COLS = [('Referred patient', 'Examined eye', 'own'), ('Referred patient', 'Fello
 
 def sectors_for(j, side):
     """Sectors drawn on map j of an examined ('own') or fellow ('fel') eye."""
-    return [s for s in SECTORS if s[1] == j and s[5] in (side, 'diff')]
+    return [s for s in load_sectors() if s[1] == j and s[5] in (side, 'diff')]
 
 
 def main():

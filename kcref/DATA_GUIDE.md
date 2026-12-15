@@ -19,12 +19,12 @@ Root: `/mnt5/home/hadar/kv2`. Python: `.venv-gpu/bin/python` (pandas, numpy, sci
 
 | File | Shape | One row = | Use |
 |---|---|---|---|
-| `cohort.parquet` | 944 × 64 | one scan in the study cohort | **Main table.** Label, age, eye, staging inputs and 55 Pentacam numerics |
-| `extra_exams.parquet` | 1487 × 61 | an extra exam of a cohort-or-other patient, no label at visit | Training-only exams. Not evaluated |
+| `cohort.parquet` | 962 × 64 | one scan in the study cohort | **Main table.** Label, age, eye, staging inputs and 55 Pentacam numerics |
+| `extra_exams.parquet` | 1741 × 61 | an extra exam of a cohort-or-other patient, no label at visit | Training-only exams. Not evaluated |
 | `raw_all_exams.parquet` | 11704 × 60 | every exam in the raw export (2624 patients) | Population before inclusion filters |
 | `eye_tx.parquet` | 1516 × 6 | one patient-eye | CXL / keratoplasty dates (defines the label) |
 | `cohort_report.txt` | text | — | Inclusion funnel counts |
-| `decoded_all_meta.parquet`, `decoded_hr_meta.parquet` | 2260 rows | one decoded four-map composite | Row index for the map arrays; `cohort_row` links to `cohort.parquet` (−1 if not in cohort; 944 rows match) |
+| `decoded_all_meta.parquet`, `decoded_hr_meta.parquet` | 2260 rows | one decoded four-map composite | Row index for the map arrays; `cohort_row` links to `cohort.parquet` (−1 if not in cohort; 962 rows match) |
 | `decoded_all.npy` | 2260 × 4 × 58 × 58 | map composite, low resolution | Maps: thickness, front curvature, front elevation, back elevation |
 | `decoded_hr.npy` | 2260 × 4 × 145 × 145 | the same maps, high resolution | Same order |
 | `emb_R.npy` | 2260 × 96 | per composite (same row order as the meta files) | 96 map measurements (block R): 16 sectors + extras per map |
@@ -35,7 +35,7 @@ Not for analysis: `private_keys.csv` (identity key; do not open).
 
 - **Keys:** `pid` (patient), `eid` (eye), `eye` (`right`/`left`).
 - **Label:** `y` = 1 if the eye was ever cross-linked. Scans on or after the CXL date are already excluded.
-- **Visit:** `first_visit` (True for the eye's first scan; 523 rows), `visit_idx`, `scan_date`.
+- **Visit:** `first_visit` (True for the eye's first scan; 535 rows), `visit_idx`, `scan_date`.
 - **Do not use as model inputs:** `months_to_cxl`, `visit_idx`, `legacy_row` and `scan_date`. They are fine to use for describing the cohort.
 - **Age:** `age` (years at the scan).
 - **Numerics (Pentacam):**
@@ -50,7 +50,7 @@ Not for analysis: `private_keys.csv` (identity key; do not open).
 
 ## Fixed definitions (use these, do not re-derive)
 
-- **Cohort:** 944 scans, 523 eyes, 385 patients, 167 positive scans. First visit: 523 eyes, 125 positive.
+- **Cohort** (E32, no Km F filter): 962 scans, 535 eyes, 395 patients, 177 positive scans. First visit: 535 eyes, 131 positive.
 - **Staging** (`kcref/staging.py`):
   - **A** = `Km F (D):` < 48, 48–53, 53–55, ≥ 55;
   - **B** = `Rm B (mm):` ≥ 5.70, 5.15–5.70, 4.95–5.15, < 4.95;
@@ -67,6 +67,6 @@ Not for analysis: `private_keys.csv` (identity key; do not open).
 import pandas as pd
 c = pd.read_parquet('kcref/data/cohort.parquet')
 fv = c[c.first_visit]
-print(len(c), c.eid.nunique(), c.pid.nunique(), int(c.y.sum()))          # 944 523 385 167
+print(len(c), c.eid.nunique(), c.pid.nunique(), int(c.y.sum()))          # 962 535 395 177
 print(fv.groupby('y')[['age', 'Km F (D):', 'Pachy Min:']].describe().T)
 ```

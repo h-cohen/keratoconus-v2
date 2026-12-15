@@ -19,7 +19,7 @@ Rebuild it with `python -I publication_v2/build_report.py` after every new resul
   `style.LAB`: "One eye: numeric + map features", "Both eyes: numeric", "Both eyes: numeric + map features (final)".
   Map features = block R. The one-eye numeric-only model (L1) is not shown.
 - **Evaluation.** Use `kcref/evaluate.py`: 5-fold StratifiedGroupKFold by patient × 5 repeats (seeds 2026–2030),
-  on all 944 scans. Report pooled AUC and first-visit AUC, each with a patient-cluster bootstrap CI. Fit all preprocessing
+  on all cohort scans (962 since E32). Report pooled AUC and first-visit AUC, each with a patient-cluster bootstrap CI. Fit all preprocessing
   and tuning inside the training fold (nested inner CV). The lockbox was dropped by user decision on 2026-11-12;
   do not score `archive/lockbox_pids.csv`.
 - **Logging.** Every run appends to `kcref/results/experiments.csv`. Never delete or edit rows; the number of
@@ -28,7 +28,7 @@ Rebuild it with `python -I publication_v2/build_report.py` after every new resul
   scan date or year, visit counts, follow-up length, `months_to_cxl`, `visit_idx`, `legacy_row`, and anything dated
   after the visit.
 - **Staging (user decision 2026-11-12).** Use `kcref/staging.py` and report both approaches side by side:
-  - A: `Km F (D):` stages < 48, 48–53, 53–55, ≥ 55. Stage 4 holds 5 scans, because the inclusion filter is Km F ≤ 55.
+  - A: `Km F (D):` stages < 48, 48–53, 53–55, ≥ 55. The first study's Km F ≤ 55 inclusion filter was dropped by E32 (user decision 2026-12-15).
   - B: `Rm B (mm):` stages ≥ 5.70, 5.15–5.70, 4.95–5.15, < 4.95.
   - Do not substitute KMax or Amsler–Krumeich.
 - **Privacy.** Identifiable files are read on this machine only: raw exports, image filenames, `kcref/data/private_keys.csv`.
@@ -47,7 +47,8 @@ Rebuild it with `python -I publication_v2/build_report.py` after every new resul
 - Sources: `data/` (or `KC_SRC`). These are `multimodal_dataset.csv`, `221204_v2/Raw_Combined_IdsMesh.xlsx` (raw export,
   11,760 exams), `221204_v2/Combined_excel_KC.xlsx` (CXL / keratoplasty dates, which define the label) and
   `image_scans/` (four-map composites).
-- Cohort: 944 scans, 523 eyes, 385 patients, 167 positive scans. First visit: 523 eyes, 125 positive.
+- Cohort (E32, no Km F filter): 962 scans, 535 eyes, 395 patients, 177 positive scans. First visit: 535 eyes, 131 positive.
+  The earlier cohort (Km F ≤ 55: 944 scans, 523 eyes) is a sensitivity result.
 - Label: the eye was ever cross-linked. Scans after CXL are excluded.
 - `Exam Date:` in the exports has day/month swaps. Use `scan_date` (from the filename) and `prepare_data.parse_date`.
 - Superseded experiments live in `kcref/archive/`. Their scripts import modules that no longer exist, so they are a

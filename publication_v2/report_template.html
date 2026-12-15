@@ -68,12 +68,15 @@ referred for corneal cross-linking. The prediction is per scan. The clinical cla
 i.e. the earliest scan of each eye in the cohort.</p>
 <p><b>Label.</b> <code>y = 1</code> if the eye was cross-linked at any time according to the clinic's treatment sheet. Positive scans are
 those taken before the CXL date. Scans taken after an eye's CXL are excluded from the cohort.
-Positive scans fall 0–6 months before CXL (91), 6–12 months (41), 12–24 months (24) and more than 24 months (11).</p>
+Positive scans fall 0–6 months before CXL (97), 6–12 months (43), 12–24 months (24) and more than 24 months (13).</p>
 <p><b>Cohort.</b> {n} scans, {n_eye} eyes, {n_pat} patients, {pos} positive scans. First visit: {n_first} eyes, {pos_first} positive.
 Age {age_mean} ± {age_sd} years (range {age_min}–{age_max}).
-Inclusion follows the original study: keratoconus, complete numeric parameters, a four-map composite image, and front mean keratometry <code>Km F ≤ 55 D</code>.
+Inclusion: keratoconus, complete numeric parameters and a four-map composite image. The first study also required front mean keratometry <code>Km F ≤ 55 D</code>; that filter had no recorded reason and removed mostly cross-linked eyes, so it was dropped (E32, 2026-12-15). The earlier cohort with the filter (944 scans, 523 eyes) is reported as a sensitivity result (table below).
 Scan dates are parsed from the image file, because the export's own date field has day/month swaps.
 Patients are keyed by a pseudonymous hash. No identifying fields are used.</p>
+<h3>Sensitivity: earlier cohort with the Km F ≤ 55 filter</h3>
+<p>First-visit AUC [95% patient-cluster bootstrap CI], same model, folds and evaluation.</p>
+{e32sens}
 <h3>Table 1: first-visit eyes</h3>
 <p>Mean (SD) and median (IQR); P from a logistic GEE clustered by patient (exchangeable correlation), per standardised variable. Sex is not in the analysis data and must come from the clinical record.</p>
 {table1}
@@ -115,8 +118,8 @@ Patients are keyed by a pseudonymous hash. No identifying fields are used.</p>
 When several exams exist, the one with status "OK" is preferred, then the one with the fewest missing values.
 The fellow is chosen <b>without reading any label, CXL or keratoplasty field</b>. A fellow that was already treated contributes its measured values like any other.</p>
 <ul>
-<li>Fellow numeric parameters: available for 941 of 944 scans.</li>
-<li>Fellow maps: a same-day four-map composite of the other eye exists for 563 of 944 scans. Where it is missing, the fellow map features are missing (§10).</li>
+<li>Fellow numeric parameters: available for 959 of 962 scans.</li>
+<li>Fellow maps: a same-day four-map composite of the other eye exists for 573 of 962 scans. Where it is missing, the fellow map features are missing (§10).</li>
 </ul>
 
 <h2 id="N">5. Numeric inputs (171 columns)</h2>
@@ -162,9 +165,9 @@ not a scanner measurement, so it is <b>not</b> an input of the final model. A va
 <h2 id="train">9. Training rows and weighting</h2>
 <ul>
 <li><b>Cohort rows</b> of the training fold.</li>
-<li><b>Extra labelled exams</b>, used for training only and never scored. These are 1,487 additional single-visit exams (299 positive, 503 patients) from the raw export.
-They follow the cohort rules: complete numeric parameters, Km F ≤ 55, CXL eyes only before their CXL date, nothing on or after keratoplasty.
-Each extra exam has its own same-day fellow. Extras from cohort patients (900 rows) are used <b>only when that patient is in the training fold</b>.
+<li><b>Extra labelled exams</b>, used for training only and never scored. These are 1,741 additional single-visit exams (343 positive, 554 patients) from the raw export.
+They follow the cohort rules: complete numeric parameters, CXL eyes only before their CXL date, nothing on or after keratoplasty.
+Each extra exam has its own same-day fellow. Extras from cohort patients (991 rows) are used <b>only when that patient is in the training fold</b>.
 Extras have no map images, so their map features are missing and the scanned-eye map flag is 0.</li>
 <li><b>First-visit weight.</b> Cohort first-visit scans get sample weight 2 in the final fit of every member. All other rows get weight 1.</li>
 </ul>
@@ -221,7 +224,7 @@ Calibration is not reported: blend scores are within-fold ranks, not probabiliti
 
 <h2 id="strata">14. Stage and age strata</h2>
 <p>First-visit AUC of the final model within each stage. Two staging approaches are reported side by side.
-<b>A:</b> front mean keratometry Km F. Stage 4 (≥ 55 D) is almost empty by construction, because the cohort inclusion filter is Km F ≤ 55.
+<b>A:</b> front mean keratometry Km F. Stage 4 (≥ 55 D) is small: the steepest corneas are few in this clinic population.
 <b>B:</b> back mean radius Rm B. Whiskers are ± 1 patient-bootstrap standard error, shown for every stage with at least 2 referred and 2 not-referred eyes; hatched bars have fewer than 10 of either and should be read with caution.
 Every compared model by stage is in <a href="#stageall">Appendix F</a>.</p>
 {strata_img}
@@ -304,7 +307,7 @@ Ranks cannot be formed within a test fold for a single new scan. Instead, each m
 Report the number of configurations tried. State that the simplification traded 0.004 AUC for interpretability by a rule fixed before the result.</li>
 <li><b>Rank pooling.</b> Blend scores are within-fold ranks. The pooled AUC across folds is therefore slightly less directly comparable than per-repeat AUCs and paired deltas, which are the fair comparisons.</li>
 <li><b>Missing maps in training.</b> Extra exams have no maps: about 54% of the map-feature values in the training rows are imputed and flagged. All scored (cohort) scans have their own map.</li>
-<li><b>Stage 4 of approach A</b> holds only a few scans, all negative, because of the Km F ≤ 55 inclusion filter. This is by design and is not a model failure.</li>
+<li><b>Stage 4 of approach A</b> is small (Km F ≥ 55 D was excluded by the first study and is included since E32); read its AUC with its whisker.</li>
 <li><b>Explainability.</b> SHAP shows what the model uses, not what causes referral. Credit between scanned, fellow and difference encodings is not identifiable; use §15 for "the fellow eye adds X".</li>
 <li><b>Map features are new.</b> They are computed by this project from the decoded map images, not exported by the scanner; describe §7 in the methods.</li>
 </ul></div>

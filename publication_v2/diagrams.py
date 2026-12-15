@@ -21,17 +21,16 @@ COHORT_FUNNEL = [
     ('Image export, all scans', 1218, 677, 481, 283, None),
     ('All four maps present', 1017, 574, 413, 232, 'one or more of the four maps missing in the composite'),
     ('Complete numerics', 1017, 574, 413, 232, 'missing Pentacam numeric (none)'),
-    ('Km F ≤ 55 D', 997, 560, 401, 220, 'inclusion range of the original study (advanced cones)'),
-    ('Study cohort', 944, 523, 385, 167, 'scan on/after the eye’s CXL date (already treated)'),
+    ('Study cohort', 962, 535, 395, 177, 'scan on/after the eye’s CXL date (already treated)'),
 ]
-FIRST_VISIT = (523, 125)
+FIRST_VISIT = (535, 131)
 EXTRA_FUNNEL = [
     ('Raw Pentacam export', 11760, None, None, None, None),
     ('Patients of the CXL clinic', 4683, None, None, None,
      'patient not followed in the CXL clinic: label not comparable'),
-    ('Complete numerics, Km F ≤ 55 D', 4167, None, None, None, 'same rules as the cohort'),
-    ('Before CXL / keratoplasty', 2431, None, None, None, 'exam on/after CXL or keratoplasty, or CXL undated'),
-    ('Extra training exams', 1487, None, 503, 299, 'exam is one of the 944 cohort scans'),
+    ('Complete numerics', 4643, None, None, None, 'same rules as the cohort'),
+    ('Before CXL / keratoplasty', 2703, None, None, None, 'exam on/after CXL or keratoplasty, or CXL undated'),
+    ('Extra training exams', 1741, None, 554, 343, 'exam is one of the 962 cohort scans'),
 ]
 
 INK, MUTE, LINE = S.C['ink'], S.C['mute'], '#B8B8B8'
@@ -129,12 +128,12 @@ def fig_dataflow(history=False):
                                 fc='#FAFAF8', ec=LINE, lw=0.6))
     ax.text(0.025, 0.15, 'Training and evaluation', fontsize=6.8, fontweight='bold', va='top')
     ax.text(0.025, 0.118,
-            'Training rows per outer fold: the fold’s cohort scans + 1,487 extra labelled exams (no maps: R imputed, '
+            'Training rows per outer fold: the fold’s cohort scans + 1,741 extra labelled exams (no maps: R imputed, '
             'scanned-eye map flag 0); first-visit scans weight 2.\n'
             'Hyper-parameters: 4-fold patient-grouped inner CV per member.   Outer: 5-fold StratifiedGroupKFold by patient '
-            '× 5 repeats (944 scans, 385 patients).\n'
+            '× 5 repeats (962 scans, 395 patients).\n'
             'Blend in CV: mean of the members’ within-fold ranks.   Frozen model: each member’s percentile among its '
-            'scores on the 944 cohort scans, then the mean.\n'
+            'scores on the 962 cohort scans, then the mean.\n'
             'Explanations: exact TreeSHAP (XGBoost, LightGBM) and linear SHAP (LR) per member, divided by the SD of the '
             'member margin, then averaged.',
             fontsize=5.6, va='top', linespacing=1.5, color=INK)
