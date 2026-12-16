@@ -1,0 +1,90 @@
+/mnt5/home/hadar/kv2/kcref/decode_maps.py:68: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2260 composites; 962 cohort; 584 patients; 1.0 with all four maps decoded
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+/mnt5/home/hadar/kv2/kcref/decode_hr.py:29: RuntimeWarning: All-NaN slice encountered
+  out = np.nanmedian(b, -1)
+2260 composites; 962 cohort
+                          count    mean    std     min     25%     50%     75%     max
+pal_corneal_thickness    2260.0  31.000  0.000  31.000  31.000  31.000  31.000  31.000
+valid_corneal_thickness  2260.0   0.732  0.003   0.714   0.731   0.732   0.733   0.740
+pal_curvature_front      2260.0  31.000  0.000  31.000  31.000  31.000  31.000  31.000
+valid_curvature_front    2260.0   0.738  0.003   0.721   0.736   0.738   0.740   0.744
+pal_elevation_front      2260.0  31.000  0.000  31.000  31.000  31.000  31.000  31.000
+valid_elevation_front    2260.0   0.715  0.005   0.696   0.711   0.715   0.718   0.726
+pal_elevation_back       2260.0  31.000  0.000  31.000  31.000  31.000  31.000  31.000
+valid_elevation_back     2260.0   0.717  0.004   0.693   0.714   0.717   0.720   0.728
+(2260, 96) NaN fraction 0.0 rows all-NaN 0
