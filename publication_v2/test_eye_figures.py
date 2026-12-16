@@ -25,12 +25,15 @@ def test_side_wording():
     assert EF.eye_label('worse_IVA:') .startswith('IVA worse in examined eye than in fellow eye')
 
 
-def test_source_order_and_values():
-    got = {'Age': 0.5528, 'Fellow eye, numeric': 0.5196, 'Fellow eye, maps': 0.2142, 'Examined eye, maps': 0.1277,
-           'Examined eye, numeric': 0.0228, 'Maps available': 0.0214}
-    rows = EF.order_sources(got)
-    assert [r[0] for r in rows] == list(EF.SOURCE_EXPECT)
-    assert all(abs(v - EF.SOURCE_EXPECT[k]) < 0.0005 for k, v in rows)
+def test_source7_split_and_no_flags():
+    """v5_1: fig3b splits examined / fellow / difference into numeric and maps; flags are dropped."""
+    assert EF.source7('Pachy Min:') == 'own_num'
+    assert EF.source7('fel_IVA:') == 'fel_num'
+    assert EF.source7('asym_IVA:') == 'asym_num' and EF.source7('worse_IVA:') == 'asym_num'
+    assert EF.source7('R_own0') == 'R_own' and EF.source7('R_fel5') == 'R_fel' and EF.source7('R_asym10') == 'R_asym'
+    assert EF.source7('age') == 'age'
+    assert EF.source7('own_image') == 'flags' and EF.is_flag('has_fellow_image')
+    assert {g for g, _ in EF.SOURCE7.values()} == set(EF.GROUPS)
 
 
 def test_model_names():

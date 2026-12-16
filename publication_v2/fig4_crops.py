@@ -33,7 +33,15 @@ def pair_rows():
     sh = PL.load_shap('noH')
     pr, sub, s_fin, _ = PL.pairs(sh, info, 'noH')
     p, q = sub[pr.pos_idx.values], sub[pr.neg_idx.values]
-    k = int(np.argmax(s_fin[p] - s_fin[q]))
+    # v5_1 (user 2026-12-16): the earlier pair (largest gap) had a too-advanced fellow eye; choose a subtler case.
+    # Rule: both eyes in stage A1, both fellow eyes Km F < 48 D, pair ranked correctly, gap nearest the median
+    # gap of such pairs.
+    jf = list(sh['cols']).index('fel_Km F (D):')
+    gap = s_fin[p] - s_fin[q]
+    ok = (info['A'][p] == 1) & (info['A'][q] == 1) & (sh['raw'][p, jf] < 48) & (sh['raw'][q, jf] < 48) & (gap > 0)
+    cand = np.flatnonzero(ok)
+    k = int(cand[np.argmin(np.abs(gap[cand] - np.median(gap[cand])))])
+    print(f'pair {k}: {len(cand)} candidates, gap {gap[k]:.2f} (median {np.median(gap[cand]):.2f})')
     D = F.build(M.cohort())
     return [int(D['own'][p[k]]), int(D['felc'][p[k]]), int(D['own'][q[k]]), int(D['felc'][q[k]])]
 

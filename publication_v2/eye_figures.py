@@ -38,11 +38,22 @@ MIN_PT, MIN_LW = 7.0, 1.0
 # model names in the legends (internal run -> journal label)
 NAME = {'final': 'Both eyes', 'single': 'Single eye', 'age': 'Age only'}
 
-# the six information sources of fig3b: label, key in explain.source(), in display order (largest first)
-SOURCE_LABEL = {'age': 'Age', 'fellow_num': 'Fellow eye, numeric', 'fellow_maps': 'Fellow eye, maps',
-                'own_maps': 'Examined eye, maps', 'own_num': 'Examined eye, numeric', 'flags': 'Maps available'}
-SOURCE_EXPECT = {'Age': 0.553, 'Fellow eye, numeric': 0.520, 'Fellow eye, maps': 0.214,
-                 'Examined eye, maps': 0.128, 'Examined eye, numeric': 0.023, 'Maps available': 0.021}
+# fig3b (v5_1, user 2026-12-16): seven sources, the eye split into examined / fellow / difference, each into numeric
+# and map features; the 'maps available' flags are not shown. Key -> (group, kind).
+SOURCE7 = {'own_num': ('Examined eye', 'Numeric'), 'R_own': ('Examined eye', 'Maps'),
+           'fel_num': ('Fellow eye', 'Numeric'), 'R_fel': ('Fellow eye', 'Maps'),
+           'asym_num': ('Difference', 'Numeric'), 'R_asym': ('Difference', 'Maps'), 'age': ('Age', '')}
+GROUPS = ['Age', 'Examined eye', 'Fellow eye', 'Difference']
+
+
+def is_flag(col):
+    return E._split(col)[0] == 'flag'
+
+
+def source7(col):
+    """fig3b source key of a column ('flags' for the maps-available flags, which are dropped)."""
+    f = E.family(col)
+    return f if f in SOURCE7 else 'flags'
 
 
 # ------------------------------------------------------------------------------------------------ style
@@ -138,10 +149,9 @@ SIDE_NAME = {'own': 'Examined eye', 'fel': 'Fellow eye', 'asym': 'Difference'}
 
 
 def source_importance(sh, rows):
-    """Mean |SHAP| per eye by information source (difference features count under the fellow eye), largest
-    first: list of (label, value)."""
-    g = PL.group_importance(sh, rows, E.source)
-    return order_sources({SOURCE_LABEL[k]: v for k, v in g.items() if k in SOURCE_LABEL})
+    """Mean |grouped SHAP| per eye for the seven fig3b sources: dict key -> value (flags dropped)."""
+    g = PL.group_importance(sh, rows, source7)
+    return {k: v for k, v in g.items() if k in SOURCE7}
 
 
 def order_sources(d):
@@ -151,8 +161,8 @@ def order_sources(d):
 # ------------------------------------------------------------------------------------------------ figures
 def roc_panel(X, mask, name, w=W90):
     y, g = X.y[mask], X.g[mask]
-    curves = {NAME['final']: (X.P['noH'], S.C['noH'], '-'), NAME['single']: (X.rung[('L2b', 'noH')], S.C['L2b'], (0, (4, 2))),
-              NAME['age']: (X.pa, S.C['age'], (0, (1, 1.5)))}
+    curves = {NAME['final']: (X.P['noH'], S.C['noH'], '-'), NAME['single']: (X.rung[('L2b', 'noH')], S.C['L2b'], (0, (4, 2)))}
+    # v5_1 (user 2026-12-16): Age only removed from Fig 1b, S3 and S5
     fig, ax = plt.subplots(figsize=(w, w * 0.98), layout='constrained')
     frame(ax)
     ax.plot([0, 1], [0, 1], color='#9A9A9A', lw=1.0, ls=(0, (1, 2)), zorder=1)
@@ -190,8 +200,8 @@ def figS3_roc_allscans(X):
 def figS5_operating(X):
     y, g, fv = X.y, X.g, X.fv
     yf = y[fv]
-    curves = {NAME['final']: (X.P['noH'], S.C['noH'], '-'), NAME['single']: (X.rung[('L2b', 'noH')], S.C['L2b'], (0, (4, 2))),
-              NAME['age']: (X.pa, S.C['age'], (0, (1, 1.5)))}
+    curves = {NAME['final']: (X.P['noH'], S.C['noH'], '-'), NAME['single']: (X.rung[('L2b', 'noH')], S.C['L2b'], (0, (4, 2)))}
+    # v5_1 (user 2026-12-16): Age only removed from Fig 1b, S3 and S5
     fig = plt.figure(figsize=(W180, 72 * MM), layout='constrained')
     gs = fig.add_gridspec(1, 2, width_ratios=[1.15, 1])
     ax = fig.add_subplot(gs[0])
@@ -255,12 +265,14 @@ def fig2_stage_auc(X):
         ax.set_yticks(np.arange(0, 1.01, 0.2))
         ax.tick_params(labelleft=True)
         letter(ax, ltr, x=-0.13)
-    axes[0].set_ylabel('ROC-AUC')
+    for ax in axes:  # v5_1: y-axis title on both panels
+        ax.set_ylabel('ROC-AUC')
     save(fig, 'fig2_stage_auc')
 
 
 def _swarm(sh, fv, top=20):
-    imp = PL.col_importance(sh, fv)
+    imp = PL.col_importance(sh, fv).astype(float).copy()
+    imp[[is_flag(c) for c in sh['cols']]] = -np.inf  # v5_1: 'maps available' flags not shown in any SHAP figure
     return imp, np.argsort(imp)[::-1][:top][::-1]
 
 
@@ -302,21 +314,36 @@ def fig3a_shap_beeswarm(X):
 
 
 def fig3b_shap_sources(X):
+    """Grouped bars: age, then examined eye / fellow eye / difference, each with a numeric and a maps bar."""
     sh, fv = X.shs['noH'], X.fv
-    rows = source_importance(sh, fv)
-    fig, ax = plt.subplots(figsize=(W180, 52 * MM), layout='constrained')
+    d = source_importance(sh, fv)
+    col = {'Numeric': S.C['noH'], 'Maps': PL.shades(S.C['noH'])[1], '': '#8C8C8C'}
+    fig, ax = plt.subplots(figsize=(W180, 62 * MM), layout='constrained')
     frame(ax, 'x')
-    n = len(rows)
-    for i, (lab, v) in enumerate(rows):
-        ax.barh(n - 1 - i, v, height=0.62, color=S.C['noH'], zorder=2)
-        ax.text(v + 0.008, n - 1 - i, f'{v:.3f}', va='center', fontsize=7)
-    ax.set_yticks(range(n), [lab for lab, _ in rows[::-1]])
-    ax.tick_params(axis='y', length=0)
-    ax.set_xlim(0, 0.65)
-    ax.set_ylim(-0.6, n - 0.4)
-    ax.set_xlabel('Mean |SHAP| per eye')
+    y, ticks, labs, rows = 0.0, [], [], []
+    for gname in GROUPS[::-1]:
+        keys = [k for k, (g, _) in SOURCE7.items() if g == gname]
+        keys.sort(key=lambda k: SOURCE7[k][1] != 'Maps')  # numeric on top
+        ys = []
+        for k in keys:
+            v, kind = d[k], SOURCE7[k][1]
+            ax.barh(y, v, height=0.78, color=col[kind], edgecolor='white', lw=1.0, zorder=2)
+            ax.text(v + 0.006, y, f'{v:.3f}', va='center', fontsize=7)
+            if kind:
+                ax.text(-0.006, y, kind, va='center', ha='right', fontsize=7, color=S.C['mute'])
+            rows.append((f'{gname}, {kind.lower()}' if kind else gname, v))
+            ys.append(y)
+            y += 1
+        ticks.append(np.mean(ys))
+        labs.append(gname)
+        y += 0.6
+    ax.set_yticks(ticks, labs, fontweight='bold')
+    ax.tick_params(axis='y', length=0, pad=48)
+    ax.set_xlim(0, max(d.values()) * 1.15)
+    ax.set_ylim(-0.7, y - 0.9)
+    ax.set_xlabel('Mean |SHAP| per eye (how much the source moves the referral score)')
     save(fig, 'fig3b_shap_sources')
-    return rows
+    return rows[::-1]
 
 
 def _mini_board(ax, sec, side):
@@ -410,8 +437,7 @@ def main(names):
             print('  AUC [95% CI]:', {k: tuple(round(float(v), 3) for v in t) for k, t in r.items()})
         if n == 'fig3b_shap_sources':
             for lab, v in r:
-                flag = '' if abs(v - SOURCE_EXPECT[lab]) < 0.0005 else '   <-- MISMATCH vs ' + str(SOURCE_EXPECT[lab])
-                print(f'  {lab}: {v:.4f}{flag}')
+                print(f'  {lab}: {v:.4f}')
         if n == 'fig3a_shap_beeswarm':
             print('  rows:', *r, sep='\n    ')
 
