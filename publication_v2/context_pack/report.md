@@ -3,10 +3,10 @@
 # Predicting referral for corneal cross-linking from a single Pentacam visit
 
 
-Methods and results note for the algorithmic part of the paper. Generated 2026-12-06 by `publication_v2/build_report.py` from the logged results. Every number below is recomputed on each build. Aggregate data only.
+Methods and results note for the algorithmic part of the paper. Generated 2026-12-16 by `publication_v2/build_report.py` from the logged results. Every number below is recomputed on each build. Aggregate data only.
 
 
-**Headline.** The model sees one Pentacam visit: both eyes' numeric parameters, both eyes' four maps, and age. It predicts whether a keratoconic eye will be referred for corneal cross-linking (CXL). First-visit AUC: **0.786**.
+**Headline.** The model sees one Pentacam visit: both eyes' numeric parameters, both eyes' four maps, and age. It predicts whether a keratoconic eye will be referred for corneal cross-linking (CXL). First-visit AUC: **0.778**.
 
 
 **Model names used throughout.** **Numeric** = the Pentacam's numeric parameters (keratometry, pachymetry, indices) plus age. **Map features** = 96 measurements per eye computed from the four Pentacam maps (§7). **Age only**; **One eye: numeric + map features** (the scanned eye alone); **Both eyes: numeric**; **Both eyes: numeric + map features (final)** = the model of this paper. A variant that also uses the fellow eye's treatment history is in Appendix E only.
@@ -15,18 +15,18 @@ Methods and results note for the algorithmic part of the paper. Generated 2026-1
 ## Executive summary
 
 
-**In one paragraph.** From a single Pentacam visit (both eyes' numeric parameters and four maps, and age) the model predicts whether a keratoconic eye will be referred for corneal cross-linking. In 944 scans of 523 eyes (385 patients, 167 referred scans), cross-validated by patient, it reaches a first-visit ROC-AUC of **0.786**, against 0.680 for age alone and 0.684 for one eye's numeric and map features. The gain comes from the **fellow eye**. Within an age group the model still separates referred eyes (age-adjusted AUC 0.721). SHAP explanations point to the elevation maps, read through new **map features**: 96 fixed measurements per eye computed from the four maps (§7).
+**In one paragraph.** From a single Pentacam visit (both eyes' numeric parameters and four maps, and age) the model predicts whether a keratoconic eye will be referred for corneal cross-linking. In 962 scans of 535 eyes (395 patients, 177 referred scans), cross-validated by patient, it reaches a first-visit ROC-AUC of **0.778**, against 0.675 for age alone and 0.665 for one eye's numeric and map features. The gain comes from the **fellow eye**. Within an age group the model still separates referred eyes (age-adjusted AUC 0.709). SHAP explanations point to the elevation maps, read through new **map features**: 96 fixed measurements per eye computed from the four maps (§7).
 
 
-**Key findings** (first visit, 523 eyes, single-visit model)
+**Key findings** (first visit, 535 eyes, single-visit model)
 
-1. **Discrimination.** AUC 0.786 [0.741–0.830], against 0.680 for age alone (ΔAUC +0.106, P 0.0002) and 0.684 for one eye's numeric + map features (P 0.0002).
-2. **The fellow eye carries the gain.** Adding the fellow eye to a one-eye model (numeric + map features): ΔAUC +0.102 [+0.054, +0.154]. Adding map features to both eyes' numeric data: +0.018 [+0.001, +0.036].
-3. **Across disease stages.** AUC 0.77 in stage A1 (Km F < 48 D, 393 eyes), 0.81 in A2 and 0.88 in A3: the model works in early disease, where referral is hardest.
-4. **More than age.** Comparing only eyes of the same age group, the final model keeps an AUC of 0.721; a one-eye model falls to 0.556.
-5. **Matched pairs.** In 76 pairs matched on stage, Km F and age, the final model orders 76.3% correctly, against 59.2% for the one-eye model (sign test P 0.019).
+1. **Discrimination.** AUC 0.778 [0.732–0.821], against 0.675 for age alone (ΔAUC +0.102, P 0.0006) and 0.665 for one eye's numeric + map features (P 0.0002).
+2. **The fellow eye carries the gain.** Adding the fellow eye to a one-eye model (numeric + map features): ΔAUC +0.113 [+0.064, +0.164]. Adding map features to both eyes' numeric data: +0.013 [-0.004, +0.029].
+3. **Across disease stages.** AUC 0.77 in stage A1 (Km F < 48 D, 393 eyes), 0.83 in A2 and 0.86 in A3: the model works in early disease, where referral is hardest.
+4. **More than age.** Comparing only eyes of the same age group, the final model keeps an AUC of 0.709; a one-eye model falls to 0.519.
+5. **Matched pairs.** In 79 pairs matched on stage, Km F and age, the final model orders 75.9% correctly, against 54.4% for the one-eye model (sign test P 0.0023).
 6. **Where it looks.** Elevation maps dominate: front elevation nasal in the fellow eye and back elevation of the scanned eye (ES.7).
-7. **Operating point.** At sensitivity 0.90, specificity 0.467 [0.417–0.519]; the model flags 325/523 first-visit eyes.
+7. **Operating point.** At sensitivity 0.90, specificity 0.510 [0.457–0.561]; the model flags 316/535 first-visit eyes.
 
 
 
@@ -57,10 +57,10 @@ Both eyes of one visit → numeric parameters (171 columns) + 96 map features pe
 
 | model | AUC, first visit [95% CI] | AUC, all scans [95% CI] | per-repeat AUC, all scans (mean ± SD) |
 |---|---|---|---|
-| Both eyes: numeric + map features (final) | 0.786 [0.741–0.830] | 0.763 [0.709–0.813] | 0.757 ± 0.013 |
-| One eye: numeric + map features | 0.684 [0.629–0.736] | 0.665 [0.607–0.724] | — |
-| Both eyes: numeric | 0.768 [0.722–0.814] | 0.758 [0.704–0.805] | — |
-| Age only | 0.680 [0.621–0.734] | 0.661 [0.598–0.723] | — |
+| Both eyes: numeric + map features (final) | 0.778 [0.732–0.821] | 0.761 [0.710–0.810] | 0.755 ± 0.003 |
+| One eye: numeric + map features | 0.665 [0.614–0.717] | 0.643 [0.587–0.700] | — |
+| Both eyes: numeric | 0.764 [0.718–0.811] | 0.754 [0.702–0.806] | — |
+| Age only | 0.675 [0.628–0.731] | 0.659 [0.607–0.717] | — |
 
 
 
@@ -74,9 +74,9 @@ Both eyes of one visit → numeric parameters (171 columns) + 96 map features pe
 
 | comparison | AUC or ΔAUC | 95% CI | P, cluster bootstrap | P, DeLong |
 |---|---|---|---|---|
-| Final minus Age only | +0.106 | +0.052 to +0.161 | 0.0002 | 3.4e-05 |
-| Final minus One eye: numeric + map features | +0.102 | +0.055 to +0.152 | 0.0002 | 1.7e-05 |
-| Final minus Both eyes: numeric only | +0.018 | +0.001 to +0.036 | 0.041 | 0.039 |
+| Final minus Age only | +0.102 | +0.048 to +0.156 | 0.0006 | 7.3e-05 |
+| Final minus One eye: numeric + map features | +0.113 | +0.066 to +0.161 | 0.0002 | 1.4e-06 |
+| Final minus Both eyes: numeric only | +0.013 | -0.002 to +0.029 | 0.1 | 0.087 |
 
 
 
@@ -85,16 +85,16 @@ Both eyes of one visit → numeric parameters (171 columns) + 96 map features pe
 
 | model | scans | n | referred | patients | AUC [95% CI] |
 |---|---|---|---|---|---|
-| Final model | first visit (one per eye) | 523 | 125 | 385 | 0.786 [0.741–0.830] |
-| Final model | follow-up visits only | 421 | 42 | 179 | 0.733 [0.644–0.826] |
-| Final model | all scans | 944 | 167 | 385 | 0.763 [0.709–0.813] |
+| Final model | first visit (one per eye) | 535 | 131 | 395 | 0.778 [0.732–0.821] |
+| Final model | follow-up visits only | 427 | 46 | 181 | 0.743 [0.657–0.830] |
+| Final model | all scans | 962 | 177 | 395 | 0.761 [0.710–0.810] |
 
 
 
 ### ES.4 Where the gain comes from: the fellow eye
 
 
-Same learners and folds, refitted on nested input sets. Adding the fellow eye to a one-eye model: +0.102 [+0.054, +0.154]. Adding map features to both eyes' numeric data: +0.018 [+0.001, +0.036].
+Same learners and folds, refitted on nested input sets. Adding the fellow eye to a one-eye model: +0.113 [+0.064, +0.164]. Adding map features to both eyes' numeric data: +0.013 [-0.004, +0.029].
 
 
 [FIGURE: figures/02_performance/ladder.jpg]
@@ -132,10 +132,10 @@ The 20 most-used inputs and the direction of their effect (first visit; the same
 The five leading corneal sectors for the referral decision (first visit):
 
 1. **Front elevation**, 1–2 mm nasal (fellow eye): higher → referral
-2. **Front elevation**, 2–3 mm nasal (fellow eye): higher → referral
-3. **Back elevation**, 2–3 mm temporal (own eye): lower → referral
-4. **Back elevation**, 3–4 mm superior (own eye): higher → referral
-5. **Front elevation**, 0–1 mm superior (own − fellow): higher → referral
+2. **Back elevation**, 2–3 mm temporal (own eye): lower → referral
+3. **Front elevation**, 2–3 mm nasal (fellow eye): higher → referral
+4. **Front curvature**, 3–4 mm nasal (own eye): higher → referral
+5. **Back elevation**, 2–3 mm nasal (own − fellow): lower → referral
 
 
 [FIGURE: figures/06_reading_atlas/reading_map_noH.jpg]
@@ -167,12 +167,12 @@ At sensitivity 0.90 (thresholds set on the same out-of-fold scores, so descripti
 
 | scope | model | sensitivity | specificity [95% CI] | PPV | NPV | flagged |
 |---|---|---|---|---|---|---|
-| first visit (523 eyes) | Both eyes: numeric + map features (final) | 0.904 | 0.467 [0.417–0.519] | 0.348 | 0.939 | 325/523 |
-| first visit (523 eyes) | One eye: numeric + map features | 0.904 | 0.382 [0.329–0.436] | 0.315 | 0.927 | 359/523 |
-| first visit (523 eyes) | Age only | 0.904 | 0.405 [0.345–0.465] | 0.323 | 0.931 | 350/523 |
-| all scans (944, all visits) | Both eyes: numeric + map features (final) | 0.904 | 0.420 [0.365–0.479] | 0.251 | 0.953 | 602/944 |
-| all scans (944, all visits) | One eye: numeric + map features | 0.904 | 0.394 [0.333–0.452] | 0.243 | 0.950 | 622/944 |
-| all scans (944, all visits) | Age only | 0.904 | 0.393 [0.323–0.459] | 0.242 | 0.950 | 623/944 |
+| first visit (535 eyes) | Both eyes: numeric + map features (final) | 0.901 | 0.510 [0.457–0.561] | 0.373 | 0.941 | 316/535 |
+| first visit (535 eyes) | One eye: numeric + map features | 0.901 | 0.391 [0.340–0.445] | 0.324 | 0.924 | 364/535 |
+| first visit (535 eyes) | Age only | 0.901 | 0.401 [0.345–0.459] | 0.328 | 0.926 | 360/535 |
+| all scans (962, all visits) | Both eyes: numeric + map features (final) | 0.904 | 0.414 [0.361–0.471] | 0.258 | 0.950 | 620/962 |
+| all scans (962, all visits) | One eye: numeric + map features | 0.904 | 0.378 [0.322–0.437] | 0.247 | 0.946 | 648/962 |
+| all scans (962, all visits) | Age only | 0.904 | 0.396 [0.336–0.460] | 0.252 | 0.948 | 634/962 |
 
 
 
@@ -232,10 +232,25 @@ Executive summary (above)
 **Task.** Given one Pentacam examination of a keratoconic eye, estimate the probability that the eye will be referred for corneal cross-linking. The prediction is per scan. The clinical claim is for the **first visit**, i.e. the earliest scan of each eye in the cohort.
 
 
-**Label.** `y = 1` if the eye was cross-linked at any time according to the clinic's treatment sheet. Positive scans are those taken before the CXL date. Scans taken after an eye's CXL are excluded from the cohort. Positive scans fall 0–6 months before CXL (91), 6–12 months (41), 12–24 months (24) and more than 24 months (11).
+**Label.** `y = 1` if the eye was cross-linked at any time according to the clinic's treatment sheet. Positive scans are those taken before the CXL date. Scans taken after an eye's CXL are excluded from the cohort. Positive scans fall 0–6 months before CXL (97), 6–12 months (43), 12–24 months (24) and more than 24 months (13).
 
 
-**Cohort.** 944 scans, 523 eyes, 385 patients, 167 positive scans. First visit: 523 eyes, 125 positive. Age 28.9 ± 9.5 years (range 15–69). Inclusion follows the original study: keratoconus, complete numeric parameters, a four-map composite image, and front mean keratometry `Km F ≤ 55 D`. Scan dates are parsed from the image file, because the export's own date field has day/month swaps. Patients are keyed by a pseudonymous hash. No identifying fields are used.
+**Cohort.** 962 scans, 535 eyes, 395 patients, 177 positive scans. First visit: 535 eyes, 131 positive. Age 28.9 ± 9.5 years (range 15–69). Inclusion: keratoconus, complete numeric parameters and a four-map composite image. The first study also required front mean keratometry `Km F ≤ 55 D`; that filter had no recorded reason and removed mostly cross-linked eyes, so it was dropped (E32, 2026-12-15). The earlier cohort with the filter (944 scans, 523 eyes) is reported as a sensitivity result (table below). Scan dates are parsed from the image file, because the export's own date field has day/month swaps. Patients are keyed by a pseudonymous hash. No identifying fields are used.
+
+
+### Sensitivity: earlier cohort with the Km F ≤ 55 filter
+
+
+First-visit AUC [95% patient-cluster bootstrap CI], same model, folds and evaluation.
+
+
+| model | earlier cohort, Km F ≤ 55 (944 scans) | current cohort, no Km F filter (962 scans) |
+|---|---|---|
+| Both eyes: numeric + map features (final) | 0.786 [0.741–0.830] | 0.778 [0.732–0.821] |
+| One eye: numeric + map features | 0.684 [0.629–0.736] | 0.665 [0.614–0.717] |
+| Both eyes: numeric | 0.768 [0.722–0.814] | 0.764 [0.718–0.811] |
+| Final model with the 11 derived indices (E28) | 0.790 [0.744–0.835] | 0.780 [0.736–0.823] |
+
 
 
 ### Table 1: first-visit eyes
@@ -246,12 +261,12 @@ Mean (SD) and median (IQR); P from a logistic GEE clustered by patient (exchange
 
 | variable | not referred, mean (SD) | not referred, median (IQR) | referred, mean (SD) | referred, median (IQR) | total, mean (SD) | total, median (IQR) | GEE P (patient-clustered) |
 |---|---|---|---|---|---|---|---|
-| Age, years | 30.8 (10.8) | 28.5 (23.0–37.0) | 24.6 (6.0) | 24.0 (20.0–27.0) | 29.3 (10.2) | 27.0 (22.0–34.0) | 1.25e-08 |
-| Km F, D | 46.4 (3.3) | 45.8 (44.1–48.3) | 46.0 (3.0) | 45.7 (44.0–47.3) | 46.3 (3.2) | 45.7 (44.1–47.9) | 0.0904 |
-| Kmax, D | 51.9 (6.0) | 51.0 (46.8–56.2) | 52.0 (6.2) | 51.0 (46.6–55.7) | 51.9 (6.1) | 51.0 (46.8–56.0) | 0.305 |
-| Thinnest pachymetry, µm | 479.9 (43.7) | 482.0 (450.0–511.0) | 477.3 (39.2) | 479.0 (450.0–499.0) | 479.3 (42.7) | 480.0 (450.0–508.0) | 0.707 |
-| Rm B, mm | 5.9 (0.5) | 6.0 (5.5–6.3) | 6.0 (0.5) | 6.0 (5.7–6.3) | 5.9 (0.5) | 6.0 (5.5–6.3) | 0.0861 |
-| Right eyes, n (%) | 236 (59%) | — | 77 (62%) | — | 313 (60%) | — | 0.724 (χ², eyes) |
+| Age, years | 30.8 (10.7) | 28.5 (23.0–37.0) | 24.6 (6.0) | 24.0 (20.0–27.5) | 29.3 (10.1) | 27.0 (22.0–34.0) | 4.65e-09 |
+| Km F, D | 46.6 (3.6) | 45.8 (44.2–48.4) | 46.5 (3.8) | 45.8 (44.1–47.8) | 46.6 (3.6) | 45.8 (44.1–48.2) | 0.478 |
+| Kmax, D | 52.1 (6.4) | 51.1 (46.9–56.3) | 52.7 (6.8) | 51.6 (46.7–56.5) | 52.3 (6.5) | 51.2 (46.8–56.3) | 0.579 |
+| Thinnest pachymetry, µm | 478.7 (44.6) | 479.5 (448.0–510.2) | 474.3 (40.9) | 478.0 (447.0–499.0) | 477.6 (43.7) | 479.0 (448.0–508.0) | 0.983 |
+| Rm B, mm | 5.9 (0.6) | 6.0 (5.5–6.3) | 5.9 (0.6) | 6.0 (5.6–6.3) | 5.9 (0.6) | 6.0 (5.5–6.3) | 0.312 |
+| Right eyes, n (%) | 240 (59%) | — | 80 (61%) | — | 320 (60%) | — | 0.814 (χ², eyes) |
 
 
 
@@ -260,11 +275,11 @@ Patients and eyes (first visit):
 
 | patients | with two eyes | with ≥1 referred eye | with both eyes referred |
 |---|---|---|---|
-| 385 | 138 | 105 | 20 |
+| 395 | 140 | 110 | 21 |
 
 
 
-Cohort age range 15–69 y; first-visit eyes < 18 y: 22; cohort scans with thinnest pachymetry < 370 µm: 0; extra training exams with thinnest pachymetry < 370 µm: 49 of 1487.
+Cohort age range 15–69 y; first-visit eyes < 18 y: 23; cohort scans with thinnest pachymetry < 370 µm: 0; extra training exams with thinnest pachymetry < 370 µm: 178 of 1741.
 
 
 ### Cohort and training-row filtering
@@ -286,8 +301,7 @@ Rows removed at each rule and why: (a) the evaluated study cohort; (b) the extra
 | Image export, all scans | 1218 | 677 | 481 | 283 | <NA> | — |
 | All four maps present | 1017 | 574 | 413 | 232 | 201 | one or more of the four maps missing in the composite |
 | Complete numerics | 1017 | 574 | 413 | 232 | 0 | missing Pentacam numeric (none) |
-| Km F ≤ 55 D | 997 | 560 | 401 | 220 | 20 | inclusion range of the original study (advanced cones) |
-| Study cohort | 944 | 523 | 385 | 167 | 53 | scan on/after the eye’s CXL date (already treated) |
+| Study cohort | 962 | 535 | 395 | 177 | 55 | scan on/after the eye’s CXL date (already treated) |
 
 
 
@@ -298,9 +312,9 @@ Rows removed at each rule and why: (a) the evaluated study cohort; (b) the extra
 |---|---|---|---|---|---|---|
 | Raw Pentacam export | 11760 | <NA> | <NA> | <NA> | <NA> | — |
 | Patients of the CXL clinic | 4683 | <NA> | <NA> | <NA> | 7077 | patient not followed in the CXL clinic: label not comparable |
-| Complete numerics, Km F ≤ 55 D | 4167 | <NA> | <NA> | <NA> | 516 | same rules as the cohort |
-| Before CXL / keratoplasty | 2431 | <NA> | <NA> | <NA> | 1736 | exam on/after CXL or keratoplasty, or CXL undated |
-| Extra training exams | 1487 | <NA> | 503 | 299 | 944 | exam is one of the 944 cohort scans |
+| Complete numerics | 4643 | <NA> | <NA> | <NA> | 40 | same rules as the cohort |
+| Before CXL / keratoplasty | 2703 | <NA> | <NA> | <NA> | 1940 | exam on/after CXL or keratoplasty, or CXL undated |
+| Extra training exams | 1741 | <NA> | 554 | 343 | 962 | exam is one of the 962 cohort scans |
 
 
 
@@ -363,8 +377,8 @@ The input has 461 columns (171 numeric + 288 map features + 2 flags).
 For each scan, the fellow is the other eye's examination on the **same calendar day**. It is found in the full raw Pentacam export of the clinic, about 11,760 exams. When several exams exist, the one with status "OK" is preferred, then the one with the fewest missing values. The fellow is chosen **without reading any label, CXL or keratoplasty field**. A fellow that was already treated contributes its measured values like any other.
 
 
-- Fellow numeric parameters: available for 941 of 944 scans.
-- Fellow maps: a same-day four-map composite of the other eye exists for 563 of 944 scans. Where it is missing, the fellow map features are missing (§10).
+- Fellow numeric parameters: available for 959 of 962 scans.
+- Fellow maps: a same-day four-map composite of the other eye exists for 573 of 962 scans. Where it is missing, the fellow map features are missing (§10).
 
 
 ## 5. Numeric inputs (171 columns)
@@ -439,17 +453,17 @@ The full list of 96 measurements is Appendix B. The figure shows the geometry on
 
 | map feature | scanner value | scans | Pearson r | median difference (map − scanner) | median \|difference\| |
 |---|---|---|---|---|---|
-| Thinnest thickness (µm) | Pachy Min | 944 | 0.991 | +0.00 | 5.00 |
-| Central thickness, mean of 0–1 mm sectors (µm) | Pachy Apex | 944 | 0.998 | +4.99 | 4.99 |
-| Thinnest point distance from centre (mm) | Pachy Min position | 944 | 0.331 | +0.12 | 0.20 |
-| Maximum front curvature within 4 mm (D) | KMax | 944 | 0.968 | -0.10 | 0.40 |
+| Thinnest thickness (µm) | Pachy Min | 962 | 0.991 | +0.00 | 5.00 |
+| Central thickness, mean of 0–1 mm sectors (µm) | Pachy Apex | 962 | 0.998 | +5.00 | 5.00 |
+| Thinnest point distance from centre (mm) | Pachy Min position | 962 | 0.337 | +0.12 | 0.20 |
+| Maximum front curvature within 4 mm (D) | KMax | 962 | 0.958 | -0.10 | 0.50 |
 
 
 
 Thinnest-point values and positions are read from a colour scale with 20 µm steps and a 0.07 mm grid, so small offsets are expected; the near-identical ranking (Pearson r) is what matters for a model.
 
 
-**What they add.** Adding map features to both eyes' numeric data raises the first-visit AUC by +0.018 [+0.001, +0.036] (paired, §15). Map features carry 23% of the model's total SHAP attribution, and 7 of the 20 most-used features are map features (§16). Their main role is explanatory: they tell the clinician where on which cornea the model sees risk (§17 and Appendix C).
+**What they add.** Adding map features to both eyes' numeric data raises the first-visit AUC by +0.013 [-0.004, +0.029] (paired, §15). Map features carry 23% of the model's total SHAP attribution, and 6 of the 20 most-used features are map features (§16). Their main role is explanatory: they tell the clinician where on which cornea the model sees risk (§17 and Appendix C).
 
 
 ## 8. Fellow-eye treatment history
@@ -462,7 +476,7 @@ The clinic's treatment sheet records when the fellow eye was cross-linked or gra
 
 
 - **Cohort rows** of the training fold.
-- **Extra labelled exams**, used for training only and never scored. These are 1,487 additional single-visit exams (299 positive, 503 patients) from the raw export. They follow the cohort rules: complete numeric parameters, Km F ≤ 55, CXL eyes only before their CXL date, nothing on or after keratoplasty. Each extra exam has its own same-day fellow. Extras from cohort patients (900 rows) are used **only when that patient is in the training fold**. Extras have no map images, so their map features are missing and the scanned-eye map flag is 0.
+- **Extra labelled exams**, used for training only and never scored. These are 1,741 additional single-visit exams (343 positive, 554 patients) from the raw export. They follow the cohort rules: complete numeric parameters, CXL eyes only before their CXL date, nothing on or after keratoplasty. Each extra exam has its own same-day fellow. Extras from cohort patients (991 rows) are used **only when that patient is in the training fold**. Extras have no map images, so their map features are missing and the scanned-eye map flag is 0.
 - **First-visit weight.** Cohort first-visit scans get sample weight 2 in the final fit of every member. All other rows get weight 1.
 
 
@@ -499,7 +513,7 @@ All hyper-parameters are chosen by **4-fold patient-grouped stratified inner CV 
 
 - **Outer CV:** 5-fold `StratifiedGroupKFold` grouped by patient, so both eyes and all visits of a patient stay in the same fold. Repeated 5 times with seeds 2026–2030.
 - **Pooled score:** each scan's out-of-fold score is averaged over the 5 repeats.
-- **First-visit AUC** (primary): the same scores restricted to the earliest cohort scan of each eye (523 eyes).
+- **First-visit AUC** (primary): the same scores restricted to the earliest cohort scan of each eye (535 eyes).
 - **95% CI:** patient-cluster bootstrap, 1,000 resamples of patients.
 - **Paired comparisons:** the same patient bootstrap applied to the AUC difference of two models scored on the same eyes.
 - **P values:** model comparisons by a two-sided patient-cluster bootstrap test (10,000 resamples; primary, since one patient can contribute two eyes) and by DeLong's test for correlated AUCs (reference, assumes independent eyes). Table 1 by logistic GEE clustered by patient. Matched pairs by a two-sided sign test.
@@ -514,10 +528,10 @@ All hyper-parameters are chosen by **4-fold patient-grouped stratified inner CV 
 
 | model | AUC, first visit [95% CI] | AUC, all scans [95% CI] | per-repeat AUC, all scans (mean ± SD) |
 |---|---|---|---|
-| Both eyes: numeric + map features (final) | 0.786 [0.741–0.830] | 0.763 [0.709–0.813] | 0.757 ± 0.013 |
-| One eye: numeric + map features | 0.684 [0.629–0.736] | 0.665 [0.607–0.724] | — |
-| Both eyes: numeric | 0.768 [0.722–0.814] | 0.758 [0.704–0.805] | — |
-| Age only | 0.680 [0.621–0.734] | 0.661 [0.598–0.723] | — |
+| Both eyes: numeric + map features (final) | 0.778 [0.732–0.821] | 0.761 [0.710–0.810] | 0.755 ± 0.003 |
+| One eye: numeric + map features | 0.665 [0.614–0.717] | 0.643 [0.587–0.700] | — |
+| Both eyes: numeric | 0.764 [0.718–0.811] | 0.754 [0.702–0.806] | — |
+| Age only | 0.675 [0.628–0.731] | 0.659 [0.607–0.717] | — |
 
 
 
@@ -531,17 +545,17 @@ All hyper-parameters are chosen by **4-fold patient-grouped stratified inner CV 
 
 | comparison | AUC or ΔAUC | 95% CI | P, cluster bootstrap | P, DeLong | P, Mann–Whitney (AUC = 0.5) |
 |---|---|---|---|---|---|
-| Final model (both eyes, numeric + map features): AUC vs 0.5 | 0.786 |  |  |  | 4.2e-22 |
-| Age only: AUC vs 0.5 | 0.680 |  |  |  | 1.2e-09 |
-| One eye: numeric + map features: AUC vs 0.5 | 0.684 |  |  |  | 5e-10 |
-| Both eyes: numeric only: AUC vs 0.5 | 0.768 |  |  |  | 1.4e-19 |
-| Final minus Age only | +0.106 | +0.052 to +0.161 | 0.0002 | 3.4e-05 |  |
-| Final minus One eye: numeric + map features | +0.102 | +0.055 to +0.152 | 0.0002 | 1.7e-05 |  |
-| Final minus Both eyes: numeric only | +0.018 | +0.001 to +0.036 | 0.041 | 0.039 |  |
+| Final model (both eyes, numeric + map features): AUC vs 0.5 | 0.778 |  |  |  | 1.2e-21 |
+| Age only: AUC vs 0.5 | 0.675 |  |  |  | 1.5e-09 |
+| One eye: numeric + map features: AUC vs 0.5 | 0.665 |  |  |  | 1.5e-08 |
+| Both eyes: numeric only: AUC vs 0.5 | 0.764 |  |  |  | 9.4e-20 |
+| Final minus Age only | +0.102 | +0.048 to +0.156 | 0.0006 | 7.3e-05 |  |
+| Final minus One eye: numeric + map features | +0.113 | +0.066 to +0.161 | 0.0002 | 1.4e-06 |  |
+| Final minus Both eyes: numeric only | +0.013 | -0.002 to +0.029 | 0.1 | 0.087 |  |
 
 
 
-Sensitivity analysis for two eyes per patient: One random eye per patient (1000 draws): AUC median 0.788, 2.5–97.5 percentile 0.768–0.808.
+Sensitivity analysis for two eyes per patient: One random eye per patient (1000 draws): AUC median 0.779, 2.5–97.5 percentile 0.761–0.797.
 
 
 ### 13.3 Paired comparisons (patient-cluster bootstrap)
@@ -552,10 +566,10 @@ The last row is the E31 ablation: the final model minus the same model with the 
 
 | model | minus | ΔAUC first visit [95% CI] | ΔAUC all scans [95% CI] | P(Δ > 0), first visit |
 |---|---|---|---|---|
-| Final model | Age only | +0.107 [+0.050, +0.164] | +0.102 [+0.039, +0.165] | 1.000 |
-| Final model | One eye: numeric + map features | +0.102 [+0.054, +0.154] | +0.097 [+0.042, +0.155] | 1.000 |
-| Final model | Both eyes: numeric | +0.018 [+0.001, +0.036] | +0.006 [-0.015, +0.025] | 0.980 |
-| Final model | Same model with 11 derived indices (E28) | -0.004 [-0.010, +0.003] | -0.005 [-0.011, +0.001] | 0.101 |
+| Final model | Age only | +0.102 [+0.042, +0.153] | +0.101 [+0.038, +0.163] | 1.000 |
+| Final model | One eye: numeric + map features | +0.113 [+0.064, +0.164] | +0.118 [+0.064, +0.174] | 1.000 |
+| Final model | Both eyes: numeric | +0.013 [-0.004, +0.029] | +0.007 [-0.012, +0.024] | 0.943 |
+| Final model | Same model with 11 derived indices (E28) | -0.003 [-0.008, +0.003] | -0.002 [-0.008, +0.004] | 0.177 |
 
 
 
@@ -578,9 +592,9 @@ Members of the E28 blend (all columns, including the derived indices); member ru
 
 | model | scans | n | referred | patients | AUC [95% CI] |
 |---|---|---|---|---|---|
-| Final model | first visit (one per eye) | 523 | 125 | 385 | 0.786 [0.741–0.830] |
-| Final model | follow-up visits only | 421 | 42 | 179 | 0.733 [0.644–0.826] |
-| Final model | all scans | 944 | 167 | 385 | 0.763 [0.709–0.813] |
+| Final model | first visit (one per eye) | 535 | 131 | 395 | 0.778 [0.732–0.821] |
+| Final model | follow-up visits only | 427 | 46 | 181 | 0.743 [0.657–0.830] |
+| Final model | all scans | 962 | 177 | 395 | 0.761 [0.710–0.810] |
 
 
 
@@ -597,25 +611,25 @@ First visit (E30, pre-declared). (a) Precision–recall curves, smoothed by inte
 
 | model | average precision [95% CI] | prevalence |
 |---|---|---|
-| Both eyes: numeric + map features (final) | 0.485 [0.401–0.588] | 0.239 |
-| One eye: numeric + map features | 0.366 [0.293–0.463] | 0.239 |
-| Age only | 0.327 [0.261–0.412] | 0.239 |
+| Both eyes: numeric + map features (final) | 0.472 [0.393–0.569] | 0.245 |
+| One eye: numeric + map features | 0.342 [0.281–0.430] | 0.245 |
+| Age only | 0.338 [0.278–0.411] | 0.245 |
 
 
 
 | method | target sensitivity | sensitivity | specificity [95% CI] | PPV | NPV | eyes flagged |
 |---|---|---|---|---|---|---|
-| Both eyes: numeric + map features (final) | 0.80 | 0.800 | 0.663 [0.616–0.712] | 0.427 | 0.913 | 234/523 |
-| Both eyes: numeric + map features (final) | 0.90 | 0.904 | 0.467 [0.417–0.519] | 0.348 | 0.939 | 325/523 |
-| Both eyes: numeric + map features (final) | 0.95 | 0.952 | 0.394 [0.344–0.443] | 0.331 | 0.963 | 360/523 |
-| One eye: numeric + map features | 0.80 | 0.800 | 0.500 [0.443–0.558] | 0.334 | 0.888 | 299/523 |
-| One eye: numeric + map features | 0.90 | 0.904 | 0.382 [0.329–0.436] | 0.315 | 0.927 | 359/523 |
-| One eye: numeric + map features | 0.95 | 0.952 | 0.234 [0.186–0.281] | 0.281 | 0.939 | 424/523 |
-| Age only | 0.80 | 0.800 | 0.518 [0.459–0.576] | 0.342 | 0.892 | 292/523 |
-| Age only | 0.90 | 0.904 | 0.405 [0.345–0.465] | 0.323 | 0.931 | 350/523 |
-| Age only | 0.95 | 0.952 | 0.307 [0.251–0.364] | 0.301 | 0.953 | 395/523 |
+| Both eyes: numeric + map features (final) | 0.80 | 0.802 | 0.653 [0.611–0.699] | 0.429 | 0.910 | 245/535 |
+| Both eyes: numeric + map features (final) | 0.90 | 0.901 | 0.510 [0.457–0.561] | 0.373 | 0.941 | 316/535 |
+| Both eyes: numeric + map features (final) | 0.95 | 0.954 | 0.359 [0.312–0.407] | 0.326 | 0.960 | 384/535 |
+| One eye: numeric + map features | 0.80 | 0.802 | 0.478 [0.422–0.534] | 0.332 | 0.881 | 316/535 |
+| One eye: numeric + map features | 0.90 | 0.901 | 0.391 [0.340–0.445] | 0.324 | 0.924 | 364/535 |
+| One eye: numeric + map features | 0.95 | 0.954 | 0.245 [0.197–0.292] | 0.291 | 0.943 | 430/535 |
+| Age only | 0.80 | 0.802 | 0.498 [0.445–0.555] | 0.341 | 0.885 | 308/535 |
+| Age only | 0.90 | 0.901 | 0.401 [0.345–0.459] | 0.328 | 0.926 | 360/535 |
+| Age only | 0.95 | 0.954 | 0.307 [0.260–0.358] | 0.309 | 0.954 | 405/535 |
 
-#### All scans (944 scans, all visits)
+#### All scans (962 scans, all visits)
 
 The same analysis over every cohort scan; the threshold is set over all scans, and CIs are patient-cluster bootstrap.
 
@@ -625,22 +639,22 @@ The same analysis over every cohort scan; the threshold is set over all scans, a
 
 | method | target sensitivity | sensitivity | specificity [95% CI] | PPV | NPV | scans flagged |
 |---|---|---|---|---|---|---|
-| Both eyes: numeric + map features (final) | 0.80 | 0.802 | 0.633 [0.578–0.695] | 0.320 | 0.937 | 419/944 |
-| Both eyes: numeric + map features (final) | 0.90 | 0.904 | 0.420 [0.365–0.479] | 0.251 | 0.953 | 602/944 |
-| Both eyes: numeric + map features (final) | 0.95 | 0.952 | 0.318 [0.261–0.371] | 0.231 | 0.969 | 689/944 |
-| One eye: numeric + map features | 0.80 | 0.802 | 0.494 [0.425–0.560] | 0.254 | 0.921 | 527/944 |
-| One eye: numeric + map features | 0.90 | 0.904 | 0.394 [0.333–0.452] | 0.243 | 0.950 | 622/944 |
-| One eye: numeric + map features | 0.95 | 0.952 | 0.175 [0.133–0.220] | 0.199 | 0.944 | 800/944 |
-| Age only | 0.80 | 0.802 | 0.502 [0.431–0.572] | 0.257 | 0.922 | 521/944 |
-| Age only | 0.90 | 0.904 | 0.393 [0.323–0.459] | 0.242 | 0.950 | 623/944 |
-| Age only | 0.95 | 0.952 | 0.292 [0.234–0.358] | 0.224 | 0.966 | 709/944 |
+| Both eyes: numeric + map features (final) | 0.80 | 0.802 | 0.633 [0.579–0.696] | 0.330 | 0.934 | 430/962 |
+| Both eyes: numeric + map features (final) | 0.90 | 0.904 | 0.414 [0.361–0.471] | 0.258 | 0.950 | 620/962 |
+| Both eyes: numeric + map features (final) | 0.95 | 0.955 | 0.317 [0.268–0.371] | 0.240 | 0.969 | 705/962 |
+| One eye: numeric + map features | 0.80 | 0.802 | 0.459 [0.399–0.519] | 0.250 | 0.911 | 567/962 |
+| One eye: numeric + map features | 0.90 | 0.904 | 0.378 [0.322–0.437] | 0.247 | 0.946 | 648/962 |
+| One eye: numeric + map features | 0.95 | 0.955 | 0.203 [0.163–0.248] | 0.213 | 0.952 | 795/962 |
+| Age only | 0.80 | 0.802 | 0.487 [0.421–0.554] | 0.261 | 0.916 | 545/962 |
+| Age only | 0.90 | 0.904 | 0.396 [0.336–0.460] | 0.252 | 0.948 | 634/962 |
+| Age only | 0.95 | 0.955 | 0.293 [0.242–0.350] | 0.233 | 0.966 | 724/962 |
 
 
 
 ## 14. Stage and age strata
 
 
-First-visit AUC of the final model within each stage. Two staging approaches are reported side by side. **A:** front mean keratometry Km F. Stage 4 (≥ 55 D) is almost empty by construction, because the cohort inclusion filter is Km F ≤ 55. **B:** back mean radius Rm B. Whiskers are ± 1 patient-bootstrap standard error, shown for every stage with at least 2 referred and 2 not-referred eyes; hatched bars have fewer than 10 of either and should be read with caution. Every compared model by stage is in Appendix F.
+First-visit AUC of the final model within each stage. Two staging approaches are reported side by side. **A:** front mean keratometry Km F. Stage 4 (≥ 55 D) is small: the steepest corneas are few in this clinic population. **B:** back mean radius Rm B. Whiskers are ± 1 patient-bootstrap standard error, shown for every stage with at least 2 referred and 2 not-referred eyes; hatched bars have fewer than 10 of either and should be read with caution. Every compared model by stage is in Appendix F.
 
 
 [FIGURE: figures/02_performance/stage_auc_final.jpg]
@@ -654,18 +668,18 @@ First-visit AUC of the final model within each stage. Two staging approaches are
 
 | stratification | stratum | eyes | referred | AUC Final model [95% CI] | AUC age only |
 |---|---|---|---|---|---|
-| A (Km F, D) | 1: < 48 | 393 | 100 | 0.772 [0.716–0.824] | 0.637 [0.576–0.699] |
-| A (Km F, D) | 2: 48–53 | 105 | 18 | 0.810 [0.719–0.898] | 0.781 [0.671–0.880] |
-| A (Km F, D) | 3: 53–55 | 22 | 7 | 0.876 [0.700–1.000] | 0.952 [0.850–1.000] |
-| A (Km F, D) | 4: ≥ 55 | 3 | 0 | — | — |
-| B (Rm B, mm) | 1: ≥ 5.70 | 361 | 91 | 0.780 [0.720–0.832] | 0.638 [0.576–0.695] |
-| B (Rm B, mm) | 2: 5.15–5.70 | 102 | 24 | 0.778 [0.656–0.888] | 0.708 [0.577–0.834] |
-| B (Rm B, mm) | 3: 4.95–5.15 | 35 | 5 | 0.780 [0.614–0.942] | 0.830 [0.625–1.000] |
-| B (Rm B, mm) | 4: < 4.95 | 25 | 5 | 0.890 [0.762–1.000] | 0.945 [0.861–1.000] |
-| age group (years) | 1: < 22 | 120 | 44 | 0.632 [0.521–0.740] | 0.378 [0.267–0.491] |
-| age group (years) | 2: 22–26 | 133 | 44 | 0.714 [0.619–0.803] | 0.497 [0.383–0.605] |
-| age group (years) | 3: 27–33 | 132 | 29 | 0.817 [0.733–0.902] | 0.610 [0.499–0.728] |
-| age group (years) | 4: ≥ 34 | 138 | 8 | 0.754 [0.605–0.926] | 0.590 [0.388–0.858] |
+| A (Km F, D) | 1: < 48 | 393 | 100 | 0.766 [0.711–0.817] | 0.638 [0.577–0.699] |
+| A (Km F, D) | 2: 48–53 | 105 | 18 | 0.833 [0.744–0.915] | 0.786 [0.672–0.884] |
+| A (Km F, D) | 3: 53–55 | 22 | 7 | 0.857 [0.675–1.000] | 0.924 [0.792–1.000] |
+| A (Km F, D) | 4: ≥ 55 | 15 | 6 | 0.630 [0.333–0.923] | 0.741 [0.455–1.000] |
+| B (Rm B, mm) | 1: ≥ 5.70 | 361 | 91 | 0.772 [0.713–0.824] | 0.639 [0.578–0.696] |
+| B (Rm B, mm) | 2: 5.15–5.70 | 102 | 24 | 0.797 [0.675–0.909] | 0.711 [0.583–0.839] |
+| B (Rm B, mm) | 3: 4.95–5.15 | 35 | 5 | 0.827 [0.606–1.000] | 0.837 [0.626–1.000] |
+| B (Rm B, mm) | 4: < 4.95 | 37 | 11 | 0.727 [0.567–0.880] | 0.809 [0.647–0.940] |
+| age group (years) | 1: < 22 | 124 | 46 | 0.632 [0.519–0.734] | 0.408 [0.298–0.514] |
+| age group (years) | 2: 22–26 | 134 | 44 | 0.691 [0.598–0.781] | 0.499 [0.388–0.608] |
+| age group (years) | 3: 27–33 | 136 | 33 | 0.793 [0.698–0.879] | 0.570 [0.453–0.689] |
+| age group (years) | 4: ≥ 34 | 141 | 8 | 0.767 [0.615–0.924] | 0.570 [0.356–0.846] |
 
 
 
@@ -682,8 +696,8 @@ The same blend, training rows, inner tuning and folds, refitted on nested input 
 
 | model | step | ΔAUC [95% CI] | P(Δ > 0) |
 |---|---|---|---|
-| Final model | adding the fellow eye | +0.102 [+0.054, +0.154] | 1.00 |
-| Final model | adding map features | +0.018 [+0.001, +0.036] | 0.98 |
+| Final model | adding the fellow eye | +0.113 [+0.064, +0.164] | 1.000 |
+| Final model | adding map features | +0.013 [-0.004, +0.029] | 0.943 |
 
 
 
@@ -700,20 +714,20 @@ Out-of-fold SHAP from the 25 cross-validation fits (XGBoost and LightGBM: exact 
 
 | view | group | arm | mean_abs_shap |
 |---|---|---|---|
-| Information source | Map availability | noH | 0.0214 |
-| Information source | Scanned eye, numeric | noH | 0.0228 |
-| Information source | Scanned eye, map features | noH | 0.1277 |
-| Information source | Fellow eye, map features | noH | 0.2142 |
-| Information source | Fellow eye, numeric | noH | 0.5196 |
-| Information source | Age | noH | 0.5528 |
-| Encoded feature family | Map availability | noH | 0.0214 |
-| Encoded feature family | Scanned eye, numeric | noH | 0.0228 |
-| Encoded feature family | Fellow eye, map features | noH | 0.0866 |
-| Encoded feature family | Scanned − fellow, numeric | noH | 0.0993 |
-| Encoded feature family | Scanned eye, map features | noH | 0.1277 |
-| Encoded feature family | Scanned − fellow, map features | noH | 0.1718 |
-| Encoded feature family | Fellow eye, numeric | noH | 0.4658 |
-| Encoded feature family | Age | noH | 0.5528 |
+| Information source | Map availability | noH | 0.0224 |
+| Information source | Scanned eye, numeric | noH | 0.0365 |
+| Information source | Scanned eye, map features | noH | 0.1152 |
+| Information source | Fellow eye, map features | noH | 0.2089 |
+| Information source | Fellow eye, numeric | noH | 0.4967 |
+| Information source | Age | noH | 0.5573 |
+| Encoded feature family | Map availability | noH | 0.0224 |
+| Encoded feature family | Scanned eye, numeric | noH | 0.0365 |
+| Encoded feature family | Scanned − fellow, numeric | noH | 0.0795 |
+| Encoded feature family | Fellow eye, map features | noH | 0.0901 |
+| Encoded feature family | Scanned eye, map features | noH | 0.1152 |
+| Encoded feature family | Scanned − fellow, map features | noH | 0.1758 |
+| Encoded feature family | Fellow eye, numeric | noH | 0.4563 |
+| Encoded feature family | Age | noH | 0.5573 |
 
 [FIGURE: figures/04_shap/shap_beeswarm_noH.jpg]
 
@@ -779,26 +793,26 @@ Share of each information source in the total |grouped SHAP|, per stage and age 
 
 | rank | feature | abcd | source | mean_abs_shap |
 |---|---|---|---|---|
-| 1 | Age (years) | other | age | 0.5528 |
-| 2 | IVA (index of vertical asymmetry), fellow | other | fellow_num | 0.1796 |
-| 3 | KI (keratoconus index), fellow | other | fellow_num | 0.0653 |
-| 4 | Pachymetric progression at 4 mm, fellow | C | fellow_num | 0.0630 |
-| 5 | Front elevation (µm), inferior − superior, 2–4 mm, own − fellow | other | fellow_maps | 0.0608 |
-| 6 | IHD (index of height decentration), fellow | other | fellow_num | 0.0387 |
-| 7 | Worse than fellow: IVA (index of vertical asymmetry) | other | fellow_num | 0.0367 |
-| 8 | Front elevation (µm), 1–2 mm nasal, fellow | other | fellow_maps | 0.0354 |
-| 9 | Back elevation (µm), nasal − temporal, 2–4 mm, own | B | own_maps | 0.0284 |
-| 10 | Corneal volume 3mm, fellow | other | fellow_num | 0.0275 |
-| 11 | Pupil-centre pachymetry (µm), fellow | C | fellow_num | 0.0272 |
-| 12 | Back elevation (µm), 2–3 mm temporal, own | B | own_maps | 0.0251 |
-| 13 | Thickness (µm), thinnest point distance from centre (mm), fellow | C | fellow_maps | 0.0234 |
-| 14 | Back elevation (µm), 3–4 mm superior, own | B | own_maps | 0.0233 |
-| 15 | Corneal volume 3mm, own − fellow | other | fellow_num | 0.0229 |
-| 16 | Pachymetric progression at 6 mm, fellow | C | fellow_num | 0.0219 |
-| 17 | Own maps available | other | flags | 0.0208 |
-| 18 | Minimum radius front (mm), fellow | A | fellow_num | 0.0195 |
-| 19 | Pachymetric progression at 8 mm, fellow | C | fellow_num | 0.0188 |
-| 20 | Back elevation (µm), maximum x (mm, nasal +), own − fellow | B | fellow_maps | 0.0182 |
+| 1 | Age (years) | other | age | 0.5573 |
+| 2 | IVA (index of vertical asymmetry), fellow | other | fellow_num | 0.1844 |
+| 3 | Front elevation (µm), inferior − superior, 2–4 mm, own − fellow | other | fellow_maps | 0.0689 |
+| 4 | KI (keratoconus index), fellow | other | fellow_num | 0.0678 |
+| 5 | Pachymetric progression at 4 mm, fellow | C | fellow_num | 0.0607 |
+| 6 | Front elevation (µm), 1–2 mm nasal, fellow | other | fellow_maps | 0.0311 |
+| 7 | IHD (index of height decentration), fellow | other | fellow_num | 0.0291 |
+| 8 | R Per front (mm), fellow | A | fellow_num | 0.0282 |
+| 9 | Back elevation (µm), nasal − temporal, 2–4 mm, own | B | own_maps | 0.0271 |
+| 10 | Worse than fellow: IVA (index of vertical asymmetry) | other | fellow_num | 0.0265 |
+| 11 | Pachymetric progression at 6 mm, fellow | C | fellow_num | 0.0263 |
+| 12 | Back elevation (µm), 2–3 mm temporal, own | B | own_maps | 0.0234 |
+| 13 | Worse than fellow: Thinnest pachymetry (µm) | C | fellow_num | 0.0226 |
+| 14 | Own maps available | other | flags | 0.0223 |
+| 15 | CKI (central KI), fellow | other | fellow_num | 0.0207 |
+| 16 | Minimum radius front (mm), fellow | A | fellow_num | 0.0203 |
+| 17 | Thickness (µm), thinnest point distance from centre (mm), fellow | C | fellow_maps | 0.0203 |
+| 18 | Pachymetric progression at 2 mm, fellow | C | fellow_num | 0.0195 |
+| 19 | Front sagittal curvature (D), 3–4 mm nasal, own | A | own_maps | 0.0193 |
+| 20 | Pupil-centre pachymetry (µm), fellow | C | fellow_num | 0.0187 |
 
 
 
@@ -815,14 +829,14 @@ Pre-declared rule (PROTOCOL.md, E29): each referred first-visit eye with both ma
 
 | model | matched pairs | ordered correctly, one eye (numeric + map features) | ordered correctly, final | only final correct | only one-eye model correct | sign test P (two-sided) |
 |---|---|---|---|---|---|---|
-| Final model | 76 | 59.2% | 76.3% | 20 | 7 | 0.019 |
+| Final model | 79 | 54.4% | 75.9% | 23 | 6 | 0.0023 |
 
 
 
 ## 21. Age: does the model see more than age?
 
 
-Age is the strongest single predictor of referral in this cohort (age-only AUC 0.680 at the first visit): young eyes are referred far more often. A model can therefore look good by ranking young eyes above old ones. This section asks what the model adds among eyes of similar age (E30, pre-declared in PROTOCOL.md). Age groups are the first-visit age quartiles, rounded and fixed in advance: **1: < 22, 2: 22–26, 3: 27–33, 4: ≥ 34 years**.
+Age is the strongest single predictor of referral in this cohort (age-only AUC 0.675 at the first visit): young eyes are referred far more often. A model can therefore look good by ranking young eyes above old ones. This section asks what the model adds among eyes of similar age (E30, pre-declared in PROTOCOL.md). Age groups are the first-visit age quartiles, rounded and fixed in advance: **1: < 22, 2: 22–26, 3: 27–33, 4: ≥ 34 years**.
 
 
 ### 21.1 Cohort by age
@@ -835,10 +849,10 @@ Age is the strongest single predictor of referral in this cohort (age-only AUC 0
 
 | group | eyes | referred | rate | lo | hi | age_median | KmF_median | A1 referred/eyes | A2 referred/eyes | A3 referred/eyes | A4 referred/eyes |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1: < 22 | 120 | 44 | 0.367 | 0.286 | 0.456 | 19.0 | 45.35 | 33/99 | 9/19 | 2/2 | 0/0 |
-| 2: 22–26 | 133 | 44 | 0.331 | 0.257 | 0.415 | 24.0 | 45.60 | 37/106 | 3/21 | 4/6 | 0/0 |
-| 3: 27–33 | 132 | 29 | 0.220 | 0.158 | 0.298 | 29.5 | 46.10 | 22/94 | 6/30 | 1/6 | 0/2 |
-| 4: ≥ 34 | 138 | 8 | 0.058 | 0.030 | 0.110 | 40.0 | 46.10 | 8/94 | 0/35 | 0/8 | 0/1 |
+| 1: < 22 | 124 | 46 | 0.371 | 0.291 | 0.459 | 19.0 | 45.4 | 33/99 | 9/19 | 2/2 | 2/4 |
+| 2: 22–26 | 134 | 44 | 0.328 | 0.255 | 0.412 | 24.0 | 45.6 | 37/106 | 3/21 | 4/6 | 0/1 |
+| 3: 27–33 | 136 | 33 | 0.243 | 0.178 | 0.321 | 30.0 | 46.1 | 22/94 | 6/30 | 1/6 | 4/6 |
+| 4: ≥ 34 | 141 | 8 | 0.057 | 0.029 | 0.108 | 40.0 | 46.2 | 8/94 | 0/35 | 0/8 | 0/4 |
 
 
 
@@ -867,10 +881,10 @@ The age-adjusted AUC counts only referred / not-referred pairs from the same age
 
 | method | crude AUC [95% CI] | age-adjusted AUC [95% CI] |
 |---|---|---|
-| Age only | 0.680 [0.621–0.734] | 0.500 [0.427–0.564] |
-| One eye: numeric + map features | 0.684 [0.629–0.736] | 0.556 [0.494–0.615] |
-| Both eyes: numeric | 0.768 [0.722–0.814] | 0.696 [0.639–0.756] |
-| Both eyes: numeric + map features (final) | 0.786 [0.741–0.830] | 0.721 [0.666–0.778] |
+| Age only | 0.675 [0.628–0.731] | 0.498 [0.435–0.563] |
+| One eye: numeric + map features | 0.665 [0.614–0.717] | 0.519 [0.454–0.580] |
+| Both eyes: numeric | 0.764 [0.718–0.811] | 0.690 [0.634–0.748] |
+| Both eyes: numeric + map features (final) | 0.778 [0.732–0.821] | 0.709 [0.653–0.763] |
 
 
 
@@ -885,7 +899,7 @@ The age-adjusted AUC counts only referred / not-referred pairs from the same age
 ## 22. Frozen model and scoring new scans
 
 
-`python -I kcref/model.py freeze` refits the model on all 944 cohort scans plus all extra exams, using the same recipe and inner CV (seed 2026). The output is `kcref/frozen/final.pkl`, which is not shared because it is fitted on patient data. Ranks cannot be formed within a test fold for a single new scan. Instead, each member's score is mapped to its percentile among the frozen member's scores on the 944 cohort scans, and the three percentiles are averaged.
+`python -I kcref/model.py freeze` refits the model on all 962 cohort scans plus all extra exams, using the same recipe and inner CV (seed 2026). The output is `kcref/frozen/final.pkl`, which is not shared because it is fitted on patient data. Ranks cannot be formed within a test fold for a single new scan. Instead, each member's score is mapped to its percentile among the frozen member's scores on the 962 cohort scans, and the three percentiles are averaged.
 
 
 ## 23. Reproducibility
@@ -917,7 +931,7 @@ Internal run names: final model `E31_noeng_noH`; one eye numeric + map features 
 - **Model selection.** The final model was selected among 11 pre-declared learner and input configurations (E28), then simplified by the pre-declared E31 ablation (4 more configurations), on the same cross-validated data it is reported on, without a held-out set. Report the number of configurations tried. State that the simplification traded 0.004 AUC for interpretability by a rule fixed before the result.
 - **Rank pooling.** Blend scores are within-fold ranks. The pooled AUC across folds is therefore slightly less directly comparable than per-repeat AUCs and paired deltas, which are the fair comparisons.
 - **Missing maps in training.** Extra exams have no maps: about 54% of the map-feature values in the training rows are imputed and flagged. All scored (cohort) scans have their own map.
-- **Stage 4 of approach A** holds only a few scans, all negative, because of the Km F ≤ 55 inclusion filter. This is by design and is not a model failure.
+- **Stage 4 of approach A** is small (Km F ≥ 55 D was excluded by the first study and is included since E32); read its AUC with its whisker.
 - **Explainability.** SHAP shows what the model uses, not what causes referral. Credit between scanned, fellow and difference encodings is not identifiable; use §15 for "the fellow eye adds X".
 - **Map features are new.** They are computed by this project from the decoded map images, not exported by the scanner; describe §7 in the methods.
 
@@ -1098,7 +1112,7 @@ Unless stated, AUC is the pooled out-of-fold AUC with a patient-cluster bootstra
 ## Appendix C: clinical reading atlas — where on the cornea to look
 
 
-**How to read this appendix.** The figures answer two clinical questions about the final model: where on the cornea its decision is made, and which direction of each corneal measurement raises the referral score. Importance = mean |SHAP| of a region, summed over the scanned eye, the fellow eye and the scanned − fellow difference. Superior is up and nasal is right in every dartboard (left eyes mirrored). **Short version:** look first at front elevation 1–2 mm nasal (mostly fellow eye, higher → referral); front elevation 2–3 mm nasal (mostly fellow eye, higher → referral); back elevation 2–3 mm temporal (mostly own eye, lower → referral). By map, the ten leading sectors are front elevation 56%, back elevation 39%, front curvature 5% of their combined importance.
+**How to read this appendix.** The figures answer two clinical questions about the final model: where on the cornea its decision is made, and which direction of each corneal measurement raises the referral score. Importance = mean |SHAP| of a region, summed over the scanned eye, the fellow eye and the scanned − fellow difference. Superior is up and nasal is right in every dartboard (left eyes mirrored). **Short version:** look first at front elevation 1–2 mm nasal (mostly fellow eye, higher → referral); back elevation 2–3 mm temporal (mostly own eye, lower → referral); front elevation 2–3 mm nasal (mostly fellow eye, higher → referral). By map, the ten leading sectors are front elevation 52%, back elevation 37%, front curvature 12% of their combined importance.
 
 
 ### C.1 Where to look: the ten leading corneal sectors
@@ -1111,16 +1125,16 @@ Unless stated, AUC is the pooled out-of-fold AUC with a patient-cluster bootstra
 
 | rank | map | location | leading_side | direction | ρ | share scanned | share fellow | share scanned − fellow |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Front elevation | 1–2 mm nasal | fellow eye | higher → referral | 0.75 | 0.05 | 0.93 | 0.02 |
-| 2 | Front elevation | 2–3 mm nasal | fellow eye | higher → referral | 0.96 | 0.14 | 0.51 | 0.35 |
-| 3 | Back elevation | 2–3 mm temporal | own eye | lower → referral | -0.31 | 0.92 | 0.05 | 0.03 |
-| 4 | Back elevation | 3–4 mm superior | own eye | higher → referral | 0.48 | 0.89 | 0.01 | 0.10 |
-| 5 | Front elevation | 0–1 mm superior | own − fellow | higher → referral | 0.95 | 0.05 | 0.23 | 0.72 |
-| 6 | Back elevation | 2–3 mm nasal | own − fellow | lower → referral | -0.63 | 0.35 | 0.02 | 0.63 |
-| 7 | Front elevation | 3–4 mm temporal | own − fellow | lower → referral | -0.74 | 0.08 | 0.03 | 0.89 |
-| 8 | Back elevation | 3–4 mm temporal | own eye | higher → referral | 0.39 | 0.78 | 0.01 | 0.21 |
-| 9 | Front elevation | 3–4 mm nasal | own eye | non-monotone | 0.20 | 0.43 | 0.13 | 0.43 |
-| 10 | Front curvature | 2–3 mm superior | fellow eye | lower → referral | -0.72 | 0.12 | 0.69 | 0.18 |
+| 1 | Front elevation | 1–2 mm nasal | fellow eye | higher → referral | 0.83 | 0.07 | 0.87 | 0.06 |
+| 2 | Back elevation | 2–3 mm temporal | own eye | lower → referral | -0.38 | 0.88 | 0.10 | 0.02 |
+| 3 | Front elevation | 2–3 mm nasal | fellow eye | higher → referral | 0.92 | 0.10 | 0.62 | 0.29 |
+| 4 | Front curvature | 3–4 mm nasal | own eye | higher → referral | 0.92 | 0.76 | 0.11 | 0.13 |
+| 5 | Back elevation | 2–3 mm nasal | own − fellow | lower → referral | -0.31 | 0.13 | 0.08 | 0.79 |
+| 6 | Front elevation | 2–3 mm temporal | fellow eye | higher → referral | 0.93 | 0.13 | 0.74 | 0.13 |
+| 7 | Back elevation | 3–4 mm inferior | fellow eye | lower → referral | -0.93 | 0.25 | 0.71 | 0.04 |
+| 8 | Front elevation | 3–4 mm temporal | own − fellow | lower → referral | -0.79 | 0.25 | 0.06 | 0.69 |
+| 9 | Front elevation | 1–2 mm superior | fellow eye | lower → referral | -0.94 | 0.06 | 0.77 | 0.17 |
+| 10 | Back elevation | 3–4 mm temporal | own eye | higher → referral | 0.56 | 0.59 | 0.03 | 0.38 |
 
 
 
@@ -1137,18 +1151,18 @@ Each panel plots a map feature (x, in the map unit) against its SHAP value (y; a
 
 | rank | feature | side | direction | SHAP trend crosses 0 at | median, referred | median, not referred | n_eyes |
 |---|---|---|---|---|---|---|---|
-| 1 | Front elevation (µm), inferior − superior, 2–4 mm | own − fellow | lower → referral | 1.062 | -0.585 | 0.009 | 362 |
-| 2 | Front elevation (µm), 1–2 mm nasal | fellow eye | higher → referral | 2.084 | 2.468 | 0.010 | 362 |
-| 3 | Back elevation (µm), nasal − temporal, 2–4 mm | own eye | higher → referral | -4.494 | -0.926 | -1.857 | 523 |
-| 4 | Back elevation (µm), 2–3 mm temporal | own eye | lower → referral | -12.858 | 3.286 | 2.738 | 523 |
-| 5 | Thickness (µm), thinnest point distance from centre (mm) | fellow eye | lower → referral | 0.937 | 0.893 | 0.963 | 362 |
-| 6 | Back elevation (µm), 3–4 mm superior | own eye | higher → referral | -34.692 | -22.239 | -22.370 | 523 |
-| 7 | Back elevation (µm), maximum x (mm, nasal +) | own − fellow | higher → referral | -0.208 | 0.000 | 0.000 | 362 |
-| 8 | Front elevation (µm), 2–3 mm nasal | fellow eye | higher → referral | -2.072 | -0.887 | -2.009 | 362 |
-| 9 | Thickness (µm), thinnest point distance from centre (mm) | own − fellow | non-monotone | -0.197 | -0.010 | -0.034 | 362 |
-| 10 | Back elevation (µm), inferior − superior, 2–4 mm | own eye | lower → referral | 2.031 | 1.154 | 2.692 | 523 |
-| 11 | Front elevation (µm), 3–4 mm temporal | own − fellow | lower → referral | 1.763 | -0.213 | 0.017 | 362 |
-| 12 | Front elevation (µm), 0–1 mm superior | own − fellow | higher → referral | -0.103 | 0.876 | 0.000 | 362 |
+| 1 | Front elevation (µm), inferior − superior, 2–4 mm | own − fellow | lower → referral | 1.369 | -0.645 | 0.080 | 367 |
+| 2 | Front elevation (µm), 1–2 mm nasal | fellow eye | higher → referral | 2.063 | 2.462 | 0.026 | 367 |
+| 3 | Back elevation (µm), nasal − temporal, 2–4 mm | own eye | higher → referral | -4.749 | -1.029 | -1.875 | 535 |
+| 4 | Back elevation (µm), 2–3 mm temporal | own eye | lower → referral | 9.654 | 2.870 | 2.662 | 535 |
+| 5 | Thickness (µm), thinnest point distance from centre (mm) | fellow eye | lower → referral | 0.961 | 0.886 | 0.963 | 367 |
+| 6 | Front sagittal curvature (D), 3–4 mm nasal | own eye | higher → referral | 42.741 | 42.992 | 42.883 | 535 |
+| 7 | Back elevation (µm), 2–3 mm nasal | own − fellow | lower → referral | 10.552 | 0.120 | 0.790 | 367 |
+| 8 | Front elevation (µm), 2–3 mm nasal | fellow eye | higher → referral | -0.836 | -1.068 | -2.027 | 367 |
+| 9 | Front elevation (µm), maximum y (mm, superior +) | own eye | lower → referral | 1.176 | 0.623 | 0.969 | 535 |
+| 10 | Front elevation (µm), 2–3 mm temporal | fellow eye | higher → referral | 0.524 | 1.220 | 0.769 | 367 |
+| 11 | Thickness (µm), thinnest point distance from centre (mm) | own − fellow | non-monotone | -0.282 | -0.013 | -0.035 | 367 |
+| 12 | Back elevation (µm), maximum x (mm, nasal +) | own − fellow | higher → referral | -0.208 | 0.000 | 0.000 | 367 |
 
 
 
@@ -1197,7 +1211,7 @@ Colour is each sector's share of its group's total sector importance; the group 
 ## Appendix D: explanations over all scans (all visits)
 
 
-The main text explains the model on **first-visit eyes** (one scan per eye, 523 eyes), the pre-declared primary population. This appendix recomputes the explanation figures over **all 944 cohort scans** (421 are follow-up scans of eyes already in the first-visit set), with the same out-of-fold SHAP values; only the rows averaged change. Spearman ρ between the per-column importances of the two scopes: 0.999. Robustness across fits (§19) and matched pairs (§20) are defined on first-visit eyes only.
+The main text explains the model on **first-visit eyes** (one scan per eye, 535 eyes), the pre-declared primary population. This appendix recomputes the explanation figures over **all 962 cohort scans** (427 are follow-up scans of eyes already in the first-visit set), with the same out-of-fold SHAP values; only the rows averaged change. Spearman ρ between the per-column importances of the two scopes: 0.999. Robustness across fits (§19) and matched pairs (§20) are defined on first-visit eyes only.
 
 
 ### D.1 Feature ranks: all scans vs first visit
@@ -1208,21 +1222,22 @@ Union of the top 15 features of each scope, ordered by the all-scans rank.
 
 | feature | rank, all scans | rank, first visit | mean \|SHAP\|, all scans | mean \|SHAP\|, first visit |
 |---|---|---|---|---|
-| Age (years) | 1 | 1 | 0.5393 | 0.5528 |
-| IVA (index of vertical asymmetry), fellow | 2 | 2 | 0.1804 | 0.1796 |
-| KI (keratoconus index), fellow | 3 | 3 | 0.0671 | 0.0653 |
-| Pachymetric progression at 4 mm, fellow | 4 | 4 | 0.0664 | 0.0630 |
-| Front elevation (µm), inferior − superior, 2–4 mm, own − fellow | 5 | 5 | 0.0580 | 0.0608 |
-| IHD (index of height decentration), fellow | 6 | 6 | 0.0386 | 0.0387 |
-| Worse than fellow: IVA (index of vertical asymmetry) | 7 | 7 | 0.0366 | 0.0367 |
-| Front elevation (µm), 1–2 mm nasal, fellow | 8 | 8 | 0.0335 | 0.0354 |
-| Back elevation (µm), nasal − temporal, 2–4 mm, own | 9 | 9 | 0.0293 | 0.0284 |
-| Pupil-centre pachymetry (µm), fellow | 10 | 11 | 0.0287 | 0.0272 |
-| Corneal volume 3mm, fellow | 11 | 10 | 0.0272 | 0.0275 |
-| Back elevation (µm), 2–3 mm temporal, own | 12 | 12 | 0.0245 | 0.0251 |
-| Thickness (µm), thinnest point distance from centre (mm), fellow | 13 | 13 | 0.0236 | 0.0234 |
-| Corneal volume 3mm, own − fellow | 14 | 15 | 0.0235 | 0.0229 |
-| Back elevation (µm), 3–4 mm superior, own | 15 | 14 | 0.0234 | 0.0233 |
+| Age (years) | 1 | 1 | 0.5437 | 0.5573 |
+| IVA (index of vertical asymmetry), fellow | 2 | 2 | 0.1844 | 0.1844 |
+| KI (keratoconus index), fellow | 3 | 4 | 0.0692 | 0.0678 |
+| Front elevation (µm), inferior − superior, 2–4 mm, own − fellow | 4 | 3 | 0.0660 | 0.0689 |
+| Pachymetric progression at 4 mm, fellow | 5 | 5 | 0.0641 | 0.0607 |
+| Front elevation (µm), 1–2 mm nasal, fellow | 6 | 6 | 0.0301 | 0.0311 |
+| R Per front (mm), fellow | 7 | 8 | 0.0301 | 0.0282 |
+| IHD (index of height decentration), fellow | 8 | 7 | 0.0293 | 0.0291 |
+| Back elevation (µm), nasal − temporal, 2–4 mm, own | 9 | 9 | 0.0274 | 0.0271 |
+| Pachymetric progression at 6 mm, fellow | 10 | 11 | 0.0269 | 0.0263 |
+| Worse than fellow: IVA (index of vertical asymmetry) | 11 | 10 | 0.0264 | 0.0265 |
+| Back elevation (µm), 2–3 mm temporal, own | 12 | 12 | 0.0241 | 0.0234 |
+| Own maps available | 13 | 14 | 0.0224 | 0.0223 |
+| Worse than fellow: Thinnest pachymetry (µm) | 14 | 13 | 0.0222 | 0.0226 |
+| Minimum radius front (mm), fellow | 15 | 16 | 0.0213 | 0.0203 |
+| CKI (central KI), fellow | 16 | 15 | 0.0213 | 0.0207 |
 
 
 
@@ -1297,7 +1312,7 @@ Union of the top 15 features of each scope, ordered by the all-scans rank.
 ## Appendix E: variant with the fellow eye's treatment history
 
 
-**What this appendix is.** The main report uses only what the Pentacam measures at one visit (both eyes and age). A second variant adds 5 columns from the clinic's treatment sheet: whether the fellow eye was cross-linked or grafted **strictly before** the visit date, and how long ago. This is clinical history, not a scanner measurement, so it is reported here, apart from the main results, side by side with the single-visit model. Same cohort, folds, learners and evaluation. First-visit AUC 0.808 [0.764–0.849] vs 0.786 [0.741–0.830] for the single-visit model (paired Δ +0.022 [+0.005, +0.039]). The history block carries a mean |SHAP| of 0.26; a treated fellow eye lowers the referral score (a second eye is not referred by default because the first was treated). Leakage is prevented by the strict "before the visit date" rule; the label and the history come from the same sheet, which must be stated in any use of this variant.
+**What this appendix is.** The main report uses only what the Pentacam measures at one visit (both eyes and age). A second variant adds 5 columns from the clinic's treatment sheet: whether the fellow eye was cross-linked or grafted **strictly before** the visit date, and how long ago. This is clinical history, not a scanner measurement, so it is reported here, apart from the main results, side by side with the single-visit model. Same cohort, folds, learners and evaluation. First-visit AUC 0.799 [0.755–0.838] vs 0.778 [0.732–0.821] for the single-visit model (paired Δ +0.021 [+0.005, +0.036]). The history block carries a mean |SHAP| of 0.23; a treated fellow eye lowers the referral score (a second eye is not referred by default because the first was treated). Leakage is prevented by the strict "before the visit date" rule; the label and the history come from the same sheet, which must be stated in any use of this variant.
 
 
 ### E.1 Inputs
@@ -1313,7 +1328,7 @@ Union of the top 15 features of each scope, ordered by the all-scans rank.
 
 
 
-In the cohort, 244 of 944 scans have a fellow eye cross-linked before the visit.
+In the cohort, 247 of 962 scans have a fellow eye cross-linked before the visit.
 
 
 [FIGURE: figures/01_data_and_model/diagram_dataflow_withH_withH.jpg]
@@ -1326,9 +1341,9 @@ In the cohort, 244 of 944 scans have a fellow eye cross-linked before the visit.
 
 | model | AUC, first visit [95% CI] | AUC, all scans [95% CI] | per-repeat AUC, all scans (mean ± SD) |
 |---|---|---|---|
-| Both eyes: numeric + map features (final) | 0.786 [0.741–0.830] | 0.763 [0.709–0.813] | 0.757 ± 0.013 |
-| Final + fellow-eye treatment history | 0.808 [0.764–0.849] | 0.808 [0.760–0.852] | 0.801 ± 0.008 |
-| Age only | 0.680 [0.621–0.734] | 0.661 [0.598–0.723] | — |
+| Both eyes: numeric + map features (final) | 0.778 [0.732–0.821] | 0.761 [0.710–0.810] | 0.755 ± 0.003 |
+| Final + fellow-eye treatment history | 0.799 [0.755–0.838] | 0.803 [0.754–0.848] | 0.796 ± 0.004 |
+| Age only | 0.675 [0.628–0.731] | 0.659 [0.607–0.717] | — |
 
 [FIGURE: figures/02_performance/roc_final_withH.jpg]
 
@@ -1337,15 +1352,15 @@ In the cohort, 244 of 944 scans have a fellow eye cross-linked before the visit.
 
 | model | minus | ΔAUC first visit [95% CI] | ΔAUC all scans [95% CI] | P(Δ > 0), first visit |
 |---|---|---|---|---|
-| Final model | Age only | +0.107 [+0.050, +0.164] | +0.102 [+0.039, +0.165] | 1.000 |
-| Final model | One eye: numeric + map features | +0.102 [+0.054, +0.154] | +0.097 [+0.042, +0.155] | 1.000 |
-| Final model | Both eyes: numeric | +0.018 [+0.001, +0.036] | +0.006 [-0.015, +0.025] | 0.980 |
-| Final model | Same model with 11 derived indices (E28) | -0.004 [-0.010, +0.003] | -0.005 [-0.011, +0.001] | 0.101 |
-| Final + treatment history | Both eyes: numeric + map features (final) | +0.022 [+0.005, +0.039] | +0.045 [+0.020, +0.072] | 0.995 |
-| Final + treatment history | Age only | +0.129 [+0.071, +0.184] | +0.148 [+0.084, +0.210] | 1.000 |
-| Final + treatment history | One eye: numeric + map features | +0.090 [+0.047, +0.139] | +0.073 [+0.029, +0.118] | 1.000 |
-| Final + treatment history | Both eyes: numeric | +0.021 [+0.000, +0.042] | +0.012 [-0.009, +0.033] | 0.977 |
-| Final + treatment history | Same model with 11 derived indices (E28) | -0.005 [-0.012, +0.001] | -0.005 [-0.011, +0.001] | 0.052 |
+| Final model | Age only | +0.102 [+0.042, +0.153] | +0.101 [+0.038, +0.163] | 1.000 |
+| Final model | One eye: numeric + map features | +0.113 [+0.064, +0.164] | +0.118 [+0.064, +0.174] | 1.000 |
+| Final model | Both eyes: numeric | +0.013 [-0.004, +0.029] | +0.007 [-0.012, +0.024] | 0.943 |
+| Final model | Same model with 11 derived indices (E28) | -0.003 [-0.008, +0.003] | -0.002 [-0.008, +0.004] | 0.177 |
+| Final + treatment history | Both eyes: numeric + map features (final) | +0.021 [+0.005, +0.036] | +0.042 [+0.019, +0.065] | 0.997 |
+| Final + treatment history | Age only | +0.123 [+0.066, +0.173] | +0.143 [+0.080, +0.205] | 1.000 |
+| Final + treatment history | One eye: numeric + map features | +0.091 [+0.050, +0.133] | +0.077 [+0.035, +0.121] | 1.000 |
+| Final + treatment history | Both eyes: numeric | +0.014 [-0.007, +0.035] | +0.010 [-0.011, +0.030] | 0.906 |
+| Final + treatment history | Same model with 11 derived indices (E28) | -0.005 [-0.011, -0.000] | -0.003 [-0.008, +0.001] | 0.012 |
 
 
 
@@ -1365,12 +1380,12 @@ Blend members (E28 set, all columns):
 
 | model | scans | n | referred | patients | AUC [95% CI] |
 |---|---|---|---|---|---|
-| Final model | first visit (one per eye) | 523 | 125 | 385 | 0.786 [0.741–0.830] |
-| Final model | follow-up visits only | 421 | 42 | 179 | 0.733 [0.644–0.826] |
-| Final model | all scans | 944 | 167 | 385 | 0.763 [0.709–0.813] |
-| Final + treatment history | first visit (one per eye) | 523 | 125 | 385 | 0.808 [0.764–0.849] |
-| Final + treatment history | follow-up visits only | 421 | 42 | 179 | 0.790 [0.709–0.868] |
-| Final + treatment history | all scans | 944 | 167 | 385 | 0.808 [0.760–0.852] |
+| Final model | first visit (one per eye) | 535 | 131 | 395 | 0.778 [0.732–0.821] |
+| Final model | follow-up visits only | 427 | 46 | 181 | 0.743 [0.657–0.830] |
+| Final model | all scans | 962 | 177 | 395 | 0.761 [0.710–0.810] |
+| Final + treatment history | first visit (one per eye) | 535 | 131 | 395 | 0.799 [0.755–0.838] |
+| Final + treatment history | follow-up visits only | 427 | 46 | 181 | 0.796 [0.724–0.876] |
+| Final + treatment history | all scans | 962 | 177 | 395 | 0.803 [0.754–0.848] |
 
 
 
@@ -1398,10 +1413,10 @@ Blend members (E28 set, all columns):
 
 | model | step | ΔAUC [95% CI] | P(Δ > 0) |
 |---|---|---|---|
-| Final model | adding the fellow eye | +0.102 [+0.054, +0.154] | 1.000 |
-| Final model | adding map features | +0.018 [+0.001, +0.036] | 0.980 |
-| Final + treatment history | adding the fellow eye | +0.090 [+0.047, +0.139] | 1.000 |
-| Final + treatment history | adding map features | +0.021 [+0.000, +0.042] | 0.977 |
+| Final model | adding the fellow eye | +0.113 [+0.064, +0.164] | 1.000 |
+| Final model | adding map features | +0.013 [-0.004, +0.029] | 0.943 |
+| Final + treatment history | adding the fellow eye | +0.091 [+0.050, +0.133] | 1.000 |
+| Final + treatment history | adding map features | +0.014 [-0.007, +0.035] | 0.906 |
 
 
 
@@ -1414,14 +1429,14 @@ Blend members (E28 set, all columns):
 
 | model | method | crude AUC [95% CI] | age-adjusted AUC [95% CI] |
 |---|---|---|---|
-| Final model | Age only | 0.680 [0.621–0.734] | 0.500 [0.427–0.564] |
-| Final model | One eye: numeric + map features | 0.684 [0.629–0.736] | 0.556 [0.494–0.615] |
-| Final model | Both eyes: numeric | 0.768 [0.722–0.814] | 0.696 [0.639–0.756] |
-| Final model | Both eyes: numeric + map features (final) | 0.786 [0.741–0.830] | 0.721 [0.666–0.778] |
-| Final + treatment history | Age only | 0.680 [0.621–0.734] | 0.500 [0.427–0.564] |
-| Final + treatment history | One eye: numeric + map features | 0.717 [0.663–0.767] | 0.609 [0.549–0.667] |
-| Final + treatment history | Both eyes: numeric | 0.787 [0.741–0.832] | 0.722 [0.665–0.777] |
-| Final + treatment history | Both eyes: numeric + map features (final) | 0.808 [0.764–0.849] | 0.753 [0.702–0.807] |
+| Final model | Age only | 0.675 [0.628–0.731] | 0.498 [0.435–0.563] |
+| Final model | One eye: numeric + map features | 0.665 [0.614–0.717] | 0.519 [0.454–0.580] |
+| Final model | Both eyes: numeric | 0.764 [0.718–0.811] | 0.690 [0.634–0.748] |
+| Final model | Both eyes: numeric + map features (final) | 0.778 [0.732–0.821] | 0.709 [0.653–0.763] |
+| Final + treatment history | Age only | 0.675 [0.628–0.731] | 0.498 [0.435–0.563] |
+| Final + treatment history | One eye: numeric + map features | 0.707 [0.657–0.758] | 0.591 [0.532–0.656] |
+| Final + treatment history | Both eyes: numeric | 0.785 [0.741–0.828] | 0.719 [0.664–0.773] |
+| Final + treatment history | Both eyes: numeric + map features (final) | 0.799 [0.755–0.838] | 0.738 [0.685–0.786] |
 
 
 
@@ -1434,20 +1449,20 @@ Blend members (E28 set, all columns):
 
 | model | average precision [95% CI] | prevalence |
 |---|---|---|
-| Both eyes: numeric + map features (final) | 0.485 [0.401–0.588] | 0.239 |
-| Final + fellow-eye treatment history | 0.552 [0.465–0.645] | 0.239 |
-| Age only | 0.327 [0.261–0.412] | 0.239 |
+| Both eyes: numeric + map features (final) | 0.472 [0.393–0.569] | 0.245 |
+| Final + fellow-eye treatment history | 0.530 [0.444–0.625] | 0.245 |
+| Age only | 0.338 [0.278–0.411] | 0.245 |
 
 
 
 | scope | model | sensitivity | specificity [95% CI] | PPV | NPV | flagged |
 |---|---|---|---|---|---|---|
-| first visit (523 eyes) | Both eyes: numeric + map features (final) | 0.904 | 0.467 [0.417–0.519] | 0.348 | 0.939 | 325/523 |
-| first visit (523 eyes) | Final + fellow-eye treatment history | 0.904 | 0.535 [0.488–0.589] | 0.379 | 0.947 | 298/523 |
-| first visit (523 eyes) | Age only | 0.904 | 0.405 [0.345–0.465] | 0.323 | 0.931 | 350/523 |
-| all scans (944, all visits) | Both eyes: numeric + map features (final) | 0.904 | 0.420 [0.365–0.479] | 0.251 | 0.953 | 602/944 |
-| all scans (944, all visits) | Final + fellow-eye treatment history | 0.904 | 0.529 [0.474–0.588] | 0.292 | 0.963 | 517/944 |
-| all scans (944, all visits) | Age only | 0.904 | 0.393 [0.323–0.459] | 0.242 | 0.950 | 623/944 |
+| first visit (535 eyes) | Both eyes: numeric + map features (final) | 0.901 | 0.510 [0.457–0.561] | 0.373 | 0.941 | 316/535 |
+| first visit (535 eyes) | Final + fellow-eye treatment history | 0.901 | 0.569 [0.519–0.615] | 0.404 | 0.947 | 292/535 |
+| first visit (535 eyes) | Age only | 0.901 | 0.401 [0.345–0.459] | 0.328 | 0.926 | 360/535 |
+| all scans (962, all visits) | Both eyes: numeric + map features (final) | 0.904 | 0.414 [0.361–0.471] | 0.258 | 0.950 | 620/962 |
+| all scans (962, all visits) | Final + fellow-eye treatment history | 0.904 | 0.456 [0.402–0.516] | 0.273 | 0.955 | 587/962 |
+| all scans (962, all visits) | Age only | 0.904 | 0.396 [0.336–0.460] | 0.252 | 0.948 | 634/962 |
 
 
 
@@ -1515,8 +1530,8 @@ Blend members (E28 set, all columns):
 
 | model | matched pairs | ordered correctly, one eye (numeric + map features) | ordered correctly, final | only final correct | only one-eye model correct | sign test P (two-sided) |
 |---|---|---|---|---|---|---|
-| Final model | 76 | 59.2% | 76.3% | 20 | 7 | 0.019 |
-| Final + treatment history | 76 | 61.8% | 76.3% | 17 | 6 | 0.035 |
+| Final model | 79 | 54.4% | 75.9% | 23 | 6 | 0.0023 |
+| Final + treatment history | 79 | 55.7% | 73.4% | 22 | 8 | 0.016 |
 
 
 

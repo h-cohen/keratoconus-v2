@@ -1,21 +1,21 @@
 feature,abcd,median_rank,p5,p95
 Age (years),other,1.0,1.0,1.0
-Years since fellow-eye CXL,other,2.0,2.0,3.0
-"IVA (index of vertical asymmetry), fellow",other,3.0,2.0,3.0
-Fellow eye cross-linked before visit,other,5.0,4.0,8.799999999999997
-"Front elevation (µm), inferior − superior, 2–4 mm, own − fellow",other,8.0,4.0,16.799999999999997
-"Pachymetric progression at 4 mm, fellow",C,6.0,4.0,15.599999999999994
-"KI (keratoconus index), fellow",other,8.0,4.0,30.399999999999977
-"IHD (index of height decentration), fellow",other,10.0,4.0,31.19999999999999
-"Pupil-centre pachymetry (µm), fellow",C,15.0,5.2,25.599999999999994
-Fellow maps available,other,16.0,5.0,372.79999999999995
-"Thickness (µm), thinnest point distance from centre (mm), fellow",C,26.0,12.600000000000001,60.8
-Worse than fellow: IVA (index of vertical asymmetry),other,16.0,9.4,38.999999999999986
-"Front elevation (µm), 1–2 mm nasal, fellow",other,36.0,5.800000000000001,141.19999999999993
-"Back elevation (µm), maximum x (mm, nasal +), own − fellow",B,26.0,6.4,68.6
-"Back elevation (µm), nasal − temporal, 2–4 mm, own",B,22.0,5.800000000000001,47.59999999999998
-"Back elevation (µm), inferior − superior, 2–4 mm, own",B,19.0,8.0,284.3999999999995
-Own maps available,other,21.0,9.2,55.59999999999998
-"Front elevation (µm), 0–1 mm superior, own − fellow",other,28.0,10.0,256.3999999999999
-"Thickness (µm), thinnest point distance from centre (mm), own − fellow",C,29.0,11.4,80.99999999999999
-"Back elevation (µm), 3–4 mm superior, own",B,24.0,8.4,69.79999999999994
+"IVA (index of vertical asymmetry), fellow",other,2.0,2.0,3.0
+Years since fellow-eye CXL,other,3.0,2.0,3.0
+"Front elevation (µm), inferior − superior, 2–4 mm, own − fellow",other,7.0,4.0,21.59999999999998
+Fellow eye cross-linked before visit,other,5.0,4.0,9.0
+"Pachymetric progression at 4 mm, fellow",C,6.0,4.0,13.799999999999997
+"KI (keratoconus index), fellow",other,9.0,4.0,39.599999999999994
+Own maps available,other,11.0,6.0,29.799999999999983
+"IHD (index of height decentration), fellow",other,17.0,4.0,61.39999999999996
+"R Per front (mm), fellow",A,13.0,9.0,25.0
+Fellow maps available,other,17.0,6.0,445.59999999999997
+"Front elevation (µm), 2–3 mm temporal, fellow",other,30.0,8.2,320.7999999999998
+"Front elevation (µm), 1–2 mm nasal, fellow",other,25.0,10.600000000000001,93.19999999999996
+"Thickness (µm), thinnest point distance from centre (mm), fellow",C,29.0,12.2,133.3999999999999
+"Pachymetric progression at 6 mm, fellow",C,16.0,8.2,52.79999999999997
+"Back elevation (µm), nasal − temporal, 2–4 mm, own",B,23.0,7.0,82.8
+"Back elevation (µm), 2–3 mm temporal, own",B,23.0,8.0,55.799999999999955
+Pachymetric progression at 10 mm,C,22.0,12.600000000000001,131.39999999999998
+"Front elevation (µm), maximum y (mm, superior +), own",other,24.0,10.2,158.59999999999968
+"Front sagittal curvature (D), 3–4 mm nasal, own",A,31.0,7.000000000000001,182.59999999999968

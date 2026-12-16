@@ -1,53 +1,53 @@
 arm,stage,n,source,share
-noH,1,120,"Scanned eye, numeric",0.013820172395290575
-noH,1,120,"Scanned eye, map features",0.06874163976247287
-noH,1,120,"Fellow eye, numeric",0.3404521383802601
-noH,1,120,"Fellow eye, map features",0.12724687195036272
-noH,1,120,Age,0.43594084576067543
-noH,1,120,Map availability,0.013798331750938305
-noH,2,133,"Scanned eye, numeric",0.018398548476170964
-noH,2,133,"Scanned eye, map features",0.10190048914055189
-noH,2,133,"Fellow eye, numeric",0.41357132366726557
-noH,2,133,"Fellow eye, map features",0.1452048356160786
-noH,2,133,Age,0.3046772571040418
-noH,2,133,Map availability,0.016247545995891236
-noH,3,132,"Scanned eye, numeric",0.019007848936457537
-noH,3,132,"Scanned eye, map features",0.11593298852270398
-noH,3,132,"Fellow eye, numeric",0.48967054764831686
-noH,3,132,"Fellow eye, map features",0.21030848571967514
-noH,3,132,Age,0.14490571546979325
-noH,3,132,Map availability,0.02017441370305322
-noH,4,138,"Scanned eye, numeric",0.013363123783933525
-noH,4,138,"Scanned eye, map features",0.07696739073420301
-noH,4,138,"Fellow eye, numeric",0.260997339335989
-noH,4,138,"Fellow eye, map features",0.1276593039443084
-noH,4,138,Age,0.509649764060051
-noH,4,138,Map availability,0.011363078141515003
-H,1,120,"Scanned eye, numeric",0.013710630309678685
-H,1,120,"Scanned eye, map features",0.05905211973844817
-H,1,120,"Fellow eye, numeric",0.25287014970995697
-H,1,120,"Fellow eye, map features",0.15382408302969763
-H,1,120,Age,0.3478276595589492
-H,1,120,Map availability,0.024895990677586046
-H,1,120,Fellow-eye treatment history,0.14781936697568324
-H,2,133,"Scanned eye, numeric",0.01729451570921192
-H,2,133,"Scanned eye, map features",0.07758648305548108
-H,2,133,"Fellow eye, numeric",0.2967322954823705
-H,2,133,"Fellow eye, map features",0.15826767767547134
-H,2,133,Age,0.24498853210744492
-H,2,133,Map availability,0.027158363029580225
-H,2,133,Fellow-eye treatment history,0.17797213294043995
-H,3,132,"Scanned eye, numeric",0.017926174226282312
-H,3,132,"Scanned eye, map features",0.08703637992778389
-H,3,132,"Fellow eye, numeric",0.3292549840698978
-H,3,132,"Fellow eye, map features",0.22684440764294786
-H,3,132,Age,0.10886603970346496
-H,3,132,Map availability,0.029954901428414206
-H,3,132,Fellow-eye treatment history,0.20011711300120896
-H,4,138,"Scanned eye, numeric",0.011670230872015287
-H,4,138,"Scanned eye, map features",0.06628997356992915
-H,4,138,"Fellow eye, numeric",0.2067875891644442
-H,4,138,"Fellow eye, map features",0.14949763927350548
-H,4,138,Age,0.437295485852713
-H,4,138,Map availability,0.022458059877664745
-H,4,138,Fellow-eye treatment history,0.10600102138972821
+noH,1,124,"Scanned eye, numeric",0.023969525504519695
+noH,1,124,"Scanned eye, map features",0.0734643620484461
+noH,1,124,"Fellow eye, numeric",0.31879245134667245
+noH,1,124,"Fellow eye, map features",0.1307440704379805
+noH,1,124,Age,0.43880422475702857
+noH,1,124,Map availability,0.014225365905352678
+noH,2,134,"Scanned eye, numeric",0.033897056053709365
+noH,2,134,"Scanned eye, map features",0.09747260075747448
+noH,2,134,"Fellow eye, numeric",0.3953864127178725
+noH,2,134,"Fellow eye, map features",0.15166058308538594
+noH,2,134,Age,0.3038427899958638
+noH,2,134,Map availability,0.0177405573896939
+noH,3,136,"Scanned eye, numeric",0.031209431226460402
+noH,3,136,"Scanned eye, map features",0.1079482839054668
+noH,3,136,"Fellow eye, numeric",0.47450910914826
+noH,3,136,"Fellow eye, map features",0.19624305480078175
+noH,3,136,Age,0.16916571144020673
+noH,3,136,Map availability,0.02092440947882438
+noH,4,141,"Scanned eye, numeric",0.017940093312269968
+noH,4,141,"Scanned eye, map features",0.0590020034060724
+noH,4,141,"Fellow eye, numeric",0.26357797296543023
+noH,4,141,"Fellow eye, map features",0.12340167637053552
+noH,4,141,Age,0.523839127643083
+noH,4,141,Map availability,0.012239126302608924
+H,1,124,"Scanned eye, numeric",0.027198859444857088
+H,1,124,"Scanned eye, map features",0.06389731701072689
+H,1,124,"Fellow eye, numeric",0.240098175795216
+H,1,124,"Fellow eye, map features",0.1580337721177056
+H,1,124,Age,0.34547543940443637
+H,1,124,Map availability,0.03193923337306349
+H,1,124,Fellow-eye treatment history,0.13335720285399455
+H,2,134,"Scanned eye, numeric",0.03538667580304369
+H,2,134,"Scanned eye, map features",0.08206405281500331
+H,2,134,"Fellow eye, numeric",0.28885831329712536
+H,2,134,"Fellow eye, map features",0.164845306652188
+H,2,134,Age,0.23577875375600288
+H,2,134,Map availability,0.03722425730236818
+H,2,134,Fellow-eye treatment history,0.15584264037426854
+H,3,136,"Scanned eye, numeric",0.03686218563011167
+H,3,136,"Scanned eye, map features",0.08779494709226023
+H,3,136,"Fellow eye, numeric",0.331636140220327
+H,3,136,"Fellow eye, map features",0.21181393898858308
+H,3,136,Age,0.12493571620433684
+H,3,136,Map availability,0.036775080339958355
+H,3,136,Fellow-eye treatment history,0.17018199152442273
+H,4,141,"Scanned eye, numeric",0.021560301769844963
+H,4,141,"Scanned eye, map features",0.05521460092835343
+H,4,141,"Fellow eye, numeric",0.2105993042257374
+H,4,141,"Fellow eye, map features",0.145672970908847
+H,4,141,Age,0.4437969112186388
+H,4,141,Map availability,0.028398603397778763
+H,4,141,Fellow-eye treatment history,0.09475730755079971

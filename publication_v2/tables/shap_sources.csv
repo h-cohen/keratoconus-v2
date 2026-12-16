@@ -1,15 +1,15 @@
 view,group,arm,mean_abs_shap
-Information source,Map availability,noH,0.02137495918771648
-Information source,"Scanned eye, numeric",noH,0.022783335768775954
-Information source,"Scanned eye, map features",noH,0.12770126459316172
-Information source,"Fellow eye, map features",noH,0.2142058421185238
-Information source,"Fellow eye, numeric",noH,0.5195527651027556
-Information source,Age,noH,0.5528227161806127
-Encoded feature family,Map availability,noH,0.02137495918771648
-Encoded feature family,"Scanned eye, numeric",noH,0.022783335768775954
-Encoded feature family,"Fellow eye, map features",noH,0.08662473973691963
-Encoded feature family,"Scanned − fellow, numeric",noH,0.09932276590309631
-Encoded feature family,"Scanned eye, map features",noH,0.12770126459316172
-Encoded feature family,"Scanned − fellow, map features",noH,0.17176041826589136
-Encoded feature family,"Fellow eye, numeric",noH,0.4658299555011521
-Encoded feature family,Age,noH,0.5528227161806127
+Information source,Map availability,noH,0.02236070573137773
+Information source,"Scanned eye, numeric",noH,0.036534860189834734
+Information source,"Scanned eye, map features",noH,0.11522557477539344
+Information source,"Fellow eye, map features",noH,0.20891564270561955
+Information source,"Fellow eye, numeric",noH,0.4966589204795782
+Information source,Age,noH,0.5572511477976073
+Encoded feature family,Map availability,noH,0.02236070573137773
+Encoded feature family,"Scanned eye, numeric",noH,0.036534860189834734
+Encoded feature family,"Scanned − fellow, numeric",noH,0.07947920018890406
+Encoded feature family,"Fellow eye, map features",noH,0.0901106453500224
+Encoded feature family,"Scanned eye, map features",noH,0.11522557477539344
+Encoded feature family,"Scanned − fellow, map features",noH,0.175786360298
+Encoded feature family,"Fellow eye, numeric",noH,0.4562501532473809
+Encoded feature family,Age,noH,0.5572511477976073

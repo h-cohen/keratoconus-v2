@@ -1,25 +1,25 @@
 arm,stage,n,source,share
-noH,1,120,"Scanned eye, numeric",0.013820172395290575
-noH,1,120,"Scanned eye, map features",0.06874163976247287
-noH,1,120,"Fellow eye, numeric",0.3404521383802601
-noH,1,120,"Fellow eye, map features",0.12724687195036272
-noH,1,120,Age,0.43594084576067543
-noH,1,120,Map availability,0.013798331750938305
-noH,2,133,"Scanned eye, numeric",0.018398548476170964
-noH,2,133,"Scanned eye, map features",0.10190048914055189
-noH,2,133,"Fellow eye, numeric",0.41357132366726557
-noH,2,133,"Fellow eye, map features",0.1452048356160786
-noH,2,133,Age,0.3046772571040418
-noH,2,133,Map availability,0.016247545995891236
-noH,3,132,"Scanned eye, numeric",0.019007848936457537
-noH,3,132,"Scanned eye, map features",0.11593298852270398
-noH,3,132,"Fellow eye, numeric",0.48967054764831686
-noH,3,132,"Fellow eye, map features",0.21030848571967514
-noH,3,132,Age,0.14490571546979325
-noH,3,132,Map availability,0.02017441370305322
-noH,4,138,"Scanned eye, numeric",0.013363123783933525
-noH,4,138,"Scanned eye, map features",0.07696739073420301
-noH,4,138,"Fellow eye, numeric",0.260997339335989
-noH,4,138,"Fellow eye, map features",0.1276593039443084
-noH,4,138,Age,0.509649764060051
-noH,4,138,Map availability,0.011363078141515003
+noH,1,124,"Scanned eye, numeric",0.023969525504519695
+noH,1,124,"Scanned eye, map features",0.0734643620484461
+noH,1,124,"Fellow eye, numeric",0.31879245134667245
+noH,1,124,"Fellow eye, map features",0.1307440704379805
+noH,1,124,Age,0.43880422475702857
+noH,1,124,Map availability,0.014225365905352678
+noH,2,134,"Scanned eye, numeric",0.033897056053709365
+noH,2,134,"Scanned eye, map features",0.09747260075747448
+noH,2,134,"Fellow eye, numeric",0.3953864127178725
+noH,2,134,"Fellow eye, map features",0.15166058308538594
+noH,2,134,Age,0.3038427899958638
+noH,2,134,Map availability,0.0177405573896939
+noH,3,136,"Scanned eye, numeric",0.031209431226460402
+noH,3,136,"Scanned eye, map features",0.1079482839054668
+noH,3,136,"Fellow eye, numeric",0.47450910914826
+noH,3,136,"Fellow eye, map features",0.19624305480078175
+noH,3,136,Age,0.16916571144020673
+noH,3,136,Map availability,0.02092440947882438
+noH,4,141,"Scanned eye, numeric",0.017940093312269968
+noH,4,141,"Scanned eye, map features",0.0590020034060724
+noH,4,141,"Fellow eye, numeric",0.26357797296543023
+noH,4,141,"Fellow eye, map features",0.12340167637053552
+noH,4,141,Age,0.523839127643083
+noH,4,141,Map availability,0.012239126302608924

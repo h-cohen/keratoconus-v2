@@ -1,21 +1,21 @@
 feature,abcd,median_rank,p5,p95
 Age (years),other,1.0,1.0,1.0
 "IVA (index of vertical asymmetry), fellow",other,2.0,2.0,2.0
-"KI (keratoconus index), fellow",other,4.0,3.0,13.799999999999997
-"Pachymetric progression at 4 mm, fellow",C,5.0,3.0,13.59999999999998
-"Front elevation (µm), inferior − superior, 2–4 mm, own − fellow",other,7.0,3.0,18.0
-"IHD (index of height decentration), fellow",other,11.0,3.2,39.199999999999946
-Worse than fellow: IVA (index of vertical asymmetry),other,8.0,5.0,21.599999999999994
-"Front elevation (µm), 1–2 mm nasal, fellow",other,17.0,4.2,82.59999999999997
-"Back elevation (µm), nasal − temporal, 2–4 mm, own",B,17.0,5.0,50.39999999999998
-"Corneal volume 3mm, fellow",other,13.0,4.6000000000000005,81.19999999999986
-"Pupil-centre pachymetry (µm), fellow",C,16.0,6.0,26.0
-"Back elevation (µm), 2–3 mm temporal, own",B,23.0,5.2,65.19999999999999
-"Thickness (µm), thinnest point distance from centre (mm), fellow",C,25.0,13.4,230.5999999999995
-"Back elevation (µm), 3–4 mm superior, own",B,24.0,6.0,58.79999999999997
-"Corneal volume 3mm, own − fellow",other,18.0,7.4,67.39999999999998
-"Pachymetric progression at 6 mm, fellow",C,19.0,5.0,46.199999999999974
-Own maps available,other,22.0,10.0,64.59999999999998
-"Minimum radius front (mm), fellow",A,27.0,7.6000000000000005,60.39999999999999
-"Pachymetric progression at 8 mm, fellow",C,30.0,5.200000000000002,57.8
-"Back elevation (µm), maximum x (mm, nasal +), own − fellow",B,33.0,7.2,135.99999999999997
+"Front elevation (µm), inferior − superior, 2–4 mm, own − fellow",other,5.0,3.0,15.599999999999994
+"KI (keratoconus index), fellow",other,4.0,3.0,31.99999999999997
+"Pachymetric progression at 4 mm, fellow",C,4.0,3.0,8.799999999999997
+"Front elevation (µm), 1–2 mm nasal, fellow",other,16.0,7.2,78.7999999999999
+"IHD (index of height decentration), fellow",other,19.0,3.2,68.59999999999994
+"R Per front (mm), fellow",A,12.0,7.0,23.799999999999997
+"Back elevation (µm), nasal − temporal, 2–4 mm, own",B,15.0,5.0,94.39999999999988
+Worse than fellow: IVA (index of vertical asymmetry),other,14.0,5.0,76.59999999999994
+"Pachymetric progression at 6 mm, fellow",C,11.0,6.2,35.39999999999999
+"Back elevation (µm), 2–3 mm temporal, own",B,17.0,7.2,34.19999999999999
+Worse than fellow: Thinnest pachymetry (µm),C,20.0,6.2,426.19999999999993
+Own maps available,other,21.0,4.2,286.3999999999999
+"CKI (central KI), fellow",other,21.0,6.2,72.79999999999998
+"Minimum radius front (mm), fellow",A,23.0,6.2,77.19999999999997
+"Thickness (µm), thinnest point distance from centre (mm), fellow",C,35.0,13.0,128.79999999999998
+"Pachymetric progression at 2 mm, fellow",C,32.0,4.4,132.19999999999993
+"Front sagittal curvature (D), 3–4 mm nasal, own",A,50.0,5.2,242.39999999999992
+"Pupil-centre pachymetry (µm), fellow",C,19.0,8.4,105.99999999999991

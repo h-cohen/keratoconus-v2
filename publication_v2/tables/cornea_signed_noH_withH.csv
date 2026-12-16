@@ -1,289 +1,289 @@
 col,side,rname,label,mean_abs_shap,rho,n
-R_own0,own,T_r01_S,"Thickness (µm), 0–1 mm superior, own",0.0012268466906270076,-0.6194708286389797,523
-R_own1,own,T_r01_I,"Thickness (µm), 0–1 mm inferior, own",0.00035767559952356524,-0.07253743950548056,523
-R_own2,own,T_r01_N,"Thickness (µm), 0–1 mm nasal, own",0.0005875475175219125,-0.6944352349399638,523
-R_own3,own,T_r01_T,"Thickness (µm), 0–1 mm temporal, own",0.00014985267998837077,-0.05713862941075238,523
-R_own4,own,T_r12_S,"Thickness (µm), 1–2 mm superior, own",0.0006749308575210139,-0.7271621061633052,523
-R_own5,own,T_r12_I,"Thickness (µm), 1–2 mm inferior, own",0.0003427024574954791,0.13874941750556166,523
-R_own6,own,T_r12_N,"Thickness (µm), 1–2 mm nasal, own",0.0007803439050277997,-0.4116519808088702,523
-R_own7,own,T_r12_T,"Thickness (µm), 1–2 mm temporal, own",0.00177352190316998,-0.664046141586292,523
-R_own8,own,T_r23_S,"Thickness (µm), 2–3 mm superior, own",0.0004036360416348178,-0.24147357698292063,523
-R_own9,own,T_r23_I,"Thickness (µm), 2–3 mm inferior, own",0.0012774287657925363,0.33548557570368975,523
-R_own10,own,T_r23_N,"Thickness (µm), 2–3 mm nasal, own",0.0003563228516863551,-0.2311827672870919,523
-R_own11,own,T_r23_T,"Thickness (µm), 2–3 mm temporal, own",0.0029075664012459235,0.3993482229849408,523
-R_own12,own,T_r34_S,"Thickness (µm), 3–4 mm superior, own",0.0002589983008398561,-0.4416679986800715,523
-R_own13,own,T_r34_I,"Thickness (µm), 3–4 mm inferior, own",0.0022472571440590853,0.6948111882718179,523
-R_own14,own,T_r34_N,"Thickness (µm), 3–4 mm nasal, own",0.000580125128667904,0.4444740230915229,523
-R_own15,own,T_r34_T,"Thickness (µm), 3–4 mm temporal, own",0.0007669091666509234,0.14428901523280616,523
-R_own16,own,K_r01_S,"Front sagittal curvature (D), 0–1 mm superior, own",0.0003674570938098735,-0.4528448153860865,523
-R_own17,own,K_r01_I,"Front sagittal curvature (D), 0–1 mm inferior, own",0.0005831336021399526,0.08881836110069806,523
-R_own18,own,K_r01_N,"Front sagittal curvature (D), 0–1 mm nasal, own",0.0012075896216974002,0.046327750322990344,523
-R_own19,own,K_r01_T,"Front sagittal curvature (D), 0–1 mm temporal, own",0.000309842561383556,-0.09466344159107579,523
-R_own20,own,K_r12_S,"Front sagittal curvature (D), 1–2 mm superior, own",0.0017932302656157885,-0.5179899499300012,523
-R_own21,own,K_r12_I,"Front sagittal curvature (D), 1–2 mm inferior, own",0.0005003304237885267,0.542429382985527,523
-R_own22,own,K_r12_N,"Front sagittal curvature (D), 1–2 mm nasal, own",0.003964969829959995,-0.25364464973130607,523
-R_own23,own,K_r12_T,"Front sagittal curvature (D), 1–2 mm temporal, own",0.0008157800023853443,0.12003316683305948,523
-R_own24,own,K_r23_S,"Front sagittal curvature (D), 2–3 mm superior, own",0.001470557214721053,-0.57923304449709,523
-R_own25,own,K_r23_I,"Front sagittal curvature (D), 2–3 mm inferior, own",0.0002757550103739801,-0.04773459752117018,523
-R_own26,own,K_r23_N,"Front sagittal curvature (D), 2–3 mm nasal, own",0.0016934351949405221,0.09644972032314457,523
-R_own27,own,K_r23_T,"Front sagittal curvature (D), 2–3 mm temporal, own",0.00038464695325199437,-0.4119667985937921,523
-R_own28,own,K_r34_S,"Front sagittal curvature (D), 3–4 mm superior, own",0.0014529288976854835,-0.4224757305934736,523
-R_own29,own,K_r34_I,"Front sagittal curvature (D), 3–4 mm inferior, own",0.0009343290042858604,-0.41929225734144604,523
-R_own30,own,K_r34_N,"Front sagittal curvature (D), 3–4 mm nasal, own",0.0035344760746418413,0.7520109347506609,523
-R_own31,own,K_r34_T,"Front sagittal curvature (D), 3–4 mm temporal, own",0.0004414057410230966,-0.6156119514930934,523
-R_own32,own,EF_r01_S,"Front elevation (µm), 0–1 mm superior, own",0.0011557484477439052,-0.04019944046798623,523
-R_own33,own,EF_r01_I,"Front elevation (µm), 0–1 mm inferior, own",0.00012310194709696395,-0.07973665624698986,523
-R_own34,own,EF_r01_N,"Front elevation (µm), 0–1 mm nasal, own",0.0006207853093679005,0.5704361868584316,523
-R_own35,own,EF_r01_T,"Front elevation (µm), 0–1 mm temporal, own",0.0025016364825894183,-0.5047580046950252,523
-R_own36,own,EF_r12_S,"Front elevation (µm), 1–2 mm superior, own",0.0008811931230478512,0.03218055307519362,523
-R_own37,own,EF_r12_I,"Front elevation (µm), 1–2 mm inferior, own",0.0003677857263419244,-0.18977805849675386,523
-R_own38,own,EF_r12_N,"Front elevation (µm), 1–2 mm nasal, own",0.0020362955795471165,0.5859011415900227,523
-R_own39,own,EF_r12_T,"Front elevation (µm), 1–2 mm temporal, own",0.0014825415116156853,-0.71070172102039,523
-R_own40,own,EF_r23_S,"Front elevation (µm), 2–3 mm superior, own",0.003816309379968213,0.23577265711351103,523
-R_own41,own,EF_r23_I,"Front elevation (µm), 2–3 mm inferior, own",0.0008711348106079916,-0.6288770464386939,523
-R_own42,own,EF_r23_N,"Front elevation (µm), 2–3 mm nasal, own",0.004965493904470936,0.6885136825279067,523
-R_own43,own,EF_r23_T,"Front elevation (µm), 2–3 mm temporal, own",0.002771117361810098,-0.21507675616113836,523
-R_own44,own,EF_r34_S,"Front elevation (µm), 3–4 mm superior, own",0.0031231828386765297,0.5033250152117936,523
-R_own45,own,EF_r34_I,"Front elevation (µm), 3–4 mm inferior, own",0.0010742746032876753,0.0738045615315984,523
-R_own46,own,EF_r34_N,"Front elevation (µm), 3–4 mm nasal, own",0.005365152553396746,0.20438790419041986,523
-R_own47,own,EF_r34_T,"Front elevation (µm), 3–4 mm temporal, own",0.0014790841591708983,0.5961665271261357,523
-R_own48,own,EB_r01_S,"Back elevation (µm), 0–1 mm superior, own",0.0008358617653080495,-0.4938443701350771,523
-R_own49,own,EB_r01_I,"Back elevation (µm), 0–1 mm inferior, own",0.0004024354988413141,-0.15397859235574365,523
-R_own50,own,EB_r01_N,"Back elevation (µm), 0–1 mm nasal, own",0.0005492596919682871,-0.42430516440128385,523
-R_own51,own,EB_r01_T,"Back elevation (µm), 0–1 mm temporal, own",0.00039147709669531787,-0.6050105372791391,523
-R_own52,own,EB_r12_S,"Back elevation (µm), 1–2 mm superior, own",0.0004984537159824415,0.6358448405154523,523
-R_own53,own,EB_r12_I,"Back elevation (µm), 1–2 mm inferior, own",0.001432862408508784,-0.5946104701702817,523
-R_own54,own,EB_r12_N,"Back elevation (µm), 1–2 mm nasal, own",0.0011161029276073157,-0.14024393939390908,523
-R_own55,own,EB_r12_T,"Back elevation (µm), 1–2 mm temporal, own",0.003690409911562409,-0.1358858516585463,523
-R_own56,own,EB_r23_S,"Back elevation (µm), 2–3 mm superior, own",0.0009877043427792968,0.6056553264046373,523
-R_own57,own,EB_r23_I,"Back elevation (µm), 2–3 mm inferior, own",0.0018031214906873189,-0.3652865399594292,523
-R_own58,own,EB_r23_N,"Back elevation (µm), 2–3 mm nasal, own",0.007474187268788952,0.6127388738863989,523
-R_own59,own,EB_r23_T,"Back elevation (µm), 2–3 mm temporal, own",0.025069987900502914,-0.3076213743142294,523
-R_own60,own,EB_r34_S,"Back elevation (µm), 3–4 mm superior, own",0.023334096859808803,0.4814842589652001,523
-R_own61,own,EB_r34_I,"Back elevation (µm), 3–4 mm inferior, own",0.0022737278620675533,-0.1115106960170333,523
-R_own62,own,EB_r34_N,"Back elevation (µm), 3–4 mm nasal, own",0.0021137395272177086,0.3263133336667719,523
-R_own63,own,EB_r34_T,"Back elevation (µm), 3–4 mm temporal, own",0.011459027534333206,0.39426798941253033,523
-R_own64,own,T_ext_val,"Thickness (µm), thinnest point value, own",6.297434943712123e-05,-0.29926186211082306,523
-R_own65,own,T_ext_x,"Thickness (µm), thinnest point x (mm, nasal +), own",0.0033857701685462397,0.1758846324817206,523
-R_own66,own,T_ext_y,"Thickness (µm), thinnest point y (mm, superior +), own",0.0011830273459867316,-0.687528301155344,523
-R_own67,own,T_ext_r,"Thickness (µm), thinnest point distance from centre (mm), own",0.0022694007362619034,-0.3756680301033614,523
-R_own68,own,K_ext_val,"Front sagittal curvature (D), maximum value, own",8.48456648792157e-05,0.14199126167791976,523
-R_own69,own,K_ext_x,"Front sagittal curvature (D), maximum x (mm, nasal +), own",0.0015124808275776625,0.6143136238846908,523
-R_own70,own,K_ext_y,"Front sagittal curvature (D), maximum y (mm, superior +), own",0.001705902007862609,0.2993866285804237,523
-R_own71,own,K_ext_r,"Front sagittal curvature (D), maximum distance from centre (mm), own",0.003065498293866979,0.24027353519855332,523
-R_own72,own,EF_ext_val,"Front elevation (µm), maximum value, own",0.0007962117621195665,-0.4881846560465158,523
-R_own73,own,EF_ext_x,"Front elevation (µm), maximum x (mm, nasal +), own",0.0006722511474522967,-0.5357495332788563,523
-R_own74,own,EF_ext_y,"Front elevation (µm), maximum y (mm, superior +), own",0.009802530647616442,-0.8845631397133534,523
-R_own75,own,EF_ext_r,"Front elevation (µm), maximum distance from centre (mm), own",0.0021083687589667365,0.3144838788478097,523
-R_own76,own,EB_ext_val,"Back elevation (µm), maximum value, own",0.00023820039686907264,0.2790814951372194,523
-R_own77,own,EB_ext_x,"Back elevation (µm), maximum x (mm, nasal +), own",0.004442509265000073,-0.8791305860168027,523
-R_own78,own,EB_ext_y,"Back elevation (µm), maximum y (mm, superior +), own",0.012601286077406333,-0.9641327871877629,523
-R_own79,own,EB_ext_r,"Back elevation (µm), maximum distance from centre (mm), own",0.0015348440868585553,-0.5163841655190853,523
-R_own80,own,T_IminusS,"Thickness (µm), inferior − superior, 2–4 mm, own",0.0007102953130631007,-0.4570700340411385,523
-R_own81,own,T_NminusT,"Thickness (µm), nasal − temporal, 2–4 mm, own",0.005212466165310417,0.09992373290680129,523
-R_own82,own,K_IminusS,"Front sagittal curvature (D), inferior − superior, 2–4 mm, own",0.0005632146973388916,-0.09004770713521776,523
-R_own83,own,K_NminusT,"Front sagittal curvature (D), nasal − temporal, 2–4 mm, own",0.0015921296826596962,0.7025438291529713,523
-R_own84,own,EF_IminusS,"Front elevation (µm), inferior − superior, 2–4 mm, own",0.004786714678214722,-0.9077737894553746,523
-R_own85,own,EF_NminusT,"Front elevation (µm), nasal − temporal, 2–4 mm, own",0.01026718976010828,0.9192007524035622,523
-R_own86,own,EB_IminusS,"Back elevation (µm), inferior − superior, 2–4 mm, own",0.01660160515962838,-0.9743470951313709,523
-R_own87,own,EB_NminusT,"Back elevation (µm), nasal − temporal, 2–4 mm, own",0.028425792203890375,0.8101076043794696,523
-R_own88,own,T_sd3,"Thickness (µm), SD within 3 mm, own",0.0012592197911316567,0.22330602122962642,523
-R_own89,own,K_sd3,"Front sagittal curvature (D), SD within 3 mm, own",0.00018999445478344652,0.3014540212274441,523
-R_own90,own,EF_sd3,"Front elevation (µm), SD within 3 mm, own",0.0006345622124555614,-0.17803810438942688,523
-R_own91,own,EB_sd3,"Back elevation (µm), SD within 3 mm, own",0.00243814864871771,-0.7897907849345137,523
-R_own92,own,T_prog1,"Thickness (µm), rise 1 mm around thinnest, own",0.004126614985538905,0.31240997014803706,523
-R_own93,own,T_prog2,"Thickness (µm), rise 2 mm around thinnest, own",0.0008173400027303116,0.3252429979919687,523
-R_own94,own,T_prog3,"Thickness (µm), rise 3 mm around thinnest, own",0.0016924140715674934,0.488358798420336,523
-R_own95,own,T_ratio31,"Thickness (µm), rise ratio 3 mm / 1 mm, own",0.0004236633346524773,-0.2571837391033543,523
-R_fel0,fel,T_r01_S,"Thickness (µm), 0–1 mm superior, fellow",0.00020053454476079636,0.16626788199243073,362
-R_fel1,fel,T_r01_I,"Thickness (µm), 0–1 mm inferior, fellow",0.0002015160539595956,0.3058650278272996,362
-R_fel2,fel,T_r01_N,"Thickness (µm), 0–1 mm nasal, fellow",0.00017763088566164937,0.03431722144588408,362
-R_fel3,fel,T_r01_T,"Thickness (µm), 0–1 mm temporal, fellow",0.00019003304663016556,0.2560653273551251,362
-R_fel4,fel,T_r12_S,"Thickness (µm), 1–2 mm superior, fellow",0.0004903244118903928,-0.5192426681202121,362
-R_fel5,fel,T_r12_I,"Thickness (µm), 1–2 mm inferior, fellow",0.0004693939204718141,-0.49698300622009023,362
-R_fel6,fel,T_r12_N,"Thickness (µm), 1–2 mm nasal, fellow",0.00017739913828512832,0.1763615625636129,362
-R_fel7,fel,T_r12_T,"Thickness (µm), 1–2 mm temporal, fellow",0.0006911864390580147,-0.2896391165609925,362
-R_fel8,fel,T_r23_S,"Thickness (µm), 2–3 mm superior, fellow",0.0011598970375460212,-0.4867137324091867,362
-R_fel9,fel,T_r23_I,"Thickness (µm), 2–3 mm inferior, fellow",0.0011352525265447084,-0.22069594353589891,362
-R_fel10,fel,T_r23_N,"Thickness (µm), 2–3 mm nasal, fellow",0.0003066265095544589,-0.3821994826610768,362
-R_fel11,fel,T_r23_T,"Thickness (µm), 2–3 mm temporal, fellow",0.0016896410798192246,-0.6953548296993086,362
-R_fel12,fel,T_r34_S,"Thickness (µm), 3–4 mm superior, fellow",0.004796114493331757,-0.32416038988857837,362
-R_fel13,fel,T_r34_I,"Thickness (µm), 3–4 mm inferior, fellow",0.00046636613170030096,-0.021614642280035977,362
-R_fel14,fel,T_r34_N,"Thickness (µm), 3–4 mm nasal, fellow",0.0012916659213331738,-0.5195895019767003,362
-R_fel15,fel,T_r34_T,"Thickness (µm), 3–4 mm temporal, fellow",0.001497388886367664,-0.48388804290016585,362
-R_fel16,fel,K_r01_S,"Front sagittal curvature (D), 0–1 mm superior, fellow",0.00017075199002806104,-0.6130824542186093,362
-R_fel17,fel,K_r01_I,"Front sagittal curvature (D), 0–1 mm inferior, fellow",0.00019077366231606976,-0.44850826632586327,362
-R_fel18,fel,K_r01_N,"Front sagittal curvature (D), 0–1 mm nasal, fellow",0.00018042035499681546,-0.20940520152552078,362
-R_fel19,fel,K_r01_T,"Front sagittal curvature (D), 0–1 mm temporal, fellow",0.00035703023844473763,0.060118249497554795,362
-R_fel20,fel,K_r12_S,"Front sagittal curvature (D), 1–2 mm superior, fellow",0.004207220552203074,-0.22254032506966734,362
-R_fel21,fel,K_r12_I,"Front sagittal curvature (D), 1–2 mm inferior, fellow",0.0011417129489979091,0.30456842521802974,362
-R_fel22,fel,K_r12_N,"Front sagittal curvature (D), 1–2 mm nasal, fellow",0.0006465000193264795,-0.6846980884009028,362
-R_fel23,fel,K_r12_T,"Front sagittal curvature (D), 1–2 mm temporal, fellow",0.0006225439403678886,-0.1885942765313926,362
-R_fel24,fel,K_r23_S,"Front sagittal curvature (D), 2–3 mm superior, fellow",0.008136637074607841,-0.7232711343118549,362
-R_fel25,fel,K_r23_I,"Front sagittal curvature (D), 2–3 mm inferior, fellow",0.0008856382141617054,0.6203717528924997,362
-R_fel26,fel,K_r23_N,"Front sagittal curvature (D), 2–3 mm nasal, fellow",0.0018126704307702408,-0.7774753146418122,362
-R_fel27,fel,K_r23_T,"Front sagittal curvature (D), 2–3 mm temporal, fellow",0.0014957657529910341,-0.4026206893163319,362
-R_fel28,fel,K_r34_S,"Front sagittal curvature (D), 3–4 mm superior, fellow",0.0013674573888835945,-0.7289191344348407,362
-R_fel29,fel,K_r34_I,"Front sagittal curvature (D), 3–4 mm inferior, fellow",0.0005105157741870123,0.045026533301484505,362
-R_fel30,fel,K_r34_N,"Front sagittal curvature (D), 3–4 mm nasal, fellow",0.00040691598364358167,0.19512600674613106,362
-R_fel31,fel,K_r34_T,"Front sagittal curvature (D), 3–4 mm temporal, fellow",0.0005377418917645577,-0.30788693829734215,362
-R_fel32,fel,EF_r01_S,"Front elevation (µm), 0–1 mm superior, fellow",0.00514833009882436,-0.8812888743853675,362
-R_fel33,fel,EF_r01_I,"Front elevation (µm), 0–1 mm inferior, fellow",0.00022567561307803,0.14341653568035787,362
-R_fel34,fel,EF_r01_N,"Front elevation (µm), 0–1 mm nasal, fellow",0.003527853487458594,0.617511177528624,362
-R_fel35,fel,EF_r01_T,"Front elevation (µm), 0–1 mm temporal, fellow",0.00038365168058485116,0.4270647454584239,362
-R_fel36,fel,EF_r12_S,"Front elevation (µm), 1–2 mm superior, fellow",0.0033681865894346253,-0.7889576953923628,362
-R_fel37,fel,EF_r12_I,"Front elevation (µm), 1–2 mm inferior, fellow",0.00016356448715978505,0.10434718046700114,362
-R_fel38,fel,EF_r12_N,"Front elevation (µm), 1–2 mm nasal, fellow",0.03535720271595092,0.7461312070455306,362
-R_fel39,fel,EF_r12_T,"Front elevation (µm), 1–2 mm temporal, fellow",0.0005191844841945513,0.22420611180027597,362
-R_fel40,fel,EF_r23_S,"Front elevation (µm), 2–3 mm superior, fellow",0.0007392159092221323,-0.5571713216036542,362
-R_fel41,fel,EF_r23_I,"Front elevation (µm), 2–3 mm inferior, fellow",0.0011528385999550416,-0.13360037074429312,362
-R_fel42,fel,EF_r23_N,"Front elevation (µm), 2–3 mm nasal, fellow",0.018093556752497023,0.9603592646384935,362
-R_fel43,fel,EF_r23_T,"Front elevation (µm), 2–3 mm temporal, fellow",0.004050275312007807,0.8305534153734182,362
-R_fel44,fel,EF_r34_S,"Front elevation (µm), 3–4 mm superior, fellow",0.0006378413016190679,-0.16524402538199615,362
-R_fel45,fel,EF_r34_I,"Front elevation (µm), 3–4 mm inferior, fellow",0.00028487541816335054,-0.44184801901959636,362
-R_fel46,fel,EF_r34_N,"Front elevation (µm), 3–4 mm nasal, fellow",0.0016519351389732602,0.752131064767824,362
-R_fel47,fel,EF_r34_T,"Front elevation (µm), 3–4 mm temporal, fellow",0.0004717997062112284,0.3828594125360057,362
-R_fel48,fel,EB_r01_S,"Back elevation (µm), 0–1 mm superior, fellow",0.0005190525109400356,-0.5024867479216605,362
-R_fel49,fel,EB_r01_I,"Back elevation (µm), 0–1 mm inferior, fellow",0.001052131342985301,0.35556543676728564,362
-R_fel50,fel,EB_r01_N,"Back elevation (µm), 0–1 mm nasal, fellow",0.00030554732150788724,-0.24141960688054276,362
-R_fel51,fel,EB_r01_T,"Back elevation (µm), 0–1 mm temporal, fellow",0.00039342623597404217,-0.33861827413994744,362
-R_fel52,fel,EB_r12_S,"Back elevation (µm), 1–2 mm superior, fellow",0.0007488732158949245,-0.09209047555004893,362
-R_fel53,fel,EB_r12_I,"Back elevation (µm), 1–2 mm inferior, fellow",0.0012605232095744988,-0.24100835738183282,362
-R_fel54,fel,EB_r12_N,"Back elevation (µm), 1–2 mm nasal, fellow",0.0007649287916674726,0.5635363071207434,362
-R_fel55,fel,EB_r12_T,"Back elevation (µm), 1–2 mm temporal, fellow",0.0007507895128744246,0.737376945424414,362
-R_fel56,fel,EB_r23_S,"Back elevation (µm), 2–3 mm superior, fellow",0.00020223573976661924,0.17478361801011763,362
-R_fel57,fel,EB_r23_I,"Back elevation (µm), 2–3 mm inferior, fellow",0.001260763032773966,-0.6989552888682967,362
-R_fel58,fel,EB_r23_N,"Back elevation (µm), 2–3 mm nasal, fellow",0.0005159560173365293,0.7201680907333702,362
-R_fel59,fel,EB_r23_T,"Back elevation (µm), 2–3 mm temporal, fellow",0.0014977873632398295,0.6481782274696171,362
-R_fel60,fel,EB_r34_S,"Back elevation (µm), 3–4 mm superior, fellow",0.00025886880334299216,0.47178895458507364,362
-R_fel61,fel,EB_r34_I,"Back elevation (µm), 3–4 mm inferior, fellow",0.004432178922623954,-0.7851736734266453,362
-R_fel62,fel,EB_r34_N,"Back elevation (µm), 3–4 mm nasal, fellow",0.004005094125607657,0.860297898158942,362
-R_fel63,fel,EB_r34_T,"Back elevation (µm), 3–4 mm temporal, fellow",0.00018340108735899873,0.4557571168080305,362
-R_fel64,fel,T_ext_val,"Thickness (µm), thinnest point value, fellow",3.809767124314051e-05,0.23317099626571836,362
-R_fel65,fel,T_ext_x,"Thickness (µm), thinnest point x (mm, nasal +), fellow",0.0002136152451439543,-0.27332766411276266,362
-R_fel66,fel,T_ext_y,"Thickness (µm), thinnest point y (mm, superior +), fellow",0.0012642493691817545,-0.25727948097676123,362
-R_fel67,fel,T_ext_r,"Thickness (µm), thinnest point distance from centre (mm), fellow",0.023421320410196504,-0.9879148488825447,362
-R_fel68,fel,K_ext_val,"Front sagittal curvature (D), maximum value, fellow",0.0022509964727194308,0.7705806762212748,362
-R_fel69,fel,K_ext_x,"Front sagittal curvature (D), maximum x (mm, nasal +), fellow",0.00013513876331578537,-0.06869059784897048,362
-R_fel70,fel,K_ext_y,"Front sagittal curvature (D), maximum y (mm, superior +), fellow",0.0005641512728291635,-0.43547643350979176,362
-R_fel71,fel,K_ext_r,"Front sagittal curvature (D), maximum distance from centre (mm), fellow",0.0005795809925882029,0.2362133504970451,362
-R_fel72,fel,EF_ext_val,"Front elevation (µm), maximum value, fellow",2.1472067925690717e-05,0.3040260509182177,362
-R_fel73,fel,EF_ext_x,"Front elevation (µm), maximum x (mm, nasal +), fellow",0.0003421709436811467,-0.1375318471454402,362
-R_fel74,fel,EF_ext_y,"Front elevation (µm), maximum y (mm, superior +), fellow",0.0010049399925658059,-0.09881220104482308,362
-R_fel75,fel,EF_ext_r,"Front elevation (µm), maximum distance from centre (mm), fellow",0.0006225732699552843,0.28152389226669866,362
-R_fel76,fel,EB_ext_val,"Back elevation (µm), maximum value, fellow",0.00010375618814821658,0.40889100262699396,362
-R_fel77,fel,EB_ext_x,"Back elevation (µm), maximum x (mm, nasal +), fellow",0.0066599600105627125,-0.8810772131160076,362
-R_fel78,fel,EB_ext_y,"Back elevation (µm), maximum y (mm, superior +), fellow",0.010408461681830829,-0.9534972015443262,362
-R_fel79,fel,EB_ext_r,"Back elevation (µm), maximum distance from centre (mm), fellow",0.00011899926184901609,0.036007558134231364,362
-R_fel80,fel,T_IminusS,"Thickness (µm), inferior − superior, 2–4 mm, fellow",0.005311269420171451,0.8619164346933113,362
-R_fel81,fel,T_NminusT,"Thickness (µm), nasal − temporal, 2–4 mm, fellow",0.009730048608225851,-0.5263999000285976,362
-R_fel82,fel,K_IminusS,"Front sagittal curvature (D), inferior − superior, 2–4 mm, fellow",0.0011070628071380563,0.47426604231727026,362
-R_fel83,fel,K_NminusT,"Front sagittal curvature (D), nasal − temporal, 2–4 mm, fellow",0.0004880627323620849,0.3435703833768869,362
-R_fel84,fel,EF_IminusS,"Front elevation (µm), inferior − superior, 2–4 mm, fellow",0.0022318685794098262,-0.13612843705760308,362
-R_fel85,fel,EF_NminusT,"Front elevation (µm), nasal − temporal, 2–4 mm, fellow",0.007152838056759832,0.754695472024988,362
-R_fel86,fel,EB_IminusS,"Back elevation (µm), inferior − superior, 2–4 mm, fellow",0.006254621013207451,-0.9090114093761541,362
-R_fel87,fel,EB_NminusT,"Back elevation (µm), nasal − temporal, 2–4 mm, fellow",0.003008913668975075,0.7803807324992745,362
-R_fel88,fel,T_sd3,"Thickness (µm), SD within 3 mm, fellow",0.0014734752998725943,-0.2661164105699753,362
-R_fel89,fel,K_sd3,"Front sagittal curvature (D), SD within 3 mm, fellow",0.0003432050374038675,0.47453730261281546,362
-R_fel90,fel,EF_sd3,"Front elevation (µm), SD within 3 mm, fellow",0.00017542295340573444,0.44252156696602435,362
-R_fel91,fel,EB_sd3,"Back elevation (µm), SD within 3 mm, fellow",0.00020460729652457731,0.12395662957022213,362
-R_fel92,fel,T_prog1,"Thickness (µm), rise 1 mm around thinnest, fellow",0.000819505784667614,0.576373066097493,362
-R_fel93,fel,T_prog2,"Thickness (µm), rise 2 mm around thinnest, fellow",0.000571392859178542,0.593977315146866,362
-R_fel94,fel,T_prog3,"Thickness (µm), rise 3 mm around thinnest, fellow",0.0014276333533522706,0.33294859496215035,362
-R_fel95,fel,T_ratio31,"Thickness (µm), rise ratio 3 mm / 1 mm, fellow",0.0011544385168959796,-0.16986704449421003,362
-R_asym0,asym,T_r01_S,"Thickness (µm), 0–1 mm superior, own − fellow",0.00028094126002289215,0.36222290979803734,362
-R_asym1,asym,T_r01_I,"Thickness (µm), 0–1 mm inferior, own − fellow",8.295825166820115e-05,-0.5627188256064426,362
-R_asym2,asym,T_r01_N,"Thickness (µm), 0–1 mm nasal, own − fellow",0.00011729734877864283,-0.0019115070746155243,362
-R_asym3,asym,T_r01_T,"Thickness (µm), 0–1 mm temporal, own − fellow",0.00015495984691719423,0.06621638272747868,362
-R_asym4,asym,T_r12_S,"Thickness (µm), 1–2 mm superior, own − fellow",0.0010789250741787368,0.525031435579096,362
-R_asym5,asym,T_r12_I,"Thickness (µm), 1–2 mm inferior, own − fellow",0.0002637948106650747,-0.18253705282537794,362
-R_asym6,asym,T_r12_N,"Thickness (µm), 1–2 mm nasal, own − fellow",7.812877132460195e-05,-0.308971943390067,362
-R_asym7,asym,T_r12_T,"Thickness (µm), 1–2 mm temporal, own − fellow",0.001157045006132399,-0.4460829615551574,362
-R_asym8,asym,T_r23_S,"Thickness (µm), 2–3 mm superior, own − fellow",0.004063042009413037,0.652307491882233,362
-R_asym9,asym,T_r23_I,"Thickness (µm), 2–3 mm inferior, own − fellow",0.00029754780873884006,0.039954714171201416,362
-R_asym10,asym,T_r23_N,"Thickness (µm), 2–3 mm nasal, own − fellow",0.0022540928560617463,0.8582735526372481,362
-R_asym11,asym,T_r23_T,"Thickness (µm), 2–3 mm temporal, own − fellow",0.00128758278471472,-0.15803020845388066,362
-R_asym12,asym,T_r34_S,"Thickness (µm), 3–4 mm superior, own − fellow",0.005662739440161296,0.7903710212377375,362
-R_asym13,asym,T_r34_I,"Thickness (µm), 3–4 mm inferior, own − fellow",0.00026931287889703784,0.4185754597440501,362
-R_asym14,asym,T_r34_N,"Thickness (µm), 3–4 mm nasal, own − fellow",0.001346229620760844,0.6476468459617004,362
-R_asym15,asym,T_r34_T,"Thickness (µm), 3–4 mm temporal, own − fellow",0.0011788471709017789,0.09640316587751112,362
-R_asym16,asym,K_r01_S,"Front sagittal curvature (D), 0–1 mm superior, own − fellow",0.0005084301319550225,0.36077179129387926,362
-R_asym17,asym,K_r01_I,"Front sagittal curvature (D), 0–1 mm inferior, own − fellow",0.000315406475456645,-0.4312302431861494,362
-R_asym18,asym,K_r01_N,"Front sagittal curvature (D), 0–1 mm nasal, own − fellow",0.0018342013307216193,0.5196385237705026,362
-R_asym19,asym,K_r01_T,"Front sagittal curvature (D), 0–1 mm temporal, own − fellow",0.00045209350368713804,-0.21553968652903255,362
-R_asym20,asym,K_r12_S,"Front sagittal curvature (D), 1–2 mm superior, own − fellow",0.001015701946366803,0.5157100844161224,362
-R_asym21,asym,K_r12_I,"Front sagittal curvature (D), 1–2 mm inferior, own − fellow",0.00010923422849491485,0.01734593668720855,362
-R_asym22,asym,K_r12_N,"Front sagittal curvature (D), 1–2 mm nasal, own − fellow",0.0013173579319225913,0.8416843035651423,362
-R_asym23,asym,K_r12_T,"Front sagittal curvature (D), 1–2 mm temporal, own − fellow",0.0015143466228645392,0.21396547007263303,362
-R_asym24,asym,K_r23_S,"Front sagittal curvature (D), 2–3 mm superior, own − fellow",0.0021747946538726464,0.8967490056610924,362
-R_asym25,asym,K_r23_I,"Front sagittal curvature (D), 2–3 mm inferior, own − fellow",0.00022640647198843186,-0.28966065756011167,362
-R_asym26,asym,K_r23_N,"Front sagittal curvature (D), 2–3 mm nasal, own − fellow",0.002956102028611317,0.7940359135808579,362
-R_asym27,asym,K_r23_T,"Front sagittal curvature (D), 2–3 mm temporal, own − fellow",0.0008395123196889801,0.10595583377454665,362
-R_asym28,asym,K_r34_S,"Front sagittal curvature (D), 3–4 mm superior, own − fellow",0.0011068848176004884,0.7505615024393577,362
-R_asym29,asym,K_r34_I,"Front sagittal curvature (D), 3–4 mm inferior, own − fellow",7.406228301170292e-05,0.5035485231141998,362
-R_asym30,asym,K_r34_N,"Front sagittal curvature (D), 3–4 mm nasal, own − fellow",0.0035838652139525175,0.44449184712235934,362
-R_asym31,asym,K_r34_T,"Front sagittal curvature (D), 3–4 mm temporal, own − fellow",0.00069074026653887,0.46051082411512195,362
-R_asym32,asym,EF_r01_S,"Front elevation (µm), 0–1 mm superior, own − fellow",0.01633152071478674,0.9541564906099949,362
-R_asym33,asym,EF_r01_I,"Front elevation (µm), 0–1 mm inferior, own − fellow",0.0006912512894869689,0.12037403672588624,362
-R_asym34,asym,EF_r01_N,"Front elevation (µm), 0–1 mm nasal, own − fellow",0.0008678672960017676,0.7459941826931663,362
-R_asym35,asym,EF_r01_T,"Front elevation (µm), 0–1 mm temporal, own − fellow",0.0020180168647219647,0.8304058847566826,362
-R_asym36,asym,EF_r12_S,"Front elevation (µm), 1–2 mm superior, own − fellow",0.0010309797955265411,0.6670077044650627,362
-R_asym37,asym,EF_r12_I,"Front elevation (µm), 1–2 mm inferior, own − fellow",0.0013290082554389619,-0.3240235507786037,362
-R_asym38,asym,EF_r12_N,"Front elevation (µm), 1–2 mm nasal, own − fellow",0.0006229856554550784,-0.21037733289594057,362
-R_asym39,asym,EF_r12_T,"Front elevation (µm), 1–2 mm temporal, own − fellow",0.00036538288347898597,0.09441465446365432,362
-R_asym40,asym,EF_r23_S,"Front elevation (µm), 2–3 mm superior, own − fellow",0.00014919266421143374,0.1858728450796449,362
-R_asym41,asym,EF_r23_I,"Front elevation (µm), 2–3 mm inferior, own − fellow",0.0067632309179039155,-0.8000293691290988,362
-R_asym42,asym,EF_r23_N,"Front elevation (µm), 2–3 mm nasal, own − fellow",0.012488500793520915,-0.8922808139017928,362
-R_asym43,asym,EF_r23_T,"Front elevation (µm), 2–3 mm temporal, own − fellow",0.003306899560416497,-0.7390539901293465,362
-R_asym44,asym,EF_r34_S,"Front elevation (µm), 3–4 mm superior, own − fellow",0.00015835239744430455,-0.4471298332983149,362
-R_asym45,asym,EF_r34_I,"Front elevation (µm), 3–4 mm inferior, own − fellow",0.00018709810724002954,-0.2134305869952872,362
-R_asym46,asym,EF_r34_N,"Front elevation (µm), 3–4 mm nasal, own − fellow",0.0053399842397746505,-0.8371199736512616,362
-R_asym47,asym,EF_r34_T,"Front elevation (µm), 3–4 mm temporal, own − fellow",0.016547213867131552,-0.7353494907390487,362
-R_asym48,asym,EB_r01_S,"Back elevation (µm), 0–1 mm superior, own − fellow",0.008314552339650278,0.8682335430110393,362
-R_asym49,asym,EB_r01_I,"Back elevation (µm), 0–1 mm inferior, own − fellow",0.00028010205621407594,-0.25233205573811834,362
-R_asym50,asym,EB_r01_N,"Back elevation (µm), 0–1 mm nasal, own − fellow",0.0008250017576019382,0.7227635954331906,362
-R_asym51,asym,EB_r01_T,"Back elevation (µm), 0–1 mm temporal, own − fellow",0.00033581483756816986,-0.04603600926333231,362
-R_asym52,asym,EB_r12_S,"Back elevation (µm), 1–2 mm superior, own − fellow",0.0007675727252086581,0.4043351555238445,362
-R_asym53,asym,EB_r12_I,"Back elevation (µm), 1–2 mm inferior, own − fellow",0.00044100752893557697,0.23382796876652975,362
-R_asym54,asym,EB_r12_N,"Back elevation (µm), 1–2 mm nasal, own − fellow",0.000934064368323499,-0.1705660093849983,362
-R_asym55,asym,EB_r12_T,"Back elevation (µm), 1–2 mm temporal, own − fellow",0.001407069290736568,0.8171583387308154,362
-R_asym56,asym,EB_r23_S,"Back elevation (µm), 2–3 mm superior, own − fellow",0.0002908950507650389,-0.3089200865726759,362
-R_asym57,asym,EB_r23_I,"Back elevation (µm), 2–3 mm inferior, own − fellow",0.0001828616236200556,-0.06491190192388378,362
-R_asym58,asym,EB_r23_N,"Back elevation (µm), 2–3 mm nasal, own − fellow",0.013609225070783488,-0.6299929891006635,362
-R_asym59,asym,EB_r23_T,"Back elevation (µm), 2–3 mm temporal, own − fellow",0.0007327524606930184,-0.8096226978749085,362
-R_asym60,asym,EB_r34_S,"Back elevation (µm), 3–4 mm superior, own − fellow",0.0026084137244269845,-0.8085521675063108,362
-R_asym61,asym,EB_r34_I,"Back elevation (µm), 3–4 mm inferior, own − fellow",0.00010238630868251213,0.10622761013982548,362
-R_asym62,asym,EB_r34_N,"Back elevation (µm), 3–4 mm nasal, own − fellow",0.0006589803076988956,-0.8316318802973119,362
-R_asym63,asym,EB_r34_T,"Back elevation (µm), 3–4 mm temporal, own − fellow",0.00312862101287283,-0.13616817559756556,362
-R_asym64,asym,T_ext_val,"Thickness (µm), thinnest point value, own − fellow",1.0198059940319741e-05,0.15758733198855668,362
-R_asym65,asym,T_ext_x,"Thickness (µm), thinnest point x (mm, nasal +), own − fellow",0.0004982702713127561,-0.7096025480358378,362
-R_asym66,asym,T_ext_y,"Thickness (µm), thinnest point y (mm, superior +), own − fellow",0.00031440072459956806,-0.19464609143312211,362
-R_asym67,asym,T_ext_r,"Thickness (µm), thinnest point distance from centre (mm), own − fellow",0.017427579361351895,0.24546343255155045,362
-R_asym68,asym,K_ext_val,"Front sagittal curvature (D), maximum value, own − fellow",7.478379886543423e-05,0.40901772542049286,362
-R_asym69,asym,K_ext_x,"Front sagittal curvature (D), maximum x (mm, nasal +), own − fellow",0.0013328774491214205,0.40794375390244325,362
-R_asym70,asym,K_ext_y,"Front sagittal curvature (D), maximum y (mm, superior +), own − fellow",0.0035442226217379602,0.6572165738762326,362
-R_asym71,asym,K_ext_r,"Front sagittal curvature (D), maximum distance from centre (mm), own − fellow",0.003911952404500726,-0.7243637539230239,362
-R_asym72,asym,EF_ext_val,"Front elevation (µm), maximum value, own − fellow",0.00021508138493279869,0.5552558876913647,362
-R_asym73,asym,EF_ext_x,"Front elevation (µm), maximum x (mm, nasal +), own − fellow",0.0011095768948944076,-0.6800682465017261,362
-R_asym74,asym,EF_ext_y,"Front elevation (µm), maximum y (mm, superior +), own − fellow",0.001747414918935163,-0.7064229694359957,362
-R_asym75,asym,EF_ext_r,"Front elevation (µm), maximum distance from centre (mm), own − fellow",0.0005459964942604362,-0.058962568511954624,362
-R_asym76,asym,EB_ext_val,"Back elevation (µm), maximum value, own − fellow",0.0002758589282142819,-0.4800924877455253,362
-R_asym77,asym,EB_ext_x,"Back elevation (µm), maximum x (mm, nasal +), own − fellow",0.01817817607048674,0.5809556904632681,362
-R_asym78,asym,EB_ext_y,"Back elevation (µm), maximum y (mm, superior +), own − fellow",0.002689811227961578,0.5427151433461483,362
-R_asym79,asym,EB_ext_r,"Back elevation (µm), maximum distance from centre (mm), own − fellow",0.01431997952178664,-0.14376704269543217,362
-R_asym80,asym,T_IminusS,"Thickness (µm), inferior − superior, 2–4 mm, own − fellow",0.000896044097051829,-0.7441171076537395,362
-R_asym81,asym,T_NminusT,"Thickness (µm), nasal − temporal, 2–4 mm, own − fellow",0.004402524546236074,0.4579692837049005,362
-R_asym82,asym,K_IminusS,"Front sagittal curvature (D), inferior − superior, 2–4 mm, own − fellow",0.00017259818871375438,0.2773097501927906,362
-R_asym83,asym,K_NminusT,"Front sagittal curvature (D), nasal − temporal, 2–4 mm, own − fellow",0.0004929301856398027,-0.7210217868166228,362
-R_asym84,asym,EF_IminusS,"Front elevation (µm), inferior − superior, 2–4 mm, own − fellow",0.060782635304520584,-0.8303539435391775,362
-R_asym85,asym,EF_NminusT,"Front elevation (µm), nasal − temporal, 2–4 mm, own − fellow",0.00263999409268375,-0.7572211305765297,362
-R_asym86,asym,EB_IminusS,"Back elevation (µm), inferior − superior, 2–4 mm, own − fellow",0.0057253866697397305,0.4283344462705641,362
-R_asym87,asym,EB_NminusT,"Back elevation (µm), nasal − temporal, 2–4 mm, own − fellow",0.00031427642893143583,-0.26396008714940083,362
-R_asym88,asym,T_sd3,"Thickness (µm), SD within 3 mm, own − fellow",0.0006042060775439453,0.5648500998530643,362
-R_asym89,asym,K_sd3,"Front sagittal curvature (D), SD within 3 mm, own − fellow",0.00019665108363270948,-0.05288523830841905,362
-R_asym90,asym,EF_sd3,"Front elevation (µm), SD within 3 mm, own − fellow",0.0001472631140546411,0.5784496356714737,362
-R_asym91,asym,EB_sd3,"Back elevation (µm), SD within 3 mm, own − fellow",0.0001996025696247362,0.6876604868744441,362
-R_asym92,asym,T_prog1,"Thickness (µm), rise 1 mm around thinnest, own − fellow",0.0026208347163239084,0.4327812673560314,362
-R_asym93,asym,T_prog2,"Thickness (µm), rise 2 mm around thinnest, own − fellow",0.0008441217295122783,0.4281480131226673,362
-R_asym94,asym,T_prog3,"Thickness (µm), rise 3 mm around thinnest, own − fellow",0.00011078973483356334,0.5706823837267115,362
-R_asym95,asym,T_ratio31,"Thickness (µm), rise ratio 3 mm / 1 mm, own − fellow",0.0018265181584792365,-0.46877066402669704,362
+R_own0,own,T_r01_S,"Thickness (µm), 0–1 mm superior, own",0.0016041529974790234,-0.6521472524038736,535
+R_own1,own,T_r01_I,"Thickness (µm), 0–1 mm inferior, own",0.00039037505057952005,-0.48848059149552714,535
+R_own2,own,T_r01_N,"Thickness (µm), 0–1 mm nasal, own",0.0006871578719500528,-0.45982134438067196,535
+R_own3,own,T_r01_T,"Thickness (µm), 0–1 mm temporal, own",0.00019246013600682154,-0.28408880911386303,535
+R_own4,own,T_r12_S,"Thickness (µm), 1–2 mm superior, own",0.0010110631160570726,-0.5514250776386184,535
+R_own5,own,T_r12_I,"Thickness (µm), 1–2 mm inferior, own",0.000725666321594509,-0.4006603952239209,535
+R_own6,own,T_r12_N,"Thickness (µm), 1–2 mm nasal, own",0.0011932194595138217,-0.31078899729762843,535
+R_own7,own,T_r12_T,"Thickness (µm), 1–2 mm temporal, own",0.0019659158598529128,-0.5874933424039089,535
+R_own8,own,T_r23_S,"Thickness (µm), 2–3 mm superior, own",0.0004437592040766991,-0.41525946765556104,535
+R_own9,own,T_r23_I,"Thickness (µm), 2–3 mm inferior, own",0.0018883074623857624,-0.08395796529990251,535
+R_own10,own,T_r23_N,"Thickness (µm), 2–3 mm nasal, own",0.0004043129333860452,-0.09508012084537767,535
+R_own11,own,T_r23_T,"Thickness (µm), 2–3 mm temporal, own",0.0050697826520210215,0.4243234024779369,535
+R_own12,own,T_r34_S,"Thickness (µm), 3–4 mm superior, own",0.0005955851959450451,-0.4467475585805599,535
+R_own13,own,T_r34_I,"Thickness (µm), 3–4 mm inferior, own",0.0014608616600467821,0.6043059892099024,535
+R_own14,own,T_r34_N,"Thickness (µm), 3–4 mm nasal, own",0.0005134506178509641,0.19669744993271926,535
+R_own15,own,T_r34_T,"Thickness (µm), 3–4 mm temporal, own",0.0006598326901347127,-0.11979471299948648,535
+R_own16,own,K_r01_S,"Front sagittal curvature (D), 0–1 mm superior, own",0.0003907822173120759,-0.4222701665109265,535
+R_own17,own,K_r01_I,"Front sagittal curvature (D), 0–1 mm inferior, own",0.00034830238368386147,0.2539278945458217,535
+R_own18,own,K_r01_N,"Front sagittal curvature (D), 0–1 mm nasal, own",0.0007192880062897147,0.4333762368642265,535
+R_own19,own,K_r01_T,"Front sagittal curvature (D), 0–1 mm temporal, own",0.000616549642424128,0.40784118290961324,535
+R_own20,own,K_r12_S,"Front sagittal curvature (D), 1–2 mm superior, own",0.0018942000388822047,-0.5263641333929516,535
+R_own21,own,K_r12_I,"Front sagittal curvature (D), 1–2 mm inferior, own",0.0007683768771021849,0.6495648610842385,535
+R_own22,own,K_r12_N,"Front sagittal curvature (D), 1–2 mm nasal, own",0.0026625163946277838,0.11547281355602809,535
+R_own23,own,K_r12_T,"Front sagittal curvature (D), 1–2 mm temporal, own",0.0007179970203248999,0.3665591441014049,535
+R_own24,own,K_r23_S,"Front sagittal curvature (D), 2–3 mm superior, own",0.0007771034555515586,-0.25797226043762,535
+R_own25,own,K_r23_I,"Front sagittal curvature (D), 2–3 mm inferior, own",0.0003925856454363561,-0.004750402379315493,535
+R_own26,own,K_r23_N,"Front sagittal curvature (D), 2–3 mm nasal, own",0.001943273137966941,0.23257053029726132,535
+R_own27,own,K_r23_T,"Front sagittal curvature (D), 2–3 mm temporal, own",0.00038948970158620555,-0.48855720506074674,535
+R_own28,own,K_r34_S,"Front sagittal curvature (D), 3–4 mm superior, own",0.0017757072018836821,0.11514058111321732,535
+R_own29,own,K_r34_I,"Front sagittal curvature (D), 3–4 mm inferior, own",0.002702967142677605,-0.5503341909324163,535
+R_own30,own,K_r34_N,"Front sagittal curvature (D), 3–4 mm nasal, own",0.01931420794427455,0.9236487937295564,535
+R_own31,own,K_r34_T,"Front sagittal curvature (D), 3–4 mm temporal, own",0.0004258271834330267,-0.6107987103090676,535
+R_own32,own,EF_r01_S,"Front elevation (µm), 0–1 mm superior, own",0.001034691115690956,0.06689286763228632,535
+R_own33,own,EF_r01_I,"Front elevation (µm), 0–1 mm inferior, own",0.00017482927054170068,-0.321084221470501,535
+R_own34,own,EF_r01_N,"Front elevation (µm), 0–1 mm nasal, own",0.00028618299289826004,0.3056012686587442,535
+R_own35,own,EF_r01_T,"Front elevation (µm), 0–1 mm temporal, own",0.0016361373433569054,-0.30587733886134083,535
+R_own36,own,EF_r12_S,"Front elevation (µm), 1–2 mm superior, own",0.000871823355577781,0.23800111705434507,535
+R_own37,own,EF_r12_I,"Front elevation (µm), 1–2 mm inferior, own",0.0005551996906096078,-0.21858096308754885,535
+R_own38,own,EF_r12_N,"Front elevation (µm), 1–2 mm nasal, own",0.002493738437384626,0.7780618767713622,535
+R_own39,own,EF_r12_T,"Front elevation (µm), 1–2 mm temporal, own",0.003683345663542961,-0.7119948905977795,535
+R_own40,own,EF_r23_S,"Front elevation (µm), 2–3 mm superior, own",0.00317117388329553,0.36216564378632504,535
+R_own41,own,EF_r23_I,"Front elevation (µm), 2–3 mm inferior, own",0.0006723863480106142,-0.2681864937164025,535
+R_own42,own,EF_r23_N,"Front elevation (µm), 2–3 mm nasal, own",0.002542063941866612,0.5951637628922704,535
+R_own43,own,EF_r23_T,"Front elevation (µm), 2–3 mm temporal, own",0.002406837170651927,-0.008713901653550245,535
+R_own44,own,EF_r34_S,"Front elevation (µm), 3–4 mm superior, own",0.002318066576883422,0.4802441473244695,535
+R_own45,own,EF_r34_I,"Front elevation (µm), 3–4 mm inferior, own",0.000841386138872295,-0.3481344834870958,535
+R_own46,own,EF_r34_N,"Front elevation (µm), 3–4 mm nasal, own",0.003080606259446213,-0.05917115943903212,535
+R_own47,own,EF_r34_T,"Front elevation (µm), 3–4 mm temporal, own",0.003702120655306071,0.777402100915312,535
+R_own48,own,EB_r01_S,"Back elevation (µm), 0–1 mm superior, own",0.0003815944089485419,-0.5668334231575717,535
+R_own49,own,EB_r01_I,"Back elevation (µm), 0–1 mm inferior, own",0.00039661233303562324,-0.44839777424620614,535
+R_own50,own,EB_r01_N,"Back elevation (µm), 0–1 mm nasal, own",0.0002574811515258572,-0.43748471749403545,535
+R_own51,own,EB_r01_T,"Back elevation (µm), 0–1 mm temporal, own",0.0005471768287750638,-0.55316504245253,535
+R_own52,own,EB_r12_S,"Back elevation (µm), 1–2 mm superior, own",0.00045327396397708313,0.06478625170266669,535
+R_own53,own,EB_r12_I,"Back elevation (µm), 1–2 mm inferior, own",0.0015688730084877974,-0.36864132909345426,535
+R_own54,own,EB_r12_N,"Back elevation (µm), 1–2 mm nasal, own",0.0017139161944323613,-0.37858249662996774,535
+R_own55,own,EB_r12_T,"Back elevation (µm), 1–2 mm temporal, own",0.0045265401085898315,-0.3351787413789112,535
+R_own56,own,EB_r23_S,"Back elevation (µm), 2–3 mm superior, own",0.0015451347787369082,0.48099189954796867,535
+R_own57,own,EB_r23_I,"Back elevation (µm), 2–3 mm inferior, own",0.00223387360043566,0.3701373712768752,535
+R_own58,own,EB_r23_N,"Back elevation (µm), 2–3 mm nasal, own",0.0028997140080264704,0.768564815471484,535
+R_own59,own,EB_r23_T,"Back elevation (µm), 2–3 mm temporal, own",0.023424135010365336,-0.3818168424913131,535
+R_own60,own,EB_r34_S,"Back elevation (µm), 3–4 mm superior, own",0.009439707123340527,0.49597099747451595,535
+R_own61,own,EB_r34_I,"Back elevation (µm), 3–4 mm inferior, own",0.003963014628693888,-0.24981408913432274,535
+R_own62,own,EB_r34_N,"Back elevation (µm), 3–4 mm nasal, own",0.004229723754245308,0.4237467973011687,535
+R_own63,own,EB_r34_T,"Back elevation (µm), 3–4 mm temporal, own",0.007735109120711455,0.5580548898895212,535
+R_own64,own,T_ext_val,"Thickness (µm), thinnest point value, own",0.0,,535
+R_own65,own,T_ext_x,"Thickness (µm), thinnest point x (mm, nasal +), own",0.0023296504975329068,0.31333854576592973,535
+R_own66,own,T_ext_y,"Thickness (µm), thinnest point y (mm, superior +), own",0.001348197622273837,-0.7784606913550348,535
+R_own67,own,T_ext_r,"Thickness (µm), thinnest point distance from centre (mm), own",0.003020872883621046,-0.7274421067600617,535
+R_own68,own,K_ext_val,"Front sagittal curvature (D), maximum value, own",6.911422689400062e-05,0.27963545786509,535
+R_own69,own,K_ext_x,"Front sagittal curvature (D), maximum x (mm, nasal +), own",0.0009677249694123979,0.6435146298081188,535
+R_own70,own,K_ext_y,"Front sagittal curvature (D), maximum y (mm, superior +), own",0.004030812468266325,0.750049824869489,535
+R_own71,own,K_ext_r,"Front sagittal curvature (D), maximum distance from centre (mm), own",0.00434752776102287,0.7476364090458592,535
+R_own72,own,EF_ext_val,"Front elevation (µm), maximum value, own",0.003051451020106853,-0.7405884797286102,535
+R_own73,own,EF_ext_x,"Front elevation (µm), maximum x (mm, nasal +), own",0.0006031143175570043,-0.3253330103335571,535
+R_own74,own,EF_ext_y,"Front elevation (µm), maximum y (mm, superior +), own",0.014831046812891387,-0.9280987003222304,535
+R_own75,own,EF_ext_r,"Front elevation (µm), maximum distance from centre (mm), own",0.0026301346980933827,0.43580526016418963,535
+R_own76,own,EB_ext_val,"Back elevation (µm), maximum value, own",0.00022019793951699913,0.3467234837996203,535
+R_own77,own,EB_ext_x,"Back elevation (µm), maximum x (mm, nasal +), own",0.009164874193054869,-0.9319784618868335,535
+R_own78,own,EB_ext_y,"Back elevation (µm), maximum y (mm, superior +), own",0.010065754786260045,-0.9629231859184731,535
+R_own79,own,EB_ext_r,"Back elevation (µm), maximum distance from centre (mm), own",0.0010520116789715737,-0.12822515157301884,535
+R_own80,own,T_IminusS,"Thickness (µm), inferior − superior, 2–4 mm, own",0.0019015885883186543,-0.7700193700337863,535
+R_own81,own,T_NminusT,"Thickness (µm), nasal − temporal, 2–4 mm, own",0.00863956363367916,0.25014332934717365,535
+R_own82,own,K_IminusS,"Front sagittal curvature (D), inferior − superior, 2–4 mm, own",0.0008461787757571465,0.06289240112012442,535
+R_own83,own,K_NminusT,"Front sagittal curvature (D), nasal − temporal, 2–4 mm, own",0.001179389669752614,0.6056312507149992,535
+R_own84,own,EF_IminusS,"Front elevation (µm), inferior − superior, 2–4 mm, own",0.003143572420900112,-0.8069025344766242,535
+R_own85,own,EF_NminusT,"Front elevation (µm), nasal − temporal, 2–4 mm, own",0.003404735467059066,0.6303975350171983,535
+R_own86,own,EB_IminusS,"Back elevation (µm), inferior − superior, 2–4 mm, own",0.012648238756577064,-0.9533586399620088,535
+R_own87,own,EB_NminusT,"Back elevation (µm), nasal − temporal, 2–4 mm, own",0.02706761157498529,0.8814439824399996,535
+R_own88,own,T_sd3,"Thickness (µm), SD within 3 mm, own",0.0020308753569500885,0.4716941720363758,535
+R_own89,own,K_sd3,"Front sagittal curvature (D), SD within 3 mm, own",0.00038342545860261634,0.0735512291898897,535
+R_own90,own,EF_sd3,"Front elevation (µm), SD within 3 mm, own",0.0004319114856319751,0.18212552957935166,535
+R_own91,own,EB_sd3,"Back elevation (µm), SD within 3 mm, own",0.0012147305145358733,-0.5815476699746089,535
+R_own92,own,T_prog1,"Thickness (µm), rise 1 mm around thinnest, own",0.005347927251404806,0.47425028619676873,535
+R_own93,own,T_prog2,"Thickness (µm), rise 2 mm around thinnest, own",0.0015914364447241164,0.5522670367196,535
+R_own94,own,T_prog3,"Thickness (µm), rise 3 mm around thinnest, own",0.0009843455410194547,0.5604233851918117,535
+R_own95,own,T_ratio31,"Thickness (µm), rise ratio 3 mm / 1 mm, own",0.0006751866295387128,0.18611873579587696,535
+R_fel0,fel,T_r01_S,"Thickness (µm), 0–1 mm superior, fellow",0.0032472060795536123,-0.6203124420634667,367
+R_fel1,fel,T_r01_I,"Thickness (µm), 0–1 mm inferior, fellow",0.0004186747846186584,-0.11709765558735961,367
+R_fel2,fel,T_r01_N,"Thickness (µm), 0–1 mm nasal, fellow",0.000282852537884969,-0.1527847484029739,367
+R_fel3,fel,T_r01_T,"Thickness (µm), 0–1 mm temporal, fellow",0.0003409370616214035,-0.378194783228226,367
+R_fel4,fel,T_r12_S,"Thickness (µm), 1–2 mm superior, fellow",0.00601327679504544,-0.8878831045075937,367
+R_fel5,fel,T_r12_I,"Thickness (µm), 1–2 mm inferior, fellow",0.0009056750240065363,-0.47722588171791036,367
+R_fel6,fel,T_r12_N,"Thickness (µm), 1–2 mm nasal, fellow",6.197056930771363e-05,-0.043171928876290774,367
+R_fel7,fel,T_r12_T,"Thickness (µm), 1–2 mm temporal, fellow",0.0005078337221233998,-0.24193777742611652,367
+R_fel8,fel,T_r23_S,"Thickness (µm), 2–3 mm superior, fellow",0.0030297765073852793,-0.8873842708074635,367
+R_fel9,fel,T_r23_I,"Thickness (µm), 2–3 mm inferior, fellow",0.0015795900497234845,-0.6650798716111767,367
+R_fel10,fel,T_r23_N,"Thickness (µm), 2–3 mm nasal, fellow",0.0014522955701919598,-0.5831024625825011,367
+R_fel11,fel,T_r23_T,"Thickness (µm), 2–3 mm temporal, fellow",0.002413452092183616,-0.7803073665167368,367
+R_fel12,fel,T_r34_S,"Thickness (µm), 3–4 mm superior, fellow",0.0024545429112423117,-0.4698954762282804,367
+R_fel13,fel,T_r34_I,"Thickness (µm), 3–4 mm inferior, fellow",0.0007385409857858267,-0.3972332272491458,367
+R_fel14,fel,T_r34_N,"Thickness (µm), 3–4 mm nasal, fellow",0.0017959624034733714,-0.6882219495294932,367
+R_fel15,fel,T_r34_T,"Thickness (µm), 3–4 mm temporal, fellow",0.004346511671945859,-0.47991252188638606,367
+R_fel16,fel,K_r01_S,"Front sagittal curvature (D), 0–1 mm superior, fellow",0.0009545252482704247,0.1911499257049295,367
+R_fel17,fel,K_r01_I,"Front sagittal curvature (D), 0–1 mm inferior, fellow",0.0001388876812910962,-0.40065384621448424,367
+R_fel18,fel,K_r01_N,"Front sagittal curvature (D), 0–1 mm nasal, fellow",0.0003169828232490801,-0.2710276459764179,367
+R_fel19,fel,K_r01_T,"Front sagittal curvature (D), 0–1 mm temporal, fellow",0.000340294071148821,-0.4217473381694677,367
+R_fel20,fel,K_r12_S,"Front sagittal curvature (D), 1–2 mm superior, fellow",0.005581143693194685,-0.059529420590110474,367
+R_fel21,fel,K_r12_I,"Front sagittal curvature (D), 1–2 mm inferior, fellow",0.0005504369333105663,0.26043356472346485,367
+R_fel22,fel,K_r12_N,"Front sagittal curvature (D), 1–2 mm nasal, fellow",0.0008553075304908706,-0.7529648949326989,367
+R_fel23,fel,K_r12_T,"Front sagittal curvature (D), 1–2 mm temporal, fellow",0.0016499695865687138,0.246997303051727,367
+R_fel24,fel,K_r23_S,"Front sagittal curvature (D), 2–3 mm superior, fellow",0.006847772363037826,-0.32263473479821525,367
+R_fel25,fel,K_r23_I,"Front sagittal curvature (D), 2–3 mm inferior, fellow",0.000808310063762987,0.5538060172040861,367
+R_fel26,fel,K_r23_N,"Front sagittal curvature (D), 2–3 mm nasal, fellow",0.0011932654128264462,-0.796087531870733,367
+R_fel27,fel,K_r23_T,"Front sagittal curvature (D), 2–3 mm temporal, fellow",0.002085332536594799,-0.3622530213039924,367
+R_fel28,fel,K_r34_S,"Front sagittal curvature (D), 3–4 mm superior, fellow",0.0005793101164388481,-0.14641482592365596,367
+R_fel29,fel,K_r34_I,"Front sagittal curvature (D), 3–4 mm inferior, fellow",0.0015850933424560233,0.6106996239930653,367
+R_fel30,fel,K_r34_N,"Front sagittal curvature (D), 3–4 mm nasal, fellow",0.002825050116898477,0.8289782475122094,367
+R_fel31,fel,K_r34_T,"Front sagittal curvature (D), 3–4 mm temporal, fellow",0.0006103423040993883,-0.18572317352886325,367
+R_fel32,fel,EF_r01_S,"Front elevation (µm), 0–1 mm superior, fellow",0.003907675513756541,-0.9020376827264498,367
+R_fel33,fel,EF_r01_I,"Front elevation (µm), 0–1 mm inferior, fellow",0.000618660756382481,0.24591264408088823,367
+R_fel34,fel,EF_r01_N,"Front elevation (µm), 0–1 mm nasal, fellow",0.003328695943779348,0.7046349417702614,367
+R_fel35,fel,EF_r01_T,"Front elevation (µm), 0–1 mm temporal, fellow",0.0005919519923660666,0.24915960625575587,367
+R_fel36,fel,EF_r12_S,"Front elevation (µm), 1–2 mm superior, fellow",0.010673751069901361,-0.9425732176243604,367
+R_fel37,fel,EF_r12_I,"Front elevation (µm), 1–2 mm inferior, fellow",0.0003828631498944322,0.2606277652085357,367
+R_fel38,fel,EF_r12_N,"Front elevation (µm), 1–2 mm nasal, fellow",0.031097965492012884,0.8260970667012124,367
+R_fel39,fel,EF_r12_T,"Front elevation (µm), 1–2 mm temporal, fellow",0.0014472557788245129,0.5767583042914047,367
+R_fel40,fel,EF_r23_S,"Front elevation (µm), 2–3 mm superior, fellow",0.0007401602271164354,-0.7213568784946395,367
+R_fel41,fel,EF_r23_I,"Front elevation (µm), 2–3 mm inferior, fellow",0.0018125538293691532,0.3794723110540479,367
+R_fel42,fel,EF_r23_N,"Front elevation (µm), 2–3 mm nasal, fellow",0.01646173673916379,0.9189608779163373,367
+R_fel43,fel,EF_r23_T,"Front elevation (µm), 2–3 mm temporal, fellow",0.013602420475389471,0.9340605605531809,367
+R_fel44,fel,EF_r34_S,"Front elevation (µm), 3–4 mm superior, fellow",0.0009888579159732457,-0.7183968657065604,367
+R_fel45,fel,EF_r34_I,"Front elevation (µm), 3–4 mm inferior, fellow",0.0008804340237204679,-0.4323716819712402,367
+R_fel46,fel,EF_r34_N,"Front elevation (µm), 3–4 mm nasal, fellow",0.0009740449048882849,0.6795872360869658,367
+R_fel47,fel,EF_r34_T,"Front elevation (µm), 3–4 mm temporal, fellow",0.0008355503440916375,0.8241587165583494,367
+R_fel48,fel,EB_r01_S,"Back elevation (µm), 0–1 mm superior, fellow",0.001029848184340807,-0.32939152948646605,367
+R_fel49,fel,EB_r01_I,"Back elevation (µm), 0–1 mm inferior, fellow",0.0004848431740783317,0.17882013481344772,367
+R_fel50,fel,EB_r01_N,"Back elevation (µm), 0–1 mm nasal, fellow",0.000486686599924443,-0.08485794153969708,367
+R_fel51,fel,EB_r01_T,"Back elevation (µm), 0–1 mm temporal, fellow",0.0005532290457884879,-0.4031105709841741,367
+R_fel52,fel,EB_r12_S,"Back elevation (µm), 1–2 mm superior, fellow",0.0010047078872196988,-0.14654428212077114,367
+R_fel53,fel,EB_r12_I,"Back elevation (µm), 1–2 mm inferior, fellow",0.001339217256057987,0.18268720378859427,367
+R_fel54,fel,EB_r12_N,"Back elevation (µm), 1–2 mm nasal, fellow",0.001350349014714753,0.14158595535840862,367
+R_fel55,fel,EB_r12_T,"Back elevation (µm), 1–2 mm temporal, fellow",0.002684153868914022,0.8021500494937496,367
+R_fel56,fel,EB_r23_S,"Back elevation (µm), 2–3 mm superior, fellow",0.0003394004334764667,0.15729887312165292,367
+R_fel57,fel,EB_r23_I,"Back elevation (µm), 2–3 mm inferior, fellow",0.0007984588988357991,-0.623995541852823,367
+R_fel58,fel,EB_r23_N,"Back elevation (µm), 2–3 mm nasal, fellow",0.0016921646946041209,0.8035922933710539,367
+R_fel59,fel,EB_r23_T,"Back elevation (µm), 2–3 mm temporal, fellow",0.002775288807148671,0.7667866371836932,367
+R_fel60,fel,EB_r34_S,"Back elevation (µm), 3–4 mm superior, fellow",0.0002612246121919456,0.1131531970315368,367
+R_fel61,fel,EB_r34_I,"Back elevation (µm), 3–4 mm inferior, fellow",0.011553039679342087,-0.9349597625902719,367
+R_fel62,fel,EB_r34_N,"Back elevation (µm), 3–4 mm nasal, fellow",0.001795979852890086,0.8013594611049695,367
+R_fel63,fel,EB_r34_T,"Back elevation (µm), 3–4 mm temporal, fellow",0.0003539965733640416,0.44952755252293075,367
+R_fel64,fel,T_ext_val,"Thickness (µm), thinnest point value, fellow",4.092560198745235e-06,-0.08426024406104837,367
+R_fel65,fel,T_ext_x,"Thickness (µm), thinnest point x (mm, nasal +), fellow",0.00027411889349793786,-0.18616213616441835,367
+R_fel66,fel,T_ext_y,"Thickness (µm), thinnest point y (mm, superior +), fellow",0.0011319230189098571,-0.6691609575410824,367
+R_fel67,fel,T_ext_r,"Thickness (µm), thinnest point distance from centre (mm), fellow",0.020262912948370956,-0.980298592741093,367
+R_fel68,fel,K_ext_val,"Front sagittal curvature (D), maximum value, fellow",0.004922279572152889,0.8007536428878793,367
+R_fel69,fel,K_ext_x,"Front sagittal curvature (D), maximum x (mm, nasal +), fellow",0.0009333036915642977,-0.11456635262885599,367
+R_fel70,fel,K_ext_y,"Front sagittal curvature (D), maximum y (mm, superior +), fellow",0.00033647199924892896,-0.22841395788689575,367
+R_fel71,fel,K_ext_r,"Front sagittal curvature (D), maximum distance from centre (mm), fellow",0.0013185013650366983,-0.08131823758426905,367
+R_fel72,fel,EF_ext_val,"Front elevation (µm), maximum value, fellow",0.002033013706471425,-0.6624382906639066,367
+R_fel73,fel,EF_ext_x,"Front elevation (µm), maximum x (mm, nasal +), fellow",0.0003632825782283233,-0.2872860290414305,367
+R_fel74,fel,EF_ext_y,"Front elevation (µm), maximum y (mm, superior +), fellow",0.0016572685509732234,-0.5440380687634706,367
+R_fel75,fel,EF_ext_r,"Front elevation (µm), maximum distance from centre (mm), fellow",0.0006441095391657132,-0.03167852591423453,367
+R_fel76,fel,EB_ext_val,"Back elevation (µm), maximum value, fellow",0.0029776491361376465,0.7076746740837717,367
+R_fel77,fel,EB_ext_x,"Back elevation (µm), maximum x (mm, nasal +), fellow",0.008531922032033193,-0.8774717784121604,367
+R_fel78,fel,EB_ext_y,"Back elevation (µm), maximum y (mm, superior +), fellow",0.007251278954476994,-0.8912176583595715,367
+R_fel79,fel,EB_ext_r,"Back elevation (µm), maximum distance from centre (mm), fellow",0.00012464613886198516,-0.09225864258394018,367
+R_fel80,fel,T_IminusS,"Thickness (µm), inferior − superior, 2–4 mm, fellow",0.0013421929233478718,0.5913558784661185,367
+R_fel81,fel,T_NminusT,"Thickness (µm), nasal − temporal, 2–4 mm, fellow",0.005318550490992389,-0.5161952562358635,367
+R_fel82,fel,K_IminusS,"Front sagittal curvature (D), inferior − superior, 2–4 mm, fellow",0.0015305419906455002,0.4280476800510515,367
+R_fel83,fel,K_NminusT,"Front sagittal curvature (D), nasal − temporal, 2–4 mm, fellow",0.0005738178033156758,0.18274174892665612,367
+R_fel84,fel,EF_IminusS,"Front elevation (µm), inferior − superior, 2–4 mm, fellow",0.0023887580115267283,0.6068111770778327,367
+R_fel85,fel,EF_NminusT,"Front elevation (µm), nasal − temporal, 2–4 mm, fellow",0.0015397574566072437,0.5059654993039853,367
+R_fel86,fel,EB_IminusS,"Back elevation (µm), inferior − superior, 2–4 mm, fellow",0.003963171814733568,-0.8515942870571239,367
+R_fel87,fel,EB_NminusT,"Back elevation (µm), nasal − temporal, 2–4 mm, fellow",0.0008727341423254253,0.6075403112115035,367
+R_fel88,fel,T_sd3,"Thickness (µm), SD within 3 mm, fellow",0.0011471009444856408,-0.09115975172630308,367
+R_fel89,fel,K_sd3,"Front sagittal curvature (D), SD within 3 mm, fellow",0.00042433102334592964,0.49674779123047436,367
+R_fel90,fel,EF_sd3,"Front elevation (µm), SD within 3 mm, fellow",0.0008541631723523414,0.6545949192506401,367
+R_fel91,fel,EB_sd3,"Back elevation (µm), SD within 3 mm, fellow",0.00035963495137156286,0.3237944110230176,367
+R_fel92,fel,T_prog1,"Thickness (µm), rise 1 mm around thinnest, fellow",0.000507800088451728,0.677258843374272,367
+R_fel93,fel,T_prog2,"Thickness (µm), rise 2 mm around thinnest, fellow",0.0007343293498979733,0.6865602670753536,367
+R_fel94,fel,T_prog3,"Thickness (µm), rise 3 mm around thinnest, fellow",0.001251224305365157,0.756008049884723,367
+R_fel95,fel,T_ratio31,"Thickness (µm), rise ratio 3 mm / 1 mm, fellow",0.000990037888250055,-0.18415413452152862,367
+R_asym0,asym,T_r01_S,"Thickness (µm), 0–1 mm superior, own − fellow",5.8963798550131305e-05,-0.26645996507841485,367
+R_asym1,asym,T_r01_I,"Thickness (µm), 0–1 mm inferior, own − fellow",3.015876983026007e-05,0.13122076941050048,367
+R_asym2,asym,T_r01_N,"Thickness (µm), 0–1 mm nasal, own − fellow",0.00018147192608787956,-0.23779501830947672,367
+R_asym3,asym,T_r01_T,"Thickness (µm), 0–1 mm temporal, own − fellow",0.00017881379912108863,0.4552742404439086,367
+R_asym4,asym,T_r12_S,"Thickness (µm), 1–2 mm superior, own − fellow",0.0006791384939613995,0.11138876081317053,367
+R_asym5,asym,T_r12_I,"Thickness (µm), 1–2 mm inferior, own − fellow",0.00046131821009457493,0.208912953694634,367
+R_asym6,asym,T_r12_N,"Thickness (µm), 1–2 mm nasal, own − fellow",0.0001305545340856823,0.41474034107728946,367
+R_asym7,asym,T_r12_T,"Thickness (µm), 1–2 mm temporal, own − fellow",0.0028503599232123705,-0.4181609028396827,367
+R_asym8,asym,T_r23_S,"Thickness (µm), 2–3 mm superior, own − fellow",0.0036112639091122113,0.8018053722003944,367
+R_asym9,asym,T_r23_I,"Thickness (µm), 2–3 mm inferior, own − fellow",0.0008316036687447575,-0.2200224181594581,367
+R_asym10,asym,T_r23_N,"Thickness (µm), 2–3 mm nasal, own − fellow",0.0015027486353479298,0.6995874873238758,367
+R_asym11,asym,T_r23_T,"Thickness (µm), 2–3 mm temporal, own − fellow",0.0019931740427040776,0.6238437698915946,367
+R_asym12,asym,T_r34_S,"Thickness (µm), 3–4 mm superior, own − fellow",0.004100383837436689,0.7849285022969033,367
+R_asym13,asym,T_r34_I,"Thickness (µm), 3–4 mm inferior, own − fellow",0.0005893967613363477,-0.05895737878517263,367
+R_asym14,asym,T_r34_N,"Thickness (µm), 3–4 mm nasal, own − fellow",0.00180107416993554,-0.5421340704329572,367
+R_asym15,asym,T_r34_T,"Thickness (µm), 3–4 mm temporal, own − fellow",0.00148425787522922,0.5266971543253686,367
+R_asym16,asym,K_r01_S,"Front sagittal curvature (D), 0–1 mm superior, own − fellow",0.00044391784616842867,0.33862244690917853,367
+R_asym17,asym,K_r01_I,"Front sagittal curvature (D), 0–1 mm inferior, own − fellow",0.0002058150952232305,-0.026420579299606485,367
+R_asym18,asym,K_r01_N,"Front sagittal curvature (D), 0–1 mm nasal, own − fellow",0.002897406162763604,0.5982010127436128,367
+R_asym19,asym,K_r01_T,"Front sagittal curvature (D), 0–1 mm temporal, own − fellow",0.000845841537578189,0.2786160109557381,367
+R_asym20,asym,K_r12_S,"Front sagittal curvature (D), 1–2 mm superior, own − fellow",0.0003361438402050513,0.34914330719664344,367
+R_asym21,asym,K_r12_I,"Front sagittal curvature (D), 1–2 mm inferior, own − fellow",0.00018061380583678875,0.5440030059207731,367
+R_asym22,asym,K_r12_N,"Front sagittal curvature (D), 1–2 mm nasal, own − fellow",0.0022773458029415592,0.795566816084626,367
+R_asym23,asym,K_r12_T,"Front sagittal curvature (D), 1–2 mm temporal, own − fellow",0.0007994199161267117,0.16661811312861705,367
+R_asym24,asym,K_r23_S,"Front sagittal curvature (D), 2–3 mm superior, own − fellow",0.0026487013873264164,0.8363455635999844,367
+R_asym25,asym,K_r23_I,"Front sagittal curvature (D), 2–3 mm inferior, own − fellow",0.00017431916391507903,0.30516888048637497,367
+R_asym26,asym,K_r23_N,"Front sagittal curvature (D), 2–3 mm nasal, own − fellow",0.0027792280012264303,0.6213729136077003,367
+R_asym27,asym,K_r23_T,"Front sagittal curvature (D), 2–3 mm temporal, own − fellow",0.0003420978399121023,-0.04957839511617233,367
+R_asym28,asym,K_r34_S,"Front sagittal curvature (D), 3–4 mm superior, own − fellow",0.002071984528698155,0.8134858175796902,367
+R_asym29,asym,K_r34_I,"Front sagittal curvature (D), 3–4 mm inferior, own − fellow",0.00049983134652065,0.37920692706638864,367
+R_asym30,asym,K_r34_N,"Front sagittal curvature (D), 3–4 mm nasal, own − fellow",0.00324988573227678,0.012105486086611232,367
+R_asym31,asym,K_r34_T,"Front sagittal curvature (D), 3–4 mm temporal, own − fellow",0.0006880910450886429,0.09114626196674594,367
+R_asym32,asym,EF_r01_S,"Front elevation (µm), 0–1 mm superior, own − fellow",0.003548970005384335,0.8268137478133561,367
+R_asym33,asym,EF_r01_I,"Front elevation (µm), 0–1 mm inferior, own − fellow",0.0002499741519534294,0.3554001301973173,367
+R_asym34,asym,EF_r01_N,"Front elevation (µm), 0–1 mm nasal, own − fellow",0.0002706474818949114,0.6935987354054457,367
+R_asym35,asym,EF_r01_T,"Front elevation (µm), 0–1 mm temporal, own − fellow",0.00022334325818895275,0.12094403372717277,367
+R_asym36,asym,EF_r12_S,"Front elevation (µm), 1–2 mm superior, own − fellow",0.0023646410182618857,0.3331812814502205,367
+R_asym37,asym,EF_r12_I,"Front elevation (µm), 1–2 mm inferior, own − fellow",0.008174850055890345,-0.5393809900540626,367
+R_asym38,asym,EF_r12_N,"Front elevation (µm), 1–2 mm nasal, own − fellow",0.0021478126325762932,-0.6666413381469769,367
+R_asym39,asym,EF_r12_T,"Front elevation (µm), 1–2 mm temporal, own − fellow",0.00040274008935843147,-0.4288708739845997,367
+R_asym40,asym,EF_r23_S,"Front elevation (µm), 2–3 mm superior, own − fellow",7.69646013343731e-05,-0.5011588196777169,367
+R_asym41,asym,EF_r23_I,"Front elevation (µm), 2–3 mm inferior, own − fellow",0.0017851477229930694,-0.3018282036047004,367
+R_asym42,asym,EF_r23_N,"Front elevation (µm), 2–3 mm nasal, own − fellow",0.007605973048192142,-0.5670041769561158,367
+R_asym43,asym,EF_r23_T,"Front elevation (µm), 2–3 mm temporal, own − fellow",0.002314609564819097,-0.6883441400250299,367
+R_asym44,asym,EF_r34_S,"Front elevation (µm), 3–4 mm superior, own − fellow",0.00031237343092788584,-0.6645646060345741,367
+R_asym45,asym,EF_r34_I,"Front elevation (µm), 3–4 mm inferior, own − fellow",0.0002765127040609447,-0.14243207315419756,367
+R_asym46,asym,EF_r34_N,"Front elevation (µm), 3–4 mm nasal, own − fellow",0.0022883162558939908,-0.8726594331155079,367
+R_asym47,asym,EF_r34_T,"Front elevation (µm), 3–4 mm temporal, own − fellow",0.010204954369028787,-0.7879640940685687,367
+R_asym48,asym,EB_r01_S,"Back elevation (µm), 0–1 mm superior, own − fellow",0.0035489624571525043,0.8451557544935477,367
+R_asym49,asym,EB_r01_I,"Back elevation (µm), 0–1 mm inferior, own − fellow",0.0008281116026312234,0.24089546059266967,367
+R_asym50,asym,EB_r01_N,"Back elevation (µm), 0–1 mm nasal, own − fellow",0.00018269962645833132,0.3538853325037172,367
+R_asym51,asym,EB_r01_T,"Back elevation (µm), 0–1 mm temporal, own − fellow",0.0007639906867801555,0.016136609863838552,367
+R_asym52,asym,EB_r12_S,"Back elevation (µm), 1–2 mm superior, own − fellow",0.0023443179359890903,0.7952400307122336,367
+R_asym53,asym,EB_r12_I,"Back elevation (µm), 1–2 mm inferior, own − fellow",0.0013047268586378546,-0.06446147159839107,367
+R_asym54,asym,EB_r12_N,"Back elevation (µm), 1–2 mm nasal, own − fellow",0.002292392109705503,-0.6376308261199726,367
+R_asym55,asym,EB_r12_T,"Back elevation (µm), 1–2 mm temporal, own − fellow",0.0008999697207414671,0.5101810932405851,367
+R_asym56,asym,EB_r23_S,"Back elevation (µm), 2–3 mm superior, own − fellow",0.00023756903441834502,0.21241525307929546,367
+R_asym57,asym,EB_r23_I,"Back elevation (µm), 2–3 mm inferior, own − fellow",0.00023204102380823113,0.29925627050954906,367
+R_asym58,asym,EB_r23_N,"Back elevation (µm), 2–3 mm nasal, own − fellow",0.017057327671557737,-0.3057813540855428,367
+R_asym59,asym,EB_r23_T,"Back elevation (µm), 2–3 mm temporal, own − fellow",0.0004188436226023057,-0.44353768129757076,367
+R_asym60,asym,EB_r34_S,"Back elevation (µm), 3–4 mm superior, own − fellow",0.0026526563892322512,-0.7465872080263973,367
+R_asym61,asym,EB_r34_I,"Back elevation (µm), 3–4 mm inferior, own − fellow",0.0006450725323018141,0.28623881496530196,367
+R_asym62,asym,EB_r34_N,"Back elevation (µm), 3–4 mm nasal, own − fellow",0.0006007458976919255,-0.6052336233452625,367
+R_asym63,asym,EB_r34_T,"Back elevation (µm), 3–4 mm temporal, own − fellow",0.0049787101693638215,-0.022486484203182066,367
+R_asym64,asym,T_ext_val,"Thickness (µm), thinnest point value, own − fellow",2.5004781523309633e-05,-0.4998124081930645,367
+R_asym65,asym,T_ext_x,"Thickness (µm), thinnest point x (mm, nasal +), own − fellow",0.0006362500434546374,-0.6773313011701271,367
+R_asym66,asym,T_ext_y,"Thickness (µm), thinnest point y (mm, superior +), own − fellow",0.00047428981178634065,-0.19392969740897179,367
+R_asym67,asym,T_ext_r,"Thickness (µm), thinnest point distance from centre (mm), own − fellow",0.013340882477298418,0.015846994701349024,367
+R_asym68,asym,K_ext_val,"Front sagittal curvature (D), maximum value, own − fellow",0.00010584411446183438,-0.2139801922223998,367
+R_asym69,asym,K_ext_x,"Front sagittal curvature (D), maximum x (mm, nasal +), own − fellow",0.0010863934796767432,0.5810882431343495,367
+R_asym70,asym,K_ext_y,"Front sagittal curvature (D), maximum y (mm, superior +), own − fellow",0.0048009340196163265,0.43886251706072865,367
+R_asym71,asym,K_ext_r,"Front sagittal curvature (D), maximum distance from centre (mm), own − fellow",0.008447379311756386,-0.8481990402763814,367
+R_asym72,asym,EF_ext_val,"Front elevation (µm), maximum value, own − fellow",0.0005099466213712931,0.37436466299387205,367
+R_asym73,asym,EF_ext_x,"Front elevation (µm), maximum x (mm, nasal +), own − fellow",0.0010443622331237391,-0.23734199636395947,367
+R_asym74,asym,EF_ext_y,"Front elevation (µm), maximum y (mm, superior +), own − fellow",0.006554989357731634,-0.7687309227160983,367
+R_asym75,asym,EF_ext_r,"Front elevation (µm), maximum distance from centre (mm), own − fellow",0.0009662442124096317,0.2806045586207281,367
+R_asym76,asym,EB_ext_val,"Back elevation (µm), maximum value, own − fellow",0.0023388261119019656,-0.6848650869482863,367
+R_asym77,asym,EB_ext_x,"Back elevation (µm), maximum x (mm, nasal +), own − fellow",0.013192472517565473,0.5301008332549432,367
+R_asym78,asym,EB_ext_y,"Back elevation (µm), maximum y (mm, superior +), own − fellow",0.002238596698063337,0.4562644978704299,367
+R_asym79,asym,EB_ext_r,"Back elevation (µm), maximum distance from centre (mm), own − fellow",0.012688410962259946,-0.2706647248472366,367
+R_asym80,asym,T_IminusS,"Thickness (µm), inferior − superior, 2–4 mm, own − fellow",0.0008071085833010011,-0.740061183250887,367
+R_asym81,asym,T_NminusT,"Thickness (µm), nasal − temporal, 2–4 mm, own − fellow",0.002082682893913215,0.3801300140785574,367
+R_asym82,asym,K_IminusS,"Front sagittal curvature (D), inferior − superior, 2–4 mm, own − fellow",0.0008924516791605148,-0.6097154925522974,367
+R_asym83,asym,K_NminusT,"Front sagittal curvature (D), nasal − temporal, 2–4 mm, own − fellow",0.006206543853824427,-0.89830890418188,367
+R_asym84,asym,EF_IminusS,"Front elevation (µm), inferior − superior, 2–4 mm, own − fellow",0.06887300442336981,-0.8052569814391506,367
+R_asym85,asym,EF_NminusT,"Front elevation (µm), nasal − temporal, 2–4 mm, own − fellow",0.0012793354004226045,-0.78675444325429,367
+R_asym86,asym,EB_IminusS,"Back elevation (µm), inferior − superior, 2–4 mm, own − fellow",0.0062614525796448545,0.49667332854681756,367
+R_asym87,asym,EB_NminusT,"Back elevation (µm), nasal − temporal, 2–4 mm, own − fellow",0.0005676304964754887,0.3396790089828064,367
+R_asym88,asym,T_sd3,"Thickness (µm), SD within 3 mm, own − fellow",0.0003144805939571534,0.4015329550249742,367
+R_asym89,asym,K_sd3,"Front sagittal curvature (D), SD within 3 mm, own − fellow",0.00027988034068323253,0.18108307812943855,367
+R_asym90,asym,EF_sd3,"Front elevation (µm), SD within 3 mm, own − fellow",0.00015664387092216426,0.43340324349523796,367
+R_asym91,asym,EB_sd3,"Back elevation (µm), SD within 3 mm, own − fellow",0.00016598664976786545,0.3545603668954929,367
+R_asym92,asym,T_prog1,"Thickness (µm), rise 1 mm around thinnest, own − fellow",0.002413190606934037,0.7667775579276996,367
+R_asym93,asym,T_prog2,"Thickness (µm), rise 2 mm around thinnest, own − fellow",0.0006769454548453033,0.6023225420540095,367
+R_asym94,asym,T_prog3,"Thickness (µm), rise 3 mm around thinnest, own − fellow",0.00030601357825820087,0.6132285572822518,367
+R_asym95,asym,T_ratio31,"Thickness (µm), rise ratio 3 mm / 1 mm, own − fellow",0.0040444393212998395,-0.7379640379854672,367
