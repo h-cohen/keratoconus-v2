@@ -34,7 +34,7 @@ def top_sectors(sh, rows, top):
     return out, vals
 
 
-def figS_top20_sectors(X, top=20):
+def figS_top20_sectors(X, top=20, table=True, name='figS_top20_sectors'):
     import atlas as AT
     import plots as PL
     import style as S
@@ -43,9 +43,10 @@ def figS_top20_sectors(X, top=20):
     vmax = np.nanpercentile(list(vals.values()), 98)
     mapname = {'T': 'Thickness', 'K': 'Front curvature', 'EF': 'Front elevation', 'EB': 'Back elevation'}
     quad = {'S': 'superior', 'I': 'inferior', 'N': 'nasal', 'T': 'temporal'}
-    fig = plt.figure(figsize=(EF.W180, 150 * EF.MM))
-    gs = fig.add_gridspec(2, 5, width_ratios=[1, 1, 1, 1, 0.07], height_ratios=[1, 1.1], left=0.02, right=0.93,
-                          top=0.97, bottom=0.01, wspace=0.08, hspace=0.12)
+    fig = plt.figure(figsize=(EF.W180, (150 if table else 52) * EF.MM))
+    gs = fig.add_gridspec(2 if table else 1, 5, width_ratios=[1, 1, 1, 1, 0.07],
+                          height_ratios=[1, 1.1] if table else [1], left=0.02, right=0.93,
+                          top=0.97 if table else 0.9, bottom=0.01 if table else 0.04, wspace=0.08, hspace=0.12)
     for k, (mp, _) in enumerate(PL.MAP_ORDER):
         ax = fig.add_subplot(gs[0, k])
         PL.dartboard(ax, {s[1:]: v for s, v in vals.items() if s[0] == mp}, vmax=vmax)
@@ -66,6 +67,8 @@ def figS_top20_sectors(X, top=20):
     cb.set_label('Mean |SHAP|, all sides', fontsize=7)
     cb.ax.tick_params(labelsize=7)
     cb.outline.set_linewidth(1.0)
+    if not table:
+        return _finish(fig, name, rows)
     ax = fig.add_subplot(gs[1, :])
     ax.axis('off')
     head = ['No.', 'Map', 'Location', 'Leading eye', 'Score rises if']
@@ -82,13 +85,64 @@ def figS_top20_sectors(X, top=20):
             cells = [str(r['rank']), mapname[r['sec'][0]], f'{quad[q]} {r0}–{r1} mm', r['side'], r['trend']]
             for x, c in zip(xs, cells):
                 ax.text(x0 + x, y, c, fontsize=7, va='top', transform=ax.transAxes)
+    return _finish(fig, name, rows)
+
+
+def _finish(fig, name, rows):
     for a in fig.axes:  # journal minimum line width 1 pt (dartboard edges default thinner)
         for art in list(a.patches) + list(a.collections):
             lw = np.atleast_1d(art.get_linewidth())
             if len(lw) and lw.min() < 1.0:
                 art.set_linewidth(np.maximum(lw, 1.0) if len(lw) > 1 else max(float(lw[0]), 1.0))
-    EF.save(fig, 'figS_top20_sectors')
+    EF.save(fig, name)
     return rows
+
+
+def fig4b_dartboards(X):
+    """Figure 4b dartboards: the ten most-used sectors (same ranking as tables/reading_map_noH.csv)."""
+    return figS_top20_sectors(X, top=10, table=False, name='fig4b_dartboards')
+
+
+def per100(y, p, target):
+    """Of 100 eyes with the cohort's prevalence: caught, missed, false alarms, correctly cleared at the threshold
+    reaching `target` sensitivity (largest-remainder rounding, sums to 100)."""
+    import age_ops as AO
+    t = AO.operating_point(y, p, target)['threshold']
+    f = p >= t
+    raw = 100 * np.array([(f & (y == 1)).sum(), (~f & (y == 1)).sum(), (f & (y == 0)).sum(),
+                          (~f & (y == 0)).sum()]) / len(y)
+    n = np.floor(raw).astype(int)
+    for i in np.argsort(-(raw - n))[:100 - n.sum()]:
+        n[i] += 1
+    return dict(zip(('caught', 'missed', 'false', 'cleared'), n.tolist()))
+
+
+PER100_COL = {'caught': '#2E4C9E', 'missed': '#C8553D', 'false': '#F2B8A8', 'cleared': '#C9D1E6'}
+PER100_LAB = {'caught': 'Referred, flagged (caught)', 'missed': 'Referred, not flagged (missed)',
+              'false': 'Not referred, flagged (false alarm)', 'cleared': 'Not referred, not flagged'}
+
+
+def figS5_per100(X):
+    """100 first-visit eyes as dots, at the thresholds reaching sensitivity 0.90, 0.80 and 0.70."""
+    from matplotlib.lines import Line2D
+    y, p = X.y[X.fv], X.P['noH'][X.fv]
+    fig, axes = plt.subplots(1, 3, figsize=(EF.W180, 82 * EF.MM), layout='constrained')
+    out = []
+    for k, (ax, t) in enumerate(zip(axes, SENS)):
+        n = per100(y, p, t)
+        out.append(dict(target=t, **n))
+        cols = [PER100_COL[c] for c in ('caught', 'missed', 'false', 'cleared') for _ in range(n[c])]
+        for i, c in enumerate(cols):  # referred eyes fill the top rows
+            ax.scatter(i % 10, 9 - i // 10, s=46, color=c, edgecolor='white', lw=1.0)
+        ax.set(xlim=(-0.7, 9.7), ylim=(-0.7, 9.7), aspect='equal')
+        ax.axis('off')
+        ax.set_title(f'Catch {round(100 * t)} of every 100 referred eyes\n'
+                     f'{n["caught"]} caught · {n["missed"]} missed · {n["false"]} false alarms', fontsize=7)
+        EF.letter(ax, 'abc'[k], x=-0.1, y=0.97)
+    fig.legend(handles=[Line2D([], [], ls='', marker='o', ms=7, mfc=PER100_COL[c], mec='white', label=PER100_LAB[c])
+                        for c in PER100_COL], loc='outside lower center', ncol=2, frameon=False, fontsize=7)
+    EF.save(fig, 'figS5_per100')
+    return out
 
 
 def _cm_panel(ax, y, p, target, unit):
@@ -140,7 +194,8 @@ def figS_confusion_allscans(X):
     return _confusion(X, np.ones(len(X.y), bool), 'scans', 'figS_confusion_allscans')
 
 
-ALL = {f.__name__: f for f in (figS_top20_sectors, figS_confusion_firstvisit, figS_confusion_allscans)}
+ALL = {f.__name__: f for f in (figS_top20_sectors, fig4b_dartboards, figS5_per100, figS_confusion_firstvisit,
+                               figS_confusion_allscans)}
 
 if __name__ == '__main__':
     import build_report as BR
