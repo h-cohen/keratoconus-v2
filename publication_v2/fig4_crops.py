@@ -33,15 +33,18 @@ def pair_rows():
     sh = PL.load_shap('noH')
     pr, sub, s_fin, _ = PL.pairs(sh, info, 'noH')
     p, q = sub[pr.pos_idx.values], sub[pr.neg_idx.values]
-    # v5_1 (user 2026-12-16): the earlier pair (largest gap) had a too-advanced fellow eye; choose a subtler case.
-    # Rule: both eyes in stage A1, both fellow eyes Km F < 48 D, pair ranked correctly, gap nearest the median
-    # gap of such pairs.
-    jf = list(sh['cols']).index('fel_Km F (D):')
+    # v5_1 (user 2026-12-17): early-stage example, cone shape not obvious in any of the four eyes.
+    # Rule: all four eyes Km F < 46.5 D, pair ranked correctly with gap >= 0.10, then the lowest maximum IVA
+    # (index of vertical asymmetry) over the four eyes.
+    c = list(sh['cols'])
+    R = sh['raw']
     gap = s_fin[p] - s_fin[q]
-    ok = (info['A'][p] == 1) & (info['A'][q] == 1) & (sh['raw'][p, jf] < 48) & (sh['raw'][q, jf] < 48) & (gap > 0)
-    cand = np.flatnonzero(ok)
-    k = int(cand[np.argmin(np.abs(gap[cand] - np.median(gap[cand])))])
-    print(f'pair {k}: {len(cand)} candidates, gap {gap[k]:.2f} (median {np.median(gap[cand]):.2f})')
+    km = np.c_[R[p, c.index('Km F (D):')], R[p, c.index('fel_Km F (D):')], R[q, c.index('Km F (D):')],
+               R[q, c.index('fel_Km F (D):')]]
+    iva = np.c_[R[p, c.index('IVA:')], R[p, c.index('fel_IVA:')], R[q, c.index('IVA:')], R[q, c.index('fel_IVA:')]]
+    cand = np.flatnonzero((km.max(1) < 46.5) & (gap >= 0.10))
+    k = int(cand[np.argmin(iva[cand].max(1))])
+    print(f'pair {k}: {len(cand)} candidates, gap {gap[k]:.2f}, max Km F {km[k].max():.1f}, max IVA {iva[k].max():.2f}')
     D = F.build(M.cohort())
     return [int(D['own'][p[k]]), int(D['felc'][p[k]]), int(D['own'][q[k]]), int(D['felc'][q[k]])]
 
