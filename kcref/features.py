@@ -1,7 +1,7 @@
 """Feature construction for one visit. Every row of the design matrix is a scan; everything except block H is
 label-free.
 
-Rows (`visits`): the 944 cohort scans (row = cohort row), then extra labelled exams (training only), then raw
+Rows (`visits`): the 962 cohort scans (row = cohort row), then extra labelled exams (training only), then raw
 exams that serve only as same-day fellows.
 Blocks:
   N      age + 54 numerics + 11 engineered indices for the scanned eye; the same 65 non-age values for the fellow;

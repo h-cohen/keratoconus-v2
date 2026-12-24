@@ -6,7 +6,7 @@ Per training fold: training rows = fold cohort scans + extra exams (features.tra
 weight 2; R scaler, 0.5/99.5% clipping and median imputation fitted on the training rows; each member's
 hyper-parameters chosen by 4-fold patient-grouped inner CV (mean AUC), then refitted with the sample weights.
 Blend in CV: mean of the members' within-test-fold ranks. Frozen model: mean of the members' percentiles among
-their scores on the 944 cohort scans (same ordering for a batch, defined for a single new scan).
+their scores on the 962 cohort scans (same ordering for a batch, defined for a single new scan).
 
 Usage (repo root):
   python -I kcref/model.py cv {noH|H}     5 x 5 CV, logged as final_{arm}

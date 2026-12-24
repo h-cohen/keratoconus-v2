@@ -1,7 +1,7 @@
 """Step 3: extra labelled single-visit exams from the raw Pentacam export, for training only.
 
 The raw export (Raw_Combined_IdsMesh.xlsx, 11,760 exams) carries the 55 numerics and the CXL fields for
-every exam. Its CXL field agrees with the cohort label for 944/944 cohort scans, its numerics match the
+every exam. Its CXL field agrees with the cohort label for every cohort scan (944/944 before E32), its numerics match the
 cohort exactly (except the sign of 'Pachy Min Pos X:' for right eyes, harmonised here) and cohort age is
 exactly scan year - birth year. Exams that are not cohort scans (no images, or not in the image export)
 are kept when the patient is in the CXL clinic sheet (Combined_excel_KC.xlsx; patients outside it all
